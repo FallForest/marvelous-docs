@@ -30,6 +30,61 @@ export function hrefWithDocument(href: string, docId: string | null): string {
 }
 
 /**
+ * Raster image types a document image may carry inline.
+ *
+ * SVG is deliberately absent: it is not a raster image and is the one image
+ * format that can carry script. The editor still allows SVG in the body as an
+ * ordinary image, but the preview viewer and the public renderer use this
+ * validator and must not become a second, less careful renderer.
+ */
+const RASTER_DATA_IMAGE_TYPES = new Set([
+  'png', 'apng', 'jpeg', 'jpg', 'gif', 'webp', 'avif', 'bmp', 'x-icon', 'vnd.microsoft.icon', 'tiff',
+])
+
+/**
+ * The data URL header this validator accepts, matched against a bounded prefix.
+ *
+ * `base64` is required: a plain data payload can be markup, and the marker is
+ * what distinguishes the encoded raster the editor writes. Only the prefix is
+ * inspected, so a multi-megabyte image body is never scanned by this test.
+ */
+const DATA_IMAGE_HEADER = /^data:image\/([a-z0-9.+-]+)(?:;[^,;]+)*;base64,/i
+const DATA_IMAGE_HEADER_LIMIT = 256
+
+/**
+ * The only document image source that may be displayed or previewed.
+ *
+ * A document image may be a raster data URL (images inserted before uploads
+ * existed), a relative upload location, or an http(s) address. Anything else -
+ * `javascript:`, `file:`, `blob:`, an SVG data URL, an address carrying
+ * credentials - is rejected before it becomes a request.
+ *
+ * Parsing against a fixed base makes this pure string handling: the public
+ * static renderer validates a relative source without a browser DOM. The
+ * original address is returned rather than `url.href`, so a document link is
+ * never rewritten; each caller escapes it for its own output.
+ */
+export function safeDocumentImageSource(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const src = value.trim()
+  // Control characters can hide a scheme from a naive check and are never part
+  // of an editor-produced image address.
+  if (!src || /[\u0000-\u001f\u007f]/.test(src)) return null
+  if (/^data:/i.test(src)) {
+    const match = DATA_IMAGE_HEADER.exec(src.slice(0, DATA_IMAGE_HEADER_LIMIT))
+    return match && RASTER_DATA_IMAGE_TYPES.has(match[1].toLowerCase()) ? src : null
+  }
+  try {
+    const url = new URL(src, 'https://address.invalid/')
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+    if (url.username || url.password) return null
+    return src
+  } catch {
+    return null
+  }
+}
+
+/**
  * Points the address bar at the open document without adding a history entry.
  *
  * pushState would turn every document switch into a navigation, so "back" would

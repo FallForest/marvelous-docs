@@ -1,0 +1,131 @@
+/*
+ * Answer tables: one figure, one scroll region.
+ *
+ * The markup is fixed: figure.ai-answer-table > toolbar + region > semantic
+ * table, and a native dialog that reuses the region when expanded. Table, cell
+ * and header appearance is the document editor's skin (editor.css), so both
+ * chat surfaces match Tiptap tables; this file owns only the shell's bounds.
+ * Every width rule here protects the column, not the table: the region is the
+ * only element allowed to overflow, so a wide answer never widens the page.
+ */
+
+.ai-answer-table{
+  display:flex;flex-direction:column;
+  min-width:0;max-width:100%;margin:14px 0;
+  border:1px solid var(--border);border-radius:var(--radius-md);
+  background:var(--surface);overflow:hidden;
+}
+.ai-answer-table-toolbar{
+  display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;justify-content:flex-end;
+  gap:6px;min-width:0;padding:6px 8px;
+  border-bottom:1px solid var(--border-subtle);background:var(--surface-soft);
+}
+
+/* Copy and Expand share one control face; only the shell around them differs. */
+.ai-answer-table-toolbar button,
+.ai-answer-table-dialog-actions button{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:30px;min-width:30px;padding:0 10px;
+  border:1px solid var(--border);border-radius:var(--radius-xs);
+  background:var(--surface);color:var(--text-secondary);
+  font:inherit;font-size:11px;line-height:1.2;white-space:nowrap;cursor:pointer;
+  transition:var(--transition-colors);
+}
+.ai-answer-table-toolbar button:hover:not(:disabled),
+.ai-answer-table-dialog-actions button:hover:not(:disabled){
+  border-color:var(--border-strong);background:var(--surface-hover);color:var(--text);
+}
+.ai-answer-table-toolbar button:active:not(:disabled),
+.ai-answer-table-dialog-actions button:active:not(:disabled){
+  transform:var(--press-transform);transition-duration:var(--duration-instant);
+}
+.ai-answer-table-toolbar button:focus-visible,
+.ai-answer-table-dialog-actions button:focus-visible{
+  outline:var(--focus-ring-width) solid var(--focus-ring);outline-offset:var(--focus-ring-offset);
+}
+.ai-answer-table-toolbar button:disabled,
+.ai-answer-table-dialog-actions button:disabled{
+  background:var(--surface-muted);color:var(--text-disabled);
+}
+
+/* The only horizontal overflow in the answer. `contain` keeps a sideways swipe
+   at the table edge from becoming a page-level gesture. */
+.ai-answer-table-scroll{
+  min-width:0;max-width:100%;overflow:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:var(--surface);
+}
+.ai-answer-table-scroll:focus-visible{
+  outline:var(--focus-ring-width) solid var(--focus-ring);outline-offset:-2px;
+}
+
+/* Cell/header colour and padding are the document editor's rules in editor.css;
+   only the chat scroller's content sizing is declared here. max-content sizes
+   columns to their content, and min-width:100% keeps a short table filling the
+   answer column instead of huddling left. */
+:is(figure.ai-answer-table,dialog.ai-answer-table-dialog) .ai-answer-table-scroll > table{
+  width:max-content;min-width:100%;margin:0;table-layout:auto;
+  border-collapse:separate;border-spacing:0;
+  font-size:12.5px;line-height:1.6;font-variant-numeric:tabular-nums;
+}
+
+/* Comfortable cells wrap instead of feeding the horizontal scrollbar forever;
+   the cap follows the viewport so a phone never gets a 320px column. */
+:is(figure.ai-answer-table,dialog.ai-answer-table-dialog) .ai-answer-table-scroll > table :is(th,td){
+  min-width:88px;max-width:min(320px,60vw);
+  white-space:normal;overflow-wrap:anywhere;
+}
+
+/* Native dialog: the same table, promoted to a viewport-sized reading surface. */
+.ai-answer-table-dialog{
+  width:min(1000px,calc(100vw - 24px));
+  max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+  margin:auto;inset:0;padding:0;
+  border:1px solid var(--border);border-radius:var(--radius-lg);
+  background:var(--surface);color:var(--text);box-shadow:var(--shadow-modal);
+  display:none;flex-direction:column;overflow:hidden;overscroll-behavior:contain;
+}
+.ai-answer-table-dialog[open]{display:flex}
+.ai-answer-table-dialog::backdrop{background:var(--scrim)}
+
+/* Heading and actions sit above the scroller, so both stay visible while the
+   table scrolls under them. */
+.ai-answer-table-dialog-header{
+  display:flex;flex:0 0 auto;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;
+  gap:8px 12px;min-width:0;padding:10px 14px;
+  border-bottom:1px solid var(--border);background:var(--surface);
+}
+.ai-answer-table-dialog-header :is(h1,h2,h3,h4){
+  margin:0;min-width:0;color:var(--text);
+  font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;
+}
+.ai-answer-table-dialog-actions{
+  display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;
+  justify-content:flex-end;gap:6px;margin-left:auto;
+}
+
+/* Takes the remaining height and both scroll directions; min-height:0 lets it
+   shrink below the table's full height instead of stretching the dialog. */
+.ai-answer-table-dialog .ai-answer-table-scroll{
+  flex:1 1 auto;min-height:0;
+}
+.ai-answer-table-dialog .ai-answer-table-scroll thead th{
+  position:sticky;top:0;z-index:2;
+}
+
+/* Phones: the dialog uses the full width and every control reaches a 44px
+   target, while the two toolbar buttons stay on one row. */
+@media (max-width:560px){
+  .ai-answer-table-dialog{
+    width:calc(100vw - 16px);
+    max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);
+  }
+  .ai-answer-table-dialog-header{padding:9px 11px}
+  .ai-answer-table-toolbar{gap:5px;padding:5px 6px}
+  .ai-answer-table-toolbar button,
+  .ai-answer-table-dialog-actions button{
+    min-height:44px;min-width:44px;padding:0 12px;font-size:12px;
+  }
+  .ai-answer-table-toolbar button{flex:1 1 auto}
+}

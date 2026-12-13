@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { History, MessageCircle, Send, X } from 'lucide-react'
+import { History, MessageCircle, Send, SlidersHorizontal, X } from 'lucide-react'
 import HistoryPanel from './HistoryPanel'
 import ArtIcon from '../ui/ArtIcon'
 import { Dialog } from '../ui/Dialog'
@@ -59,6 +59,8 @@ export default function DocumentPanel(props: DocumentPanelProps) {
   const [freshId, setFreshId] = useState('')
   const [filter, setFilter] = useState('all')
   const [author, setAuthor] = useState('all')
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const hasActiveFilter = author !== 'all'
   const threads = commentThreads(comments)
   const visible = filterCommentThreads(threads, filter, author, props.commentLocations)
   const authors = [...new Map(comments.map((comment) => [comment.userId, comment.userName || '成员'])).entries()]
@@ -129,13 +131,23 @@ export default function DocumentPanel(props: DocumentPanelProps) {
     </div>
 
     {tab === 'comments' ? <div className="panel-body motion-enter" key="comments" role="tabpanel" id="panel-comments" aria-labelledby="tab-comments">
-      <div className="panel-intro"><b>讨论</b><span>{threads.length + ' 个讨论 · ' + comments.length + ' 条评论'}</span></div>
+      <div className="panel-intro">
+        <div><b>讨论</b><span>{threads.length + ' 个讨论 · ' + comments.length + ' 条评论'}</span></div>
+        {comments.length > 0 && authors.length > 0 && <button
+          type="button"
+          className={'comment-filter-toggle' + (hasActiveFilter ? ' is-active' : '')}
+          aria-expanded={filtersOpen || hasActiveFilter}
+          onClick={() => setFiltersOpen((open) => !open)}
+        ><SlidersHorizontal size={13} aria-hidden="true" /><span>按作者</span>{hasActiveFilter && <i className="comment-filter-dot" aria-hidden="true" />}</button>}
+      </div>
       {comments.length > 0 && <label className="comment-filter">显示<Select label="筛选评论" value={filter} onValueChange={setFilter} options={[
         { value: 'all', label: '全部讨论' }, { value: 'open', label: '未解决' }, { value: 'resolved', label: '已解决' }, { value: 'detached', label: '原文失效' },
       ]} /></label>}
-      {comments.length > 0 && <label className="comment-filter">作者<Select label="按作者筛选评论" value={author} onValueChange={setAuthor} options={[
-        { value: 'all', label: '所有人' }, ...authors.map(([id, name]) => ({ value: id, label: name })),
-      ]} /></label>}
+      {comments.length > 0 && authors.length > 0 && (filtersOpen || hasActiveFilter) && <div className="comment-filters-drawer">
+        <label className="comment-filter">作者<Select label="按作者筛选评论" value={author} onValueChange={setAuthor} options={[
+          { value: 'all', label: '所有人' }, ...authors.map(([id, name]) => ({ value: id, label: name })),
+        ]} /></label>
+      </div>}
       {comments.length === 0
         ? <div className="panel-empty"><ArtIcon name="comment" fallback={<MessageCircle size={21} />} /><b>还没有评论</b><span>选中文本后点击评论开始讨论</span></div>
         : <div className="comment-list">{visible.length === 0 && <div className="panel-empty"><b>没有符合条件的讨论</b><span>试试其他筛选条件</span></div>}{visible.map(({ root: comment, replies }) => <div
@@ -195,7 +207,7 @@ export default function DocumentPanel(props: DocumentPanelProps) {
           onChange={(event) => props.onCommentText(event.target.value)}
           onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); if (!props.commentSending) props.onSubmitComment() } }}
         />
-        <div><span>{props.commentSending ? '发送中…' : 'Ctrl + Enter 发送'}</span><button type="button" className="send-btn sketch-frame" aria-label="发送评论" title="发送评论" onClick={props.onSubmitComment} disabled={!commentText.trim() || props.commentSending}><Send size={15} /></button></div>
+        <div><span>{props.commentSending ? '发送中…' : 'Ctrl + Enter 发送'}</span><button type="button" className="send-btn sketch-frame" aria-label="发送评论" title="发送评论" onClick={props.onSubmitComment} disabled={!commentText.trim() || props.commentSending}><ArtIcon name="paper-plane" fallback={<Send size={15} />} /></button></div>
       </div>
     </div> : <HistoryPanel token={token} documentId={doc.id} refreshKey={props.historyRefreshKey} active={open} onPreviewVersion={props.onPreviewVersion} />}
   </aside>

@@ -29,7 +29,7 @@ const SHORTCUTS: Array<[string, string[]]> = [
   ['搜索与命令面板', ['Ctrl', 'K']],
   ['给选中的文字加链接（有选中时）', ['Ctrl', 'K']],
   ['强制保存', ['Ctrl', 'S']],
-  ['导出 Markdown', ['Ctrl', 'Shift', 'E']],
+  ['按默认格式导出', ['Ctrl', 'Shift', 'E']],
   ['关闭弹层 / 面板', ['Esc']],
   ['发送评论', ['Ctrl', 'Enter']],
   ['代码内换行', ['Enter']],

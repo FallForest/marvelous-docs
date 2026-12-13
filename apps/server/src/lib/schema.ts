@@ -13,6 +13,7 @@ import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
 import FontFamily from '@tiptap/extension-font-family';
 import TextAlign from '@tiptap/extension-text-align';
+import { MathBlock, MathInline } from '@marvelous-docs/document-math';
 import { DocumentImage } from './image.js';
 import { FontSize } from './font-size.js';
 
@@ -67,10 +68,22 @@ export const editorExtensions = [
   TableCell,
   TableHeader,
   DocumentImage,
+  MathInline,
+  MathBlock,
   Indent,
 ];
 
 /** ProseMirror schema derived from {@link editorExtensions}. */
 export const schema = getSchema(editorExtensions);
+
+/** Checks a new native write against the editor's full tree, not just its node names. */
+export function parseNativeEditorDocument(json: unknown) {
+  const doc = schema.nodeFromJSON(json);
+  if (doc.type !== schema.topNodeType) throw new RangeError('Expected an editor document.');
+  // The REST/CLI blank-document contract is an empty top-level doc. The editor
+  // validator keeps that exception for blanks but checks every other tree.
+  if (doc.childCount > 0) doc.check();
+  return doc;
+}
 
 export type EditorSchema = typeof schema;

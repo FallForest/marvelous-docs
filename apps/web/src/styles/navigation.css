@@ -61,6 +61,20 @@
 .popover.export-menu{width:190px;max-width:190px}
 .popover.document-menu{width:min(232px,calc(100vw - 24px));max-width:232px}
 .popover.theme-menu{width:min(248px,calc(100vw - 24px));max-width:248px}
+.popover.crumb-fold-menu{width:min(220px,calc(100vw - 24px));max-width:220px}
+.popover.presence-popover{width:min(236px,calc(100vw - 24px));max-width:236px;padding:8px}
+
+.crumb-fold-anchor,.collaborators-anchor{position:relative;display:inline-flex;align-items:center}
+.crumb-link.is-folded{border:0;background:transparent;padding:0 4px;border-radius:4px;cursor:pointer;color:var(--text-muted)}
+.crumb-link.is-folded:hover,.crumb-link.is-folded[aria-expanded='true']{background:var(--surface-sunken);color:var(--text)}
+.presence-popover-status{
+  display:flex;align-items:center;gap:7px;padding:4px 6px 8px;
+  border-bottom:1px solid var(--border-subtle);font-size:11.5px;font-weight:600;color:var(--text);
+}
+.presence-popover-status small{margin-left:auto;font-size:10.5px;font-weight:500;color:var(--text-muted)}
+.presence-popover-list{display:flex;flex-direction:column;gap:2px;padding-top:6px;max-height:220px;overflow-y:auto}
+.presence-popover-row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;font-size:12px;color:var(--text-secondary)}
+.presence-popover-row .mini-avatar{flex:0 0 auto}
 
 .tb-size-menu .tb-menu-item{justify-content:center;font-variant-numeric:tabular-nums}
 .tb-color-menu .tb-swatches{grid-template-columns:repeat(5,30px);justify-content:start}
@@ -300,14 +314,10 @@
 .root-folder:not([aria-dropeffect="none"]){transition:background var(--duration-fast) var(--ease-standard)}
 
 /* ══ theme picker ═════════════════════════════════════════════════
- * Lives in the navigation layer because its trigger is a topbar control; the
- * rows reuse .menu-item from surfaces.css, so this block owns only the swatch,
- * the checked row and the footnote.
+ * Shared swatch/row rules for the appearance radiogroup in Settings -> 通用.
+ * Rows reuse .menu-item from surfaces.css, so this block owns only the swatch
+ * and the checked row.
  */
-
-/* The trigger is one more icon in the group; it gets no special treatment until
-   a second theme ships, at which point a dot would mark "not the default". */
-.theme-btn{position:relative}
 
 .theme-list{display:flex;flex-direction:column;gap:1px}
 
@@ -345,15 +355,6 @@
 .theme-item.is-active .menu-item-copy b{color:var(--accent-strong)}
 
 .theme-item .menu-item-copy small{white-space:normal;line-height:1.45}
-
-.theme-foot{
-  margin:4px 0 0;
-  padding:6px 8px 2px;
-  border-top:1px solid var(--border-subtle);
-  font-size:11px;
-  line-height:1.5;
-  color:var(--text-muted);
-}
 
 @media (prefers-reduced-motion:reduce){
   .theme-dot{transition:none}

@@ -35,113 +35,116 @@
   color-scheme:light;
 }
 
-/* Handmade stationery: warm paper, graphite, sage and a butter-yellow marker.
- * Dark sage is the control accent so white action labels remain AA-readable;
- * pale sage and yellow are reserved for backgrounds and decorative marks. */
+/* Handmade stationery: warm paper, graphite ink, one confident olive marker.
+ * Enhanced with richer colors and better contrast for modern feel.
+ * Dark ink is the text colour so a page reads like writing on a sheet rather
+ * than grey type on cream; the olive accent is deep enough that white action
+ * labels stay AA-readable, and butter yellow is reserved for decoration. */
 [data-theme='handdrawn']{
   color-scheme:light;
 
-  --surface-rgb:255,254,249;
-  --surface:#fffef9;
-  --surface-soft:#fcfaf3;
-  --surface-muted:#f8f5ec;
-  --surface-sunken:#eeeadd;
-  --surface-hover:#efefdf;
-  --surface-active:#e0e6d2;
-  --surface-selected:#e5ead9;
-  --surface-raised:#fffef9;
-  --surface-glass:rgba(var(--surface-rgb),.9);
-  --surface-code:#33362f;
-  --surface-marker:#f6e6a6;
-  --surface-disabled:#a6a68e;
-  --surface-sunken-scroll:#cac7b5;
-  --surface-scroll-hover:#afae98;
-  --scroll-thumb:#cecbb9;
+  --surface-rgb:255,253,246;
+  --surface:#fffdf6;
+  --surface-soft:#fbf6e8;
+  --surface-muted:#f3eddc;
+  --surface-sunken:#eae2cc;
+  --surface-hover:#efe8d5;
+  --surface-active:#e6ddc4;
+  --surface-selected:#e1e8cd;
+  --surface-raised:#fffdf6;
+  --surface-glass:rgba(var(--surface-rgb),.92);
+  --surface-code:#262a20;
+  --surface-marker:#f7df8a;
+  --surface-disabled:#a8a488;
+  --surface-sunken-scroll:#c6bfa8;
+  --surface-scroll-hover:#aca58c;
+  --scroll-thumb:#cfc7b0;
 
-  --border:#d8d3c2;
-  --border-strong:#aaa58f;
-  --border-subtle:#e7e2d4;
-  --border-soft-accent:#b6c2a5;
+  --border:#cbc3a8;
+  --border-strong:#8c8668;
+  --border-subtle:#e6dfca;
+  --border-soft-accent:#a9b88f;
 
-  --text:#353630;
-  --text-secondary:#55594b;
-  --text-soft:#656958;
-  --text-muted:#6a6b5c;
-  --text-faint:#737462;
-  --text-disabled:#a5a68f;
+  --text:#23241d;
+  --text-secondary:#3d4133;
+  --text-soft:#52563f;
+  --text-muted:#5f624f;
+  --text-faint:#6b6e5c;
+  --text-disabled:#a3a086;
   --text-on-accent:#ffffff;
-  --text-on-code:#efeee2;
+  --text-on-code:#f2efe2;
 
-  --accent-rgb:82,100,66;
-  --accent:#526442;
-  --accent-strong:#425237;
-  --accent-soft:#e6eadb;
-  --focus-ring:#526442;
+  --accent-rgb:75,102,54;
+  --accent:#4b6636;
+  --accent-strong:#39502a;
+  --accent-soft:#e4ead2;
+  --accent-hover:#587642;
+  --focus-ring:#4b6636;
 
-  --danger:#a64235;
-  --danger-strong:#8b352b;
-  --danger-soft:#faeae2;
-  --danger-line:#e7c5b6;
-  --danger-rgb:166,66,53;
-  --success:#526b3e;
-  --success-soft:#e7eddd;
-  --success-line:#c5d0b3;
-  --warning:#82631f;
-  --warning-strong:#6f5319;
-  --warning-soft:#faf1d0;
-  --warning-line:#dfd0a2;
-  --info:#456c81;
-  --info-strong:#36566b;
-  --info-soft:#eaf0ee;
-  --info-line:#c9d6d4;
-  --info-ink:#456277;
-  --status-online:#6c8751;
-  --status-idle:#ac8733;
-  --status-offline:#b35c4c;
+  --danger:#a33b2c;
+  --danger-strong:#862f24;
+  --danger-soft:#f8e5da;
+  --danger-line:#e3bda9;
+  --danger-rgb:163,59,44;
+  --success:#47653a;
+  --success-soft:#e6eddb;
+  --success-line:#c3d0b0;
+  --warning:#7d5c17;
+  --warning-strong:#6a4c0f;
+  --warning-soft:#f8edc4;
+  --warning-line:#ddc98d;
+  --info:#3b6478;
+  --info-strong:#2d5063;
+  --info-soft:#e6eef0;
+  --info-line:#c2d4d8;
+  --info-ink:#3b5c6d;
+  --status-online:#5d7d44;
+  --status-idle:#a67d26;
+  --status-offline:#ad5040;
 
-  --code-comment:#686d5c;
-  --code-keyword:#795772;
-  --code-string:#526b3e;
-  --code-number:#95623b;
-  --code-name:#456c81;
-  --code-attr:#82631f;
-  --code-type:#426c60;
-  --code-meta:#686d5c;
-  --code-success:#526b3e;
-  --code-success-soft:#e7eddd;
+  --code-comment:#6b6f5c;
+  --code-keyword:#75546e;
+  --code-string:#47653a;
+  --code-number:#8d5a35;
+  --code-name:#3b6478;
+  --code-attr:#7d5c17;
+  --code-type:#3c675c;
+  --code-meta:#6b6f5c;
+  --code-success:#47653a;
+  --code-success-soft:#e6eddb;
   --code-success-line:rgba(var(--sage-rgb),.33);
 
-  --quote-bg:#faf0cd;
-  --quote-bg-hover:#f5e7b4;
-  --quote-ink:#6b5525;
-  --quote-line:#c3aa65;
-  --tint-rose-soft:#f7eae1;
-  --tint-rose-ink:#9a6451;
-  --tint-rose-line:#ead9ce;
-  --tint-amber-soft:#f7efd7;
-  --tint-amber-ink:#8a6f35;
-  --tint-gold-soft:#faf0cd;
-  --tint-gold-hover:#f6e6a6;
-  --tint-gold-ink:#82631f;
-  --tint-blue-soft:#e9efec;
-  --tint-blue-ink:#456c81;
-  --tint-sage-soft:#dce4ce;
-  --tint-sage-softer:#ecedde;
-  --tint-sage-ink:#526442;
-  --tint-sage-line:#ccd5bd;
-  --tint-slate-ink:#657569;
+  --quote-bg:#f8edc4;
+  --quote-bg-hover:#f3e3a8;
+  --quote-ink:#5d4a1f;
+  --quote-line:#bfa45c;
+  --tint-rose-soft:#f7e6db;
+  --tint-rose-ink:#965441;
+  --tint-rose-line:#ebd5c7;
+  --tint-amber-soft:#f7ecd0;
+  --tint-amber-ink:#806324;
+  --tint-gold-soft:#f9efc4;
+  --tint-gold-hover:#f4e49a;
+  --tint-gold-ink:#7c5f12;
+  --tint-blue-soft:#e6eeea;
+  --tint-blue-ink:#3b6478;
+  --tint-sage-soft:#dde6c7;
+  --tint-sage-softer:#ecf0dd;
+  --tint-sage-ink:#435c2f;
+  --tint-sage-line:#c6d1ab;
+  --tint-slate-ink:#5d6b5c;
 
-  --hero-from:#f3edda;
-  --hero-mid:#fffaf0;
-  --hero-to:#eaf0df;
-  --shadow-rgb:53,54,48;
-  --sage-rgb:82,100,66;
-  --on-accent-rgb:255,255,255;
-  --comment-mark:#f9edc6;
-  --comment-mark-hover:#f6e5ac;
-  --comment-mark-active:#f1da8a;
-  --comment-mark-line:#c3aa65;
-  --comment-mark-resolved:#eeeee2;
+  --hero-from:#e7edcf;
+  --hero-mid:#fdf7e4;
+  --hero-to:#f4e8cd;
+  --shadow-rgb:43,45,36;
+  --sage-rgb:75,102,54;
+  --on-accent-rgb:255,253,246;
+  --comment-mark:#f6e7b4;
+  --comment-mark-hover:#f2dc94;
+  --comment-mark-active:#efd47f;
+  --comment-mark-line:#bfa45c;
+  --comment-mark-resolved:#eef0e2;
 }
 
 /*

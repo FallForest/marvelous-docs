@@ -1,60 +1,76 @@
 import { Check } from 'lucide-react'
-import Popover from '../ui/Popover'
 import { THEMES } from '../../lib/theme'
 import type { KeyboardEvent } from 'react'
 import type { Theme } from '../../lib/theme'
 
-type ThemeMenuProps = {
-  open: boolean
+export type ThemeChoicesProps = {
   currentId: string
   onPick: (id: string) => void
-  onClose: () => void
 }
 
 /**
- * Theme picker.
+ * Theme picker rendered inline inside Settings -> 通用 -> 外观主题.
  *
- * A group of radio menu items: exactly one theme is active, and the
- * check mark is the state. Each row carries a small swatch strip built from the
- * theme's own tokens — that is what makes the list legible without previewing
- * every entry — and the hint says what the palette is *for* rather than which
- * hex it starts with.
+ * A real radiogroup: one tab stop, arrow keys move focus *and* choose (native
+ * radio behaviour), Space/Enter choose the focused row, and each row carries a
+ * small swatch strip built from the theme's own tokens.
  *
  * Adding a theme needs nothing here: THEMES is the list.
  */
-export default function ThemeMenu({ open, currentId, onPick, onClose }: ThemeMenuProps) {
+export function ThemeChoices({ currentId, onPick }: ThemeChoicesProps) {
+  const selectedIndex = Math.max(0, THEMES.findIndex((theme) => theme.id === currentId))
   const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
-    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End']
+    const keys = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
     if (!keys.includes(event.key)) return
-    const rows = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'))
+    const rows = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'))
     if (!rows.length) return
     const index = rows.indexOf(document.activeElement as HTMLButtonElement)
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1
-      : (index + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length
+    const from = index >= 0 ? index : selectedIndex
+    const step = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1
+    const next = event.key === 'Home' ? 0
+      : event.key === 'End' ? rows.length - 1
+        : (from + step + rows.length) % rows.length
     event.preventDefault()
     rows[next]?.focus()
+    // A radio group selects as focus moves.
+    const theme = THEMES[next]
+    if (theme && theme.id !== currentId) onPick(theme.id)
   }
-  return <Popover open={open} onClose={onClose} label="外观主题" className="theme-menu">
-    <div className="menu-heading">外观</div>
-    <div role="group" aria-label="选择外观" className="theme-list" onKeyDown={moveFocus}>
-      {THEMES.map((theme) => <button
-        key={theme.id}
-        type="button"
-        role="menuitemradio"
-        aria-checked={theme.id === currentId}
-        className={'menu-item theme-item' + (theme.id === currentId ? ' is-active' : '')}
-        onClick={() => { onPick(theme.id); onClose() }}
-      >
-        <ThemeSwatch theme={theme} />
-        <span className="menu-item-copy">
-          <b>{theme.name}</b>
-          <small>{theme.hint}</small>
-        </span>
-        {theme.id === currentId && <Check size={15} className="theme-check" />}
-      </button>)}
-    </div>
-    <p className="theme-foot">外观偏好会自动保存在此浏览器。</p>
-  </Popover>
+  return <div role="radiogroup" aria-label="外观主题" className="theme-list" onKeyDown={moveFocus}>
+    {THEMES.map((theme, index) => <ThemeRow
+      key={theme.id}
+      theme={theme}
+      checked={theme.id === currentId}
+      tabIndex={index === selectedIndex ? 0 : -1}
+      onSelect={() => onPick(theme.id)}
+    />)}
+  </div>
+}
+
+/**
+ * One row of the theme radiogroup.
+ */
+function ThemeRow({ theme, checked, tabIndex, onSelect }: {
+  theme: Theme
+  checked: boolean
+  tabIndex?: number
+  onSelect: () => void
+}) {
+  return <button
+    type="button"
+    role="radio"
+    aria-checked={checked}
+    tabIndex={tabIndex}
+    className={'menu-item theme-item' + (checked ? ' is-active' : '')}
+    onClick={onSelect}
+  >
+    <ThemeSwatch theme={theme} />
+    <span className="menu-item-copy">
+      <b>{theme.name}</b>
+      <small>{theme.hint}</small>
+    </span>
+    {checked && <Check size={15} className="theme-check" />}
+  </button>
 }
 
 /**

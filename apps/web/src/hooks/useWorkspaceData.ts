@@ -66,6 +66,7 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
   const leaveAdmin = useCallback(() => callbacks.current.leaveAdmin(), [])
 
   const [user, setUser] = useState<User | null>(null)
+  const [bootstrappedToken, setBootstrappedToken] = useState('')
   const [documents, setDocuments] = useState<Doc[]>([])
   const [active, setActive] = useState<Doc | null>(null)
   const [comments, setComments] = useState<Comment[]>([])
@@ -89,10 +90,10 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds])
 
-  const setFavorites = useCallback((next: string[]) => {
-    setFavoriteIds(next)
-    localStorage.setItem('mdocs-favorites', JSON.stringify(next))
-  }, [])
+  useEffect(() => {
+    try { localStorage.setItem('mdocs-favorites', JSON.stringify(favoriteIds)) }
+    catch { /* Server favorites still work when local storage is unavailable. */ }
+  }, [favoriteIds])
 
   const refreshStats = useCallback(async () => {
     if (!token) return
@@ -116,7 +117,11 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
 
   // Session bootstrap: identity, tree, and favourites in one round trip set.
   useEffect(() => {
-    if (!token) return
+    if (!token) {
+      setBootstrappedToken('')
+      setActive(null)
+      return
+    }
     let live = true
     Promise.all([api.me(token), api.documents(token), api.favorites(token)])
       .then(([me, docs, favorites]) => {
@@ -124,9 +129,7 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
         if (!me.user) { onSessionExpired(); return }
         setUser(me.user)
         setDocuments(docs.documents || [])
-        const favoriteRows = favorites.documents || []
-        setFavoriteIds(favoriteRows.map((doc) => doc.id))
-        localStorage.setItem('mdocs-favorites', JSON.stringify(favoriteRows.map((doc) => doc.id)))
+        setFavoriteIds((favorites.documents || []).map((doc) => doc.id))
         /*
          * The address bar wins over "whatever sorts first". A reload has to reopen
          * the document that was open, and a link a colleague was sent has to land
@@ -142,6 +145,7 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
         const requestedDocument = requested ? documents.find((entry) => entry.id === requested && entry.kind !== 'folder') : undefined
         const firstDocument = requestedDocument ?? documents.find((entry) => entry.kind !== 'folder')
         if (!activeRef.current && firstDocument) setActive(firstDocument)
+        setBootstrappedToken(token)
       })
       // Only a 401/403 means the session is gone. Treating every rejection as
       // an expired session signed the user out on one dropped request and threw
@@ -243,10 +247,11 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
 
   return {
     user, setUser,
+    bootstrapped: bootstrappedToken === token,
     documents, setDocuments,
     active, setActive, activeRef,
     comments, setComments,
-    favoriteIds, setFavoriteIds, favoriteSet, setFavorites,
+    favoriteSet, setFavorites: setFavoriteIds,
     templates,
     stats, refreshStats, refreshDocuments,
     trashDocuments, setTrashDocuments,

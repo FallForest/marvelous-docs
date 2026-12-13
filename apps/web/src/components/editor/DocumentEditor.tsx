@@ -1,30 +1,37 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Editor } from '@tiptap/react'
-import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react'
+import { EditorContent, useEditor } from '@tiptap/react'
 import * as Y from 'yjs'
 import { WebsocketProvider } from 'y-websocket'
 import { ySyncPluginKey, yUndoPluginKey } from 'y-prosemirror'
 import { closeHistory } from '@tiptap/pm/history'
-import type { Transaction } from '@tiptap/pm/state'
+import type { EditorState, Transaction } from '@tiptap/pm/state'
+import { Fragment } from '@tiptap/pm/model'
 import { Check, FileText } from 'lucide-react'
 import EditorToolbar from './EditorToolbar'
 import BubbleToolbar from './BubbleToolbar'
 import { FindReplace, OutlinePanel } from './FindReplace'
 import SlashMenu, { SLASH_ITEMS } from './SlashMenu'
 import TableMenu from './TableMenu'
+import AiWritingRewrite from '../ai/AiWritingRewrite'
 import { Dialog } from '../ui/Dialog'
 import ArtIcon from '../ui/ArtIcon'
 import DocumentCreatedTime from '../ui/DocumentCreatedTime'
-import { API, request } from '../../lib/api'
+import { request } from '../../lib/api'
 import { api } from '../../lib/endpoints'
+import { MAX_DOCUMENT_IMAGE_BYTES } from '../../lib/ai/limits'
 import { COLLAB_URL } from '../../lib/collab'
+import { safeDocumentImageSource } from '../../lib/url'
 import { visualViewportRect } from '../../lib/viewport'
 import { buildEditorExtensions } from '../../lib/editor'
-import { captureCommentAnchor, commentLocation, commentLocations, commentMarksKey } from '../../lib/editor/comment-marks'
+import { formatMath } from '@marvelous-docs/document-math'
+import { captureCommentAnchor, captureRelativeRange, commentLocation, commentLocations, commentMarksKey, resolveRelativeRange } from '../../lib/editor/comment-marks'
 import { useBlockGeometry } from '../../hooks/useBlockGeometry'
 import { wordCount, formatDate } from '../../lib/format'
-import CodeBlockView from './CodeBlockView'
-import ImageToolbar from './ImageToolbar'
+import { createEditorNodeViews } from './editor-node-views'
+import ImageToolbar, { type ImagePreviewTarget } from './ImageToolbar'
+import ImageViewer from '../ui/ImageViewer'
 import BlockHandle from './BlockHandle'
 import { useBlockAnchor } from '../../hooks/useBlockAnchor'
 import { emptyContent } from '../../lib/types'
@@ -32,18 +39,54 @@ import { clearSavedDraft, isBlankDraft, sameDraftContent, writeDraft } from '../
 import { startLinkEdit, mapLinkEdit, linkEditTransaction } from '../../lib/editor/link-editing'
 import type { LinkEditSession, LinkPrompt } from '../../lib/editor/link-editing'
 import { compositionGuard } from '../../lib/editor/ime'
+import { activeSlashTrigger } from '../../lib/editor/slash-trigger'
+import { isFindShortcut } from '../../lib/editor/find-replace'
 import { activeTable, selectedImage } from '../../lib/editor/selection-target'
 import { addUpload, failUpload, uploadPlaceholderKey, uploadPosition } from '../../lib/editor/upload-placeholder'
+import type { AiWritingRewriteSettings } from '../../lib/ai/writing-rewrite'
+import { captureWritingSelection, mapWritingSelection, replaceWritingSelection, resolveWritingSelection } from '../../lib/ai/writing-selection'
+import type { WritingSelection } from '../../lib/ai/writing-selection'
+import { dispatchIsolatedEdit } from '../../lib/editor/history'
 import type { CollabStatus } from '../../lib/app-types'
 import type { Comment, CommentAnchor, CommentAnchorLocation, Doc, DocJson, SaveStatus, User } from '../../lib/types'
 
 export type DocumentEditorHandle = {
+  /**
+   * Stable identity of the editor *instance* behind this handle.
+   *
+   * The handle object itself is rebuilt on every render (the imperative methods
+   * close over the latest state), so comparing two handles by object identity
+   * reports a remount whenever anything merely repaints. This symbol changes
+   * only when the TipTap instance is replaced or the component remounts, which
+   * is the condition callers actually care about.
+   */
+  identity: symbol
   snapshot: () => { documentId: string; content: DocJson; title: string; stateVector?: string }
   flushTitle: () => Promise<void>
   setLocked: (locked: boolean) => void
   commentDraftAnchor: () => CommentAnchor | null
   /** Replaces the body through the editor, so the change is visible and saved. */
   restoreBody: (body: Record<string, unknown>) => Promise<void>
+  /**
+   * Inserts assistant output as ordinary blocks after the block that holds the
+   * cursor. One document transaction, so collaboration, undo and autosave all
+   * see it like a normal edit. Returns false when the editor is not in a state
+   * that may be changed (destroyed, locked, read-only, or an unsynced room).
+   */
+  insertAssistantContent: (content: DocJson) => boolean
+  /**
+   * Inserts one assistant-provided image as an ordinary document image.
+   *
+   * The insertion point is reserved synchronously, at the boundary after the
+   * block that holds the caret/range end; `load` is called afterwards with a
+   * signal that is aborted when this editor goes away. The file then travels
+   * through the same `PUT /uploads`, placeholder decoration and retry lifecycle
+   * as a pasted image, and the image node - carrying `alt` - is only created
+   * once the upload has actually succeeded. Rejects with a readable Chinese
+   * message when the document cannot take the insertion, so the assistant can
+   * show the specific reason.
+   */
+  insertAssistantImage: (load: (signal: AbortSignal) => Promise<File>, alt: string) => Promise<void>
 }
 
 type DocumentEditorProps = {
@@ -58,13 +101,56 @@ type DocumentEditorProps = {
   onSelection: (anchor: CommentAnchor) => void
   onCommentLocations?: (locations: Record<string, CommentAnchorLocation>) => void
   onLink: (range: LinkPrompt) => void
+  /**
+   * Opens the assistant. An explicit selection is passed as the excerpt, capped
+   * and trimmed; a collapsed caret opens the assistant plain.
+   */
+  onAskAssistant: (excerpt?: string) => void
+  /**
+   * Opens the assistant with an image from this document.
+   *
+   * Optional because the shell wires it: without it the image preview still
+   * opens, it just has no assistant action. The source has already passed the
+   * document-image check when this is called.
+   */
+  onAskImage?: (image: { src: string; alt: string }) => void
   /** Threads on this document, so the text they are about is marked in place. */
   comments: Comment[]
   /** The thread open in the side panel, tinted in the text while it is open. */
   activeCommentId: string | null
   /** The range the composer is quoting, marked while the panel is open. */
   commentDraft: { from: number; to: number } | null
+  /**
+   * Makes "AI 改写" available on the selection bubble.
+   *
+   * Optional because the shell wires the AI service: without it the button is
+   * not offered at all, rather than offered and then refused.
+   */
+  rewriteSettings?: AiWritingRewriteSettings
 }
+
+/**
+ * One image upload a placeholder is waiting on.
+ *
+ * Paste, drop and the insert dialog know their File up front. The assistant only
+ * has a lazy source, so its record carries the loader and calls it after the
+ * insertion point has been reserved; `file` is filled in when it resolves, which
+ * also stops a retry from downloading the same bytes twice.
+ */
+type UploadRecord = {
+  file?: File
+  load?: (signal: AbortSignal) => Promise<File>
+  /** Alternative text stored on the inserted image node. */
+  alt?: string
+  /** A URL already returned by the server, so a retry never uploads twice. */
+  url?: string
+  /** Aborts the lazy download and the PUT when this editor goes away. */
+  controller?: AbortController
+  /** Assistant insertions report failures to their caller instead of a notice. */
+  assistant?: boolean
+}
+
+type UploadOutcome = { ok: true; url: string } | { ok: false; message: string }
 
 /**
  * Word count from the incrementally maintained storage, not from the document.
@@ -83,18 +169,85 @@ function countWords(editor: Editor): number {
 // Titles stay one logical name, even when pasted text contains paragraph breaks.
 // The textarea wraps visually; it does not store those soft wraps in the name.
 const normalizeTitle = (value: string) => value.replace(/[\r\n\u2028\u2029]+/g, ' ')
-const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(function DocumentEditor({ doc, token, persist, user, saveStatus, onSaveStatus, onAwareness, onCollabStatus, onSelection, onCommentLocations, onLink, comments, activeCommentId, commentDraft }: DocumentEditorProps, ref) {
+
+/**
+ * The largest excerpt the assistant is given, in UTF-16 code units — the unit
+ * `String.prototype.slice` and the request budget both use. A selection longer
+ * than this is not an error: the assistant still receives its beginning, rather
+ * than the click doing nothing on a long quote.
+ */
+const ASSISTANT_EXCERPT_LIMIT = 3600
+
+/**
+ * The width budget of the selection bubble, in CSS pixels.
+ *
+ * It is measured from the bar's contents (five marks, link, 问 AI, 评论) rather
+ * than hard-coded per viewport: the horizontal clamp below keeps the whole bar
+ * inside the visual viewport, so when `问 AI` widened the row this number has to
+ * grow with it or the right edge lands under the screen edge on a phone.
+ */
+const BUBBLE_WIDTH = 384
+
+/**
+ * The boundary immediately after the top-level block holding the selection end.
+ *
+ * Assistant output is placed beside the caret, never over the selected text:
+ * the selection is the assistant's prompt, not a range to overwrite. The result
+ * carries both the document position (for `tr.insert`) and the top-level child
+ * index (for `canReplace`, which counts child indexes rather than positions).
+ * Returns null when the selection cannot be resolved against the document.
+ */
+function selectionBlockBoundary(state: EditorState): { pos: number; index: number } | null {
+  const end = Math.min(Math.max(state.selection.to, 0), state.doc.content.size)
+  const $end = state.doc.resolve(end)
+  // At depth 0 the position itself already sits between two top-level blocks.
+  const pos = $end.depth === 0 ? end : $end.after(1)
+  if (pos < 0 || pos > state.doc.content.size) return null
+  return { pos, index: state.doc.resolve(pos).index(0) }
+}
+
+const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(function DocumentEditor({ doc, token, persist, user, saveStatus, onSaveStatus, onAwareness, onCollabStatus, onSelection, onCommentLocations, onLink, onAskAssistant, onAskImage, comments, activeCommentId, commentDraft, rewriteSettings }: DocumentEditorProps, ref) {
   const [ydoc, setYdoc] = useState<Y.Doc | null>(null)
   const [provider, setProvider] = useState<WebsocketProvider | null>(null)
   const [title, setTitle] = useState(doc.title)
   const [titleSaving, setTitleSaving] = useState(false)
   const [words, setWords] = useState(0)
   const [imagePrompt, setImagePrompt] = useState(false)
-  const [findOpen, setFindOpen] = useState(false)
-  const [outlineOpen, setOutlineOpen] = useState(false)
+  const [navigationPanel, setNavigationPanel] = useState<'find' | 'outline' | null>(null)
+  const findField = useRef<HTMLInputElement>(null)
+
+  function openFind() {
+    setNavigationPanel('find')
+    // A repeat invocation reuses the panel, preserving replacement and case.
+    findField.current?.focus()
+    findField.current?.select()
+  }
   const [imageUrl, setImageUrl] = useState('')
+  /*
+   * The image open in the shared viewer, together with the document it belongs
+   * to. The id is stored rather than inferred so a render between a document
+   * switch and the clearing effect can never show A's image over B.
+   */
+  const [imagePreview, setImagePreview] = useState<{ docId: string; src: string; alt: string } | null>(null)
   const [bubbleAnchor, setBubbleAnchor] = useState<{ left: number; top: number } | null>(null)
   const [slash, setSlash] = useState<{ left: number; top: number; query: string; range: { from: number; to: number } } | null>(null)
+  /*
+   * The open rewrite, together with the editor instance and document it belongs
+   * to. The captured text is kept here so the panel keeps showing the words the
+   * writer selected even after the live range has been mapped or invalidated.
+   */
+  const [rewriteSession, setRewriteSession] = useState<{ editor: Editor; docId: string; settings: AiWritingRewriteSettings; source: string } | null>(null)
+  /** The live range a rewrite would replace; null once an edit invalidated it. */
+  const writingTarget = useRef<WritingSelection | null>(null)
+  /**
+   * The same range as Yjs item identities.
+   *
+   * y-prosemirror represents somebody else's edit as a whole-document replace,
+   * so the transaction mapping cannot carry an interior range across it. The
+   * identities can: they follow the quoted text wherever it moves this time.
+   */
+  const writingRelative = useRef<ReturnType<typeof captureRelativeRange>>(undefined)
+  const [rewriteStale, setRewriteStale] = useState(false)
   const statusTimer = useRef<number | undefined>(undefined)
   const wordTimer = useRef<number | undefined>(undefined)
   const currentDocument = useRef(doc)
@@ -112,6 +265,8 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
   const linkSession = useRef<LinkEditSession | null>(null)
   const linkSequence = useRef(0)
   const confirmation = useRef(0)
+  /** Pending image uploads, keyed by the id of their in-document placeholder. */
+  const uploads = useRef(new Map<string, UploadRecord>())
   /** When the current wait for a sync began; 0 while there is nothing to wait for. */
   const waitingSince = useRef(0)
   /** True once this wait has been reported, so the notice appears once. */
@@ -119,6 +274,20 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
   const confirmSave = useRef<() => Promise<void>>(async () => {})
   /** One tracker for the title field, so its Enter/Escape share the guard. */
   const titleIme = useRef(compositionGuard())
+
+  /**
+   * Cancels assistant image transfers whose editor is no longer on screen.
+   *
+   * Paste and drop uploads belong to an explicit user gesture and are left to
+   * finish (the placeholder still resolves or fails); an assistant image is
+   * requested on the document's behalf, so its transfer dies with the editor
+   * instead of writing bytes for a document the writer has left.
+   */
+  function abortAssistantUploads() {
+    uploads.current.forEach((record) => {
+      if (record.assistant) record.controller?.abort()
+    })
+  }
 
   const insertTitleText = useCallback((field: HTMLTextAreaElement, value: string) => {
     const remaining = Math.max(0, field.maxLength - field.value.length + field.selectionEnd - field.selectionStart)
@@ -154,10 +323,18 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
     if (!titleEditing.current && !titleWritePending.current) setTitle(doc.title)
   }, [doc.id, doc.title, doc.version])
 
+  // Close a preview whose document is no longer the open one. Clicking another
+  // document while a modal is open is rare, but the viewer must never outlive
+  // the body (and selection) it was opened from.
+  useEffect(() => {
+    setImagePreview(null)
+  }, [doc.id])
+
   useEffect(() => {
     live.current = true
     return () => {
       live.current = false
+      abortAssistantUploads()
       window.clearTimeout(statusTimer.current)
       window.clearTimeout(wordTimer.current)
     }
@@ -278,11 +455,11 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
   confirmSave.current = confirmPersisted
 
   const editor = useEditor({
-    extensions: buildEditorExtensions({ ydoc: provider ? ydoc : null, placeholder: '从这里开始写作…', codeBlockNodeView: ReactNodeViewRenderer(CodeBlockView), onRetryUpload: (id) => retryUploadRef.current(id) }),
+    extensions: buildEditorExtensions({ ydoc: provider ? ydoc : null, placeholder: '从这里开始写作…', ...createEditorNodeViews(), onRetryUpload: (id) => retryUploadRef.current(id) }),
     content: doc.content?.doc || emptyContent.doc,
     autofocus: doc.titleMode === 'auto' && doc.title === '未命名文档' && doc.version === 1 ? 'start' : false,
     onUpdate: ({ editor: instance, transaction }) => {
-      if (restoreLock.current) return
+      if (restoreLock.current || !transaction.docChanged) return
       /*
        * The footer needs a word count that is roughly current, not exact. Counting
        * the whole document on every keystroke was O(n) per character typed; the
@@ -308,9 +485,12 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
          * filtered. Typing offline is never blank, so it is still kept.
          */
         const body = instance.getJSON()
-        if (!provider.synced && isBlankDraft(body)) return
+        const blank = isBlankDraft(body)
+        if (!provider.synced && blank) return
+        // A real local deletion after sync is not the empty mount placeholder.
+        const intentionalBlank = blank && (!remote?.isChangeOrigin || remote.isUndoRedoOperation === true)
         localDirty.current = true
-        if (!writeDraft(localStorage, doc.id, user.id, body)) {
+        if (!writeDraft(localStorage, doc.id, user.id, body, { intentionalBlank })) {
           window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: '浏览器无法保存本地草稿，请保持页面打开直到云端保存完成。' }))
         }
         onSaveStatus('saving')
@@ -320,8 +500,43 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         persist(instance.getJSON())
       }
     },
+    /*
+     * Keep the captured rewrite range alive across edits.
+     *
+     * Anything that changes the document produces new coordinates (or deletes
+     * the target outright). Selection-only transactions are ignored: moving the
+     * caret must not invalidate a target the writer is still rewriting.
+     *
+     * A remote edit is the exception, and the reason for the second anchor:
+     * y-prosemirror delivers it as a whole-document replace, so the mapping maps
+     * every interior position to the same place and would lose the range even
+     * though the quoted words usually still exist in another paragraph. The
+     * captured Yjs identities are resolved against the state this transaction
+     * just produced, and the result is still re-validated against the text.
+     */
+    onTransaction: ({ editor: instance, transaction }) => {
+      const target = writingTarget.current
+      // Nothing to carry, and a target once invalidated must never come back.
+      if (!target || !transaction.docChanged) return
+      if (transaction.getMeta(ySyncPluginKey)?.isChangeOrigin && writingRelative.current) {
+        const resolved = resolveRelativeRange(instance.state, writingRelative.current)
+        const mapped = resolved
+          ? resolveWritingSelection(target, transaction.doc, resolved.from, resolved.to)
+          : null
+        writingTarget.current = mapped
+        if (!mapped) setRewriteStale(true)
+        return
+      }
+      const mapped = mapWritingSelection(target, transaction)
+      writingTarget.current = mapped
+      if (!mapped) setRewriteStale(true)
+    },
     onCreate: ({ editor: instance }) => setWords(countWords(instance)),
-    onBlur: () => setBubbleAnchor(null),
+    onBlur: ({ event }) => {
+      setBubbleAnchor(null)
+      const next = event.relatedTarget
+      if (!(next instanceof HTMLElement) || !next.closest('.slash-menu')) setSlash(null)
+    },
     onSelectionUpdate: ({ editor: instance }) => {
       const { from, to } = instance.state.selection
       const isNodeSelection = instance.state.selection.constructor.name === 'NodeSelection'
@@ -349,7 +564,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         const view = visualViewportRect()
         const top = Math.min(start.top, end.top) - 52
         setBubbleAnchor({
-          left: Math.max(12, Math.min(view.left + view.width - 312, (start.left + end.left) / 2 - 150)),
+          left: Math.max(12, Math.min(view.left + view.width - BUBBLE_WIDTH, (start.left + end.left) / 2 - BUBBLE_WIDTH / 2)),
           top: Math.max(view.top + 8, top),
         })
       } else {
@@ -358,6 +573,11 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
     },
     editorProps: {
       attributes: { class: 'tiptap-content' },
+      handleKeyDown: (view, event) => {
+        if (view.composing || !isFindShortcut(event)) return false
+        openFind()
+        return true
+      },
       // Paste and drop both route through insertImageFile. Returning false hands
       // the event back to ProseMirror, which is what keeps ordinary text paste
       // and ProseMirror's own drop handling working.
@@ -382,6 +602,163 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
       },
     },
   }, [doc.id, provider])
+
+  /*
+   * The editor this render actually has mounted.
+   *
+   * The assistant calls back into the document through a ref held by the shell,
+   * which can outlive a document switch. `editor` in a handle closure is the
+   * instance from the render that created the closure; this ref answers the
+   * question that matters before a write: is that still the live editor?
+   */
+  const mountedEditor = useRef<Editor | null>(null)
+  useEffect(() => {
+    mountedEditor.current = editor ?? null
+    return () => {
+      if (mountedEditor.current === editor) mountedEditor.current = null
+      // A replaced editor means the pending transfer's document is gone; the
+      // final insertion check would reject it anyway, so stop the bytes now.
+      abortAssistantUploads()
+    }
+  }, [editor])
+
+  /**
+   * Closes the rewrite panel and gives the caret back to the document.
+   *
+   * The target ref is cleared with the state, so a transaction that lands
+   * between this render and the dialog's exit animation cannot resurrect a
+   * target whose panel is already gone. Focus is restored on the next frame,
+   * after the dialog has released its focus trap, and only if this is still
+   * the live editor - a document switch must not steal focus for a dead one.
+   */
+  const closeRewrite = useCallback(() => {
+    setRewriteSession(null)
+    writingTarget.current = null
+    writingRelative.current = undefined
+    setRewriteStale(false)
+    const instance = editor
+    if (!instance) return
+    window.requestAnimationFrame(() => {
+      if (instance.isDestroyed || mountedEditor.current !== instance) return
+      instance.commands.focus(undefined, { scrollIntoView: false })
+    })
+  }, [editor])
+
+  /**
+   * Captures the selection as the rewrite target and opens the panel.
+   *
+   * The selection must stay inside one plain textblock (no code, no inline
+   * atoms); captureWritingSelection decides that, together with the text the
+   * assistant is given. The document is not touched here: nothing changes until
+   * the writer applies a rewrite.
+   */
+  const openRewrite = useCallback(() => {
+    if (!editor || editor.isDestroyed || !editor.isEditable || !rewriteSettings || restoreLock.current) return
+    const target = captureWritingSelection(editor.state)
+    if (!target) return
+    writingTarget.current = target
+    writingRelative.current = captureRelativeRange(editor.state, target)
+    setRewriteStale(false)
+    setRewriteSession({ editor, docId: doc.id, settings: rewriteSettings, source: target.text })
+  }, [editor, rewriteSettings, doc.id])
+
+  /**
+   * Applies a rewrite as one isolated, undoable edit.
+   *
+   * Everything is re-checked at apply time: the dialog stays open while the
+   * writer thinks, so the editor, document, token, lock and sync state may all
+   * have moved on. A target the mapping invalidated is refused rather than
+   * applied to whatever text now occupies those coordinates.
+   */
+  const applyRewrite = useCallback((replacement: string): boolean => {
+    const session = rewriteSession
+    const target = writingTarget.current
+    if (!session || !target) return false
+    const instance = session.editor
+    if (instance !== editor || instance.isDestroyed || session.docId !== doc.id || session.settings.token !== token) return false
+    if (restoreLock.current || !instance.isEditable) return false
+    /*
+     * A connected-but-unsynced room would merge this write into the cloud body
+     * instead of landing beside it. Refuse, and say why: the panel's generic
+     * "selection changed" message would be untrue here.
+     */
+    if (provider?.wsconnected && !provider.synced) {
+      window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: '实时协作尚未同步完成，请稍后重试改写。' }))
+      return false
+    }
+    const transaction = replaceWritingSelection(instance.state, target, replacement)
+    if (!transaction) {
+      setRewriteStale(true)
+      return false
+    }
+    // Cleared first: the dispatch below runs onTransaction, and a stale ref
+    // there would try to map a range this transaction has just replaced.
+    writingTarget.current = null
+    writingRelative.current = undefined
+    if (!dispatchIsolatedEdit(instance, transaction)) {
+      setRewriteStale(true)
+      return false
+    }
+    closeRewrite()
+    return true
+  }, [rewriteSession, editor, doc.id, token, provider, closeRewrite])
+
+  /*
+   * A rewrite belongs to one editor, document and session token. When any of
+   * them changes - or a version restore locks the document - the panel is no
+   * longer operating on what it was opened for, so it closes.
+   */
+  useEffect(() => {
+    if (!rewriteSession) return
+    if (locked || restoreLock.current || rewriteSession.editor !== editor || rewriteSession.docId !== doc.id || rewriteSession.settings.token !== token) {
+      closeRewrite()
+    }
+  }, [rewriteSession, locked, editor, doc.id, token, closeRewrite])
+
+  /**
+   * The one place the assistant is opened from the document.
+   *
+   * Both the toolbar and the selection bubble call this, so "quote the selection
+   * when there is one" is decided once. The excerpt is the exact text between
+   * the selection's ends - paragraphs joined by a newline, inline leaf nodes by
+   * a space - trimmed and capped at the assistant's limit. Math atoms are the
+   * exception: their leaf text is the canonical LaTeX source, so a quoted
+   * formula reaches the assistant as something it can read. Selection state is
+   * read at click time, which is why the bubble preserves its range on pointer
+   * down: a collapsed range must not silently turn a quote into a plain open.
+   */
+  const askAssistant = useCallback(() => {
+    let excerpt: string | undefined
+    if (editor && !editor.isDestroyed) {
+      const { from, to } = editor.state.selection
+      if (to > from) {
+        const text = editor.state.doc.textBetween(from, to, '\n', (node) => (
+          node.type.name === 'mathInline' || node.type.name === 'mathBlock'
+            ? formatMath(node.attrs.latex ?? '', node.type.name === 'mathBlock')
+            : ' '
+        )).trim().slice(0, ASSISTANT_EXCERPT_LIMIT)
+        if (text) excerpt = text
+      }
+    }
+    onAskAssistant(excerpt)
+  }, [editor, onAskAssistant])
+
+  /**
+   * Opens the shared viewer for the image the selected toolbar acts on.
+   *
+   * Only a src the document could legitimately display is accepted; a rejected
+   * source closes nothing and requests nothing. The alt fallback is applied
+   * here as well as in the toolbar so a legacy node with no alt still has an
+   * accessible name in the full-screen view.
+   */
+  const openImagePreview = useCallback((image: ImagePreviewTarget) => {
+    const src = safeDocumentImageSource(image.src)
+    if (!src) return
+    const alt = typeof image.alt === 'string' ? image.alt.trim() : ''
+    setImagePreview({ docId: doc.id, src, alt: alt || '文档图片' })
+  }, [doc.id])
+
+  const closeImagePreview = useCallback(() => setImagePreview(null), [])
 
   // Geometry for floating table/image controls. Code chrome is an inline
   // node view and scrolls inside the paper without viewport overlays.
@@ -414,6 +791,22 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
   }, [editor])
   const tableGeometry = objectTargets.table === null ? null : blocks.find((block) => block.kind === 'table' && block.pos === objectTargets.table) ?? null
   const imageGeometry = objectTargets.image === null ? null : blocks.find((block) => block.kind === 'image' && block.pos === objectTargets.image) ?? null
+  // The doc id check is the synchronous half of the scoping: the clearing effect
+  // above runs after a switch, this guard covers the render before it.
+  const previewImage = imagePreview?.docId === doc.id ? imagePreview : null
+  /*
+   * Closing the viewer is part of the action, not something the generic viewer
+   * is asked to guess: the assistant must open over a document that already has
+   * its modal gone. The ordinary onClose path leaves the image selection alone,
+   * so the toolbar is still there when the viewer dismisses.
+   */
+  const askAboutPreviewImage = previewImage && onAskImage
+    ? () => {
+      const image = { src: previewImage.src, alt: previewImage.alt }
+      closeImagePreview()
+      onAskImage(image)
+    }
+    : undefined
   // The gutter handle follows the pointer; it is pinned while its menu or a
   // drag is open so the target cannot change under the user mid-gesture.
   const blockAnchor = useBlockAnchor(editor)
@@ -467,28 +860,12 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
   useEffect(() => {
     if (!editor) return
     const update = () => {
-      const { $from } = editor.state.selection
-      // Never trigger inside code blocks: file paths such as /usr/local/bin/xray
-      // are ordinary text there, not a command.
-      if ($from.parent.type.name === 'codeBlock') { setSlash(null); return }
-      /*
-       * List items and quotes host the command too. They were excluded because the
-       * handler used to look at `$from.parent`, but the parent of a caret in a list
-       * item is the list item - so the one place a writer most wants to add a block
-       * (continuing a list with a table, say) was the one place it did not work.
-       */
-      const hosts = ['paragraph', 'heading', 'listItem', 'taskItem', 'blockquote']
-      if (!hosts.includes($from.parent.type.name)) { setSlash(null); return }
-      const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, '\ufffc')
-      /*
-       * A trigger after any break, not only after ASCII whitespace. Chinese prose
-       * rarely has a space before a slash: it follows `，`, `。` or `：` directly, so
-       * `/(^|\s)\//` made the command nearly unusable in the language this product
-       * is written in.
-       */
-      const match = /(^|[\s，。！？、；：）」』】》])\/([^\s/]*)$/.exec(textBefore)
-      if (!match) { setSlash(null); return }
-      const query = match[2] || ''
+      // Collaboration can update the body while focus is in the title or
+      // another dialog. That must not reopen the dismissed slash menu.
+      const inMenu = Boolean(document.activeElement?.closest('.slash-menu'))
+      const trigger = editor.isEditable && (editor.view.hasFocus() || inMenu) && activeSlashTrigger(editor.state)
+      if (!trigger) { setSlash(null); return }
+      const { query, range } = trigger
       // Hide the menu when nothing matches so it cannot cover the document.
       const needle = query.trim().toLowerCase()
       const hasMatch = SLASH_ITEMS.some((item) => !needle
@@ -496,7 +873,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         || item.hint.includes(needle)
         || item.keywords.some((word) => word.startsWith(needle)))
       if (!hasMatch) { setSlash(null); return }
-      const coords = editor.view.coordsAtPos($from.pos)
+      const coords = editor.view.coordsAtPos(range.to)
       // Same reason as the bubble menu: a slash menu under the keyboard is a slash
       // menu the writer cannot see.
       const view = visualViewportRect()
@@ -504,12 +881,14 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         left: Math.max(12, Math.min(view.left + view.width - 280, coords.left)),
         top: Math.min(view.top + view.height - 60, coords.bottom + 6),
         query,
-        range: { from: $from.pos - query.length - 1, to: $from.pos },
+        range,
       })
     }
-    editor.on('update', update)
-    editor.on('selectionUpdate', update)
-    return () => { editor.off('update', update); editor.off('selectionUpdate', update) }
+    const onTransaction = ({ transaction }: { transaction: Transaction }) => {
+      if (transaction.docChanged || transaction.selectionSet) update()
+    }
+    editor.on('transaction', onTransaction)
+    return () => { editor.off('transaction', onTransaction) }
   }, [editor])
 
   const rangeSelection = useCallback(() => {
@@ -594,26 +973,19 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
     if (selection && selection.to > selection.from) onSelection(captureCommentAnchor(editor!.state, selection))
   }
 
-  /** 20 MiB, matching MAX_UPLOAD_BYTES on the server and nginx's proxy limit. */
-  const MAX_IMAGE_BYTES = 20 * 1024 * 1024
-
-  /** PUTs one image and returns the URL it is served from, or throws. */
-  async function putImage(file: File): Promise<string> {
-    const response = await fetch(API + '/api/v1/uploads', {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': file.name, Authorization: 'Bearer ' + token },
-      body: file,
-    })
-    const body = await response.json()
-    if (!response.ok) throw new Error(body.error?.message || '上传失败')
-    return API + body.file.url
+  /**
+   * Uploads one image through the shared document upload client and returns
+   * the URL it is served from.
+   */
+  async function putImage(file: File, signal?: AbortSignal): Promise<string> {
+    return api.uploadDocumentImage(token, file, signal)
   }
 
   async function uploadImage(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    if (file.size > MAX_IMAGE_BYTES) { window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: '图片不能超过 20 MB' })); return }
+    if (file.size > MAX_DOCUMENT_IMAGE_BYTES) { window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: '图片不能超过 20 MB' })); return }
     try {
       setImageUrl(await putImage(file))
     } catch (error) {
@@ -636,7 +1008,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
    */
   async function insertImageFile(file: File): Promise<boolean> {
     if (!file.type.startsWith('image/')) return false
-    if (file.size > MAX_IMAGE_BYTES) {
+    if (file.size > MAX_DOCUMENT_IMAGE_BYTES) {
       window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: '图片不能超过 20 MB' }))
       return true
     }
@@ -660,13 +1032,10 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         name: file.name && file.name !== 'image.png' ? file.name.slice(0, 40) : '',
       }))
     }
-    uploads.current.set(id, file)
-    await runUpload(id, file)
+    uploads.current.set(id, { file })
+    await runUpload(id, uploads.current.get(id) ?? { file })
     return true
   }
-
-  /** Files waiting on a retry, keyed by placeholder id. */
-  const uploads = useRef(new Map<string, File>())
 
   /**
    * Uploads one reserved image and settles its placeholder.
@@ -675,49 +1044,118 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
    * away, and `focus()` here would move the caret mid-word. The image is dropped
    * at the mapped position instead, and the transaction does not arrive through
    * `setImage` on the current selection.
+   *
+   * The record, not the File, is the unit of work: an assistant image starts as
+   * a lazy loader, and a failed load or PUT leaves the record in place so the
+   * in-document 重试 button can finish the job. Nothing reports success until
+   * the image node has actually been dispatched.
    */
-  async function runUpload(id: string, file: File) {
+  async function runUpload(id: string, source: UploadRecord): Promise<UploadOutcome> {
     try {
+      let file = source.file
+      if (!file) {
+        if (!source.load) throw new Error('图片数据已失效，请重新插入。')
+        file = await source.load(source.controller?.signal ?? new AbortController().signal)
+        /*
+         * Checked here and not only at the call site: the assistant source is
+         * arbitrary code on the other side of a promise, and a 40 MB file or an
+         * HTML document must not reach the upload route or an image node.
+         */
+        if (!file.type.startsWith('image/')) throw new Error('返回的文件不是图片。')
+        if (file.size > MAX_DOCUMENT_IMAGE_BYTES) throw new Error('图片不能超过 20 MB。')
+        // Kept so a retry reuses the bytes rather than downloading them again.
+        source.file = file
+      }
       const named = file.name && file.name !== 'image.png'
         ? file
         : new File([file], 'pasted-' + Date.now() + '.' + (file.type.split('/')[1] || 'png'), { type: file.type })
-      const url = await putImage(named)
+      // A retry after a rejected insertion must not upload the same bytes twice.
+      const url = source.url ?? await putImage(named, source.controller?.signal)
+      source.url = url
       const instance = editor
-      if (!instance || instance.isDestroyed) return
+      if (!instance || instance.isDestroyed) return { ok: false, message: '编辑器已关闭，图片未插入。' }
+      /*
+       * The room may have started syncing while the bytes were in flight. The
+       * same rule as insertAssistantContent applies at the moment of writing:
+       * a pre-sync write would be merged with the cloud body instead of landing
+       * beside it. The placeholder stays, so the writer can retry in the
+       * document once the room is ready.
+       */
+      if (source.assistant) {
+        if (mountedEditor.current !== instance) return { ok: false, message: '文档已切换，图片未插入。' }
+        const blocked = restoreLock.current
+          ? '文档正在恢复版本，图片未插入。'
+          : !instance.isEditable
+            ? '文档当前不可编辑，图片未插入。'
+            : provider?.wsconnected && !provider.synced
+              ? '实时协作尚未同步完成，图片未插入。'
+              : null
+        if (blocked) {
+          instance.view.dispatch(failUpload(instance.state, id, blocked))
+          return { ok: false, message: blocked }
+        }
+      }
       const pos = uploadPosition(instance.state, id)
-      const tr = instance.state.tr
       if (pos === null) {
         // The document was switched or the reservation was removed: the upload
         // still succeeded, so do not lose the file silently.
+        const message = '图片已上传，但插入位置已失效，请重新插入。'
+        if (source.assistant) return { ok: false, message }
         window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: '图片已上传，但文档已切换，请重新插入。链接：' + url }))
-        return
+        return { ok: false, message }
       }
+      const tr = instance.state.tr
       tr.setMeta(uploadPlaceholderKey, { type: 'remove', id })
-      tr.insert(pos, instance.schema.nodes.image.create({ src: url }))
-      instance.view.dispatch(tr.scrollIntoView())
+      tr.insert(pos, instance.schema.nodes.image.create({ src: url, alt: source.alt || null }))
+      /*
+       * Its own undo step, like a paste: the image comes back out with one
+       * Ctrl+Z instead of sharing a step with the typing around it. y-prosemirror
+       * owns the manager in a room; local documents get the boundary from the
+       * history plugin.
+       */
+      const undoManager = yUndoPluginKey.getState(instance.state)?.undoManager
+      undoManager?.stopCapturing()
+      // The assistant leaves the viewport where the writer put it; a paste or
+      // drop keeps scrolling to the picture it just created.
+      instance.view.dispatch(source.assistant ? tr : tr.scrollIntoView())
+      undoManager?.stopCapturing()
       uploads.current.delete(id)
+      return { ok: true, url }
     } catch (error) {
-      const instance = editor
-      if (instance && !instance.isDestroyed && uploadPosition(instance.state, id) !== null) {
-        instance.view.dispatch(failUpload(instance.state, id, '上传失败：' + (error as Error).message))
-      } else {
-        window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: '图片上传失败：' + (error as Error).message }))
+      const aborted = source.controller?.signal.aborted === true
+      const message = aborted ? '图片插入已取消。' : '图片上传失败：' + ((error as Error).message || '未知错误')
+      if (!aborted) {
+        const instance = editor
+        if (instance && !instance.isDestroyed && uploadPosition(instance.state, id) !== null) {
+          instance.view.dispatch(failUpload(instance.state, id, message))
+        } else if (!source.assistant) {
+          // The legacy paste/drop path has no caller to return an error to.
+          window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: message }))
+        }
       }
+      return { ok: false, message }
     }
   }
 
   /** Retry handler handed to the decoration plugin. */
   const retryUpload = useCallback((id: string) => {
-    const file = uploads.current.get(id)
-    if (!file || !editor) return
-    editor.view.dispatch(addUpload(editor.state, { id, pos: editor.state.selection.from, status: 'uploading', name: file.name || '' }))
+    const record = uploads.current.get(id)
+    if (!record || !editor) return
+    /*
+     * Re-arm at the placeholder's mapped position, not at the current caret:
+     * the writer has probably clicked elsewhere while the upload failed, and a
+     * retry must not move the picture to that new spot.
+     */
+    const pos = uploadPosition(editor.state, id)
+    if (pos === null) return
+    editor.view.dispatch(addUpload(editor.state, { id, pos, status: 'uploading', name: (record.alt || record.file?.name || '').slice(0, 40) }))
     // Via the ref: `runUpload` closes over the editor created by `useEditor`,
     // which is declared before it. Listing it as a dependency would make the
     // callback unstable on every render for no benefit, and the ref always
     // points at the current definition.
-    void runUploadRef.current(id, file)
+    void runUploadRef.current(id, record)
   }, [editor])
-  const runUploadRef = useRef<(id: string, file: File) => Promise<void>>(async () => undefined)
+  const runUploadRef = useRef<(id: string, source: UploadRecord) => Promise<UploadOutcome>>(async () => ({ ok: false, message: '图片未上传。' }))
   runUploadRef.current = runUpload
   /*
    * The plugin is created inside `useEditor`, which must not depend on this
@@ -771,7 +1209,15 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
     return null
   }
 
+  /*
+   * A fresh symbol per editor instance, not per render: the handle is rebuilt
+   * every render, so callers need something that only changes on a real
+   * replacement. The instance is deliberately not exposed through the handle.
+   */
+  const editorIdentity = useMemo(() => Symbol('document-editor'), [editor])
+
   useImperativeHandle(ref, () => ({
+    identity: editorIdentity,
     commentDraftAnchor: () => {
       if (!editor) return null
       const draft = commentMarksKey.getState(editor.state)?.draft
@@ -849,7 +1295,128 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         statusTimer.current = window.setTimeout(() => { void confirmPersisted() }, 1000)
       }
     },
+    /*
+     * Assistant output arrives as blocks, not as a replacement.
+     *
+     * The insertion point is derived here: immediately after the top-level block
+     * that contains the end of the current selection. Inserting after that block
+     * rather than replacing anything is deliberate - the selected text is the
+     * assistant's prompt, not a range to overwrite.
+     *
+     * `insertContentAt` is not used: its default behaviour replaces the selected
+     * range (and an empty paragraph) in ways that make "insert beside the caret"
+     * impossible to express. One `tr.insert` of schema-validated nodes gives the
+     * room, the undo stack and autosave exactly the transaction a paste would.
+     */
+    insertAssistantContent: (content) => {
+      const instance = editor
+      // A ref-held handle can outlive the document it was built for.
+      if (!instance || mountedEditor.current !== instance || instance.isDestroyed) return false
+      if (restoreLock.current || !instance.isEditable) return false
+      /*
+       * An open socket that has not synced yet is still about to deliver the
+       * cloud body; a write dispatched now would be merged with it. Offline
+       * (no socket) there is nothing to merge with, so the insertion is allowed
+       * and autosave catches up.
+       */
+      if (provider?.wsconnected && !provider.synced) return false
+      try {
+        const parsed = instance.schema.nodeFromJSON(content?.doc)
+        if (parsed.type !== instance.schema.topNodeType || !parsed.content.size) return false
+        // Rejects nodes or marks the schema could not have produced.
+        parsed.check()
+        const { state } = instance
+        const boundary = selectionBlockBoundary(state)
+        if (!boundary) return false
+        /*
+         * `canReplace` counts top-level child indexes, not document positions:
+         * the helper resolves the boundary back to that index (childCount at the
+         * very end) so the slot being written is the one the transaction
+         * inserts into.
+         */
+        if (!state.doc.canReplace(boundary.index, boundary.index, parsed.content)) return false
+        const tr = state.tr.insert(boundary.pos, parsed.content)
+        /*
+         * Its own undo step, like a paste, instead of merging into the typing
+         * that preceded it. The shared helper closes the capture window in both
+         * engines: y-prosemirror owns the undo manager in a room, and in a local
+         * document the history plugin sees the same transaction.
+         *
+         * No focus() and no scrollIntoView(): the assistant dock keeps the caret
+         * and the writer keeps their place, while the insertion lands behind it.
+         */
+        return dispatchIsolatedEdit(instance, tr)
+      } catch {
+        // `nodeFromJSON` throws on unknown nodes/marks and `tr.insert` on an
+        // unusable position; both are a rejection, never a half-written body.
+        return false
+      }
+    },
+    /*
+     * Assistant images use the document's own image pipeline, not a second one.
+     *
+     * The position is reserved before `load` is called, exactly like a pasted
+     * screenshot, so the picture lands where the caret was when the assistant
+     * was asked - even if the writer keeps typing or the assistant takes a
+     * while. The reservation is a decoration that is remapped through every
+     * edit, and the actual `image` node is created only after `PUT /uploads`
+     * succeeds, so a pending placeholder can never be mistaken for content.
+     * The same `uploads` map drives the in-document 重试 button.
+     */
+    insertAssistantImage: async (load, alt) => {
+      const instance = editor
+      // A ref-held handle can outlive the document (or editor) it was built for.
+      if (!instance || mountedEditor.current !== instance || instance.isDestroyed) {
+        throw new Error('编辑器正在加载，请稍后再试。')
+      }
+      if (restoreLock.current || !instance.isEditable) throw new Error('文档当前不可编辑，无法插入图片。')
+      // Same pre-sync rule as insertAssistantContent: a write now would merge
+      // with the cloud body the room is about to deliver.
+      if (provider?.wsconnected && !provider.synced) throw new Error('实时协作尚未同步完成，请稍后重试。')
+      const boundary = selectionBlockBoundary(instance.state)
+      if (!boundary) throw new Error('无法确定图片的插入位置。')
+      // Reject an impossible slot before downloading anything. A probe node is
+      // enough: the image's attributes do not affect where it may sit.
+      const probe = instance.schema.nodes.image.create({ src: '' })
+      if (!instance.state.doc.canReplace(boundary.index, boundary.index, Fragment.from(probe))) throw new Error('此处无法插入图片。')
+
+      const id = 'upload-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)
+      const text = typeof alt === 'string' ? alt.trim() : ''
+      /*
+       * One dispatch, before the first await. `addUpload` only sets plugin meta,
+       * so it changes no text and does not move the selection; from here on the
+       * placeholder travels with the surrounding text through every later
+       * transaction, including other people's.
+       */
+      instance.view.dispatch(addUpload(instance.state, {
+        id,
+        pos: boundary.pos,
+        status: 'uploading',
+        name: text.slice(0, 40),
+      }))
+      const record: UploadRecord = {
+        load,
+        alt: text,
+        assistant: true,
+        // Aborted by abortAssistantUploads when this editor instance goes away.
+        controller: new AbortController(),
+      }
+      uploads.current.set(id, record)
+      // Resolves only after the image node has actually been inserted; a failed
+      // load or PUT rejects with the specific Chinese reason below.
+      const outcome = await runUploadRef.current(id, record)
+      if (!outcome.ok) throw new Error(outcome.message)
+    },
   }))
+
+  // The bubble only offers 改写 when there is something capturable right now;
+  // useEditor re-renders on each transaction, so this tracks the live selection.
+  const canCaptureRewrite =
+    Boolean(rewriteSettings) &&
+    Boolean(editor) &&
+    editor!.isEditable &&
+    !restoreLock.current &&
+    captureWritingSelection(editor!.state) !== null
 
   return <>
     <EditorToolbar
@@ -858,9 +1425,10 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
       actions={{
         onLink: rangeSelection,
         onImage: () => setImagePrompt(true),
-        onFind: () => setFindOpen(true),
-        onOutline: () => setOutlineOpen(true),
+        onFind: openFind,
+        onOutline: () => setNavigationPanel('outline'),
         onComment: () => { commentSelection(); window.dispatchEvent(new Event('mdoc-open-comments')) },
+        onAskAssistant: askAssistant,
       }}
     />
     <div
@@ -958,8 +1526,23 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
       editable={editor.isEditable}
     />}
     <TableMenu editor={editor} table={tableGeometry} />
-    <ImageToolbar editor={editor} image={imageGeometry} />
-    <BubbleToolbar editor={editor} anchor={bubbleAnchor} onLink={() => rangeSelection()} onComment={() => { commentSelection(); window.dispatchEvent(new Event('mdoc-open-comments')) }} />
+    <ImageToolbar editor={editor} image={imageGeometry} onViewImage={openImagePreview} />
+    {previewImage && <ImageViewer
+      src={previewImage.src}
+      alt={previewImage.alt}
+      onClose={closeImagePreview}
+      actions={askAboutPreviewImage ? [{ label: '用这张图问 AI', run: askAboutPreviewImage }] : undefined}
+    />}
+    <BubbleToolbar
+      editor={editor}
+      /* The dialog covers the bubble's anchor; keeping the bar mounted under a
+         modal would leave a focusable, invisible toolbar behind it. */
+      anchor={rewriteSession ? null : bubbleAnchor}
+      onLink={() => rangeSelection()}
+      onComment={() => { commentSelection(); window.dispatchEvent(new Event('mdoc-open-comments')) }}
+      onAskAssistant={askAssistant}
+      onRewrite={canCaptureRewrite ? openRewrite : undefined}
+    />
     {imagePrompt && <Dialog
       title="插入图片"
       description="粘贴图片地址，或上传本地图片（20 MB 以内）。"
@@ -975,8 +1558,8 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         </div>
       </div>
     </Dialog>}
-    {findOpen && <FindReplace editor={editor} initial="" onClose={() => setFindOpen(false)} />}
-    {outlineOpen && <OutlinePanel editor={editor} onClose={() => setOutlineOpen(false)} />}
+    {navigationPanel === 'find' && <FindReplace editor={editor} searchInput={findField} onClose={() => setNavigationPanel(null)} />}
+    {navigationPanel === 'outline' && <OutlinePanel editor={editor} onClose={() => setNavigationPanel(null)} />}
     <div className="editor-footer">
       <span className="footer-count">字数 <span className="footer-count-value">{words}</span></span>
       <span className="meta-divider" />
@@ -986,6 +1569,20 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         ? <>实时协作已开启 <span className="footer-hint-divider">·</span> <kbd>Ctrl/⌘+S</kbd> 强制保存</>
         : <><kbd>Ctrl/⌘+S</kbd> 保存 <span className="footer-hint-divider">·</span> <kbd>Ctrl/⌘+Shift+E</kbd> 导出 Markdown</>}</span>
     </div>
+    {/* Portal: the dialog must escape the paper's overflow/transform ancestors,
+        while still belonging to the live editor that opened it. */}
+    {rewriteSession && rewriteSession.docId === doc.id && rewriteSession.editor === editor && createPortal(
+      <Dialog title="改写选段" onClose={closeRewrite}>
+        <AiWritingRewrite
+          source={rewriteSession.source}
+          settings={rewriteSession.settings}
+          targetChanged={rewriteStale}
+          onApply={applyRewrite}
+          onClose={closeRewrite}
+        />
+      </Dialog>,
+      document.body,
+    )}
   </>
 })
 

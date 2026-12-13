@@ -2,14 +2,36 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { getSchema } from '@tiptap/core'
 import type { Editor } from '@tiptap/core'
-import { EditorState } from '@tiptap/pm/state'
+import { EditorState, TextSelection } from '@tiptap/pm/state'
 import { history, undo, undoDepth } from '@tiptap/pm/history'
 import { buildEditorExtensions } from '../src/lib/editor/index.ts'
-import { applyTextReplacement, findTextMatches, replaceTextMatches } from '../src/lib/editor/find-replace.ts'
+import { applyTextReplacement, findTextMatches, isFindShortcut, replaceTextMatches, selectedSearchText } from '../src/lib/editor/find-replace.ts'
 
 const schema = getSchema(buildEditorExtensions())
 const p = (text = '') => schema.nodes.paragraph.create(null, text ? schema.text(text) : undefined)
 const doc = (...nodes) => schema.nodes.doc.create(null, nodes)
+
+test('find starts from a short, single-line text selection and preserves mixed marks and spaces', () => {
+  const choose = (root, from, to) => selectedSearchText(EditorState.create({
+    doc: root, selection: TextSelection.create(root, from, to),
+  }))
+  const marked = schema.nodes.paragraph.create(null, [schema.text(' 文'), schema.text('档 ', [schema.marks.bold.create()])])
+  assert.equal(choose(doc(marked), 1, 5), ' 文档 ')
+  assert.equal(choose(doc(p('word')), 2, 2), '')
+  assert.equal(choose(doc(p('abc'), p('def')), 2, 8), '')
+  assert.equal(choose(doc(p(' '.repeat(3))), 1, 4), '')
+  assert.equal(choose(doc(p('x'.repeat(257))), 1, 258), '')
+  const broken = schema.nodes.paragraph.create(null, [schema.text('a'), schema.nodes.hardBreak.create(), schema.text('b')])
+  assert.equal(choose(doc(broken), 1, 4), '')
+})
+
+test('the editor only owns a plain, unconsumed Ctrl/Cmd+F outside an IME session', () => {
+  const pressesFind = (options = {}) => isFindShortcut({ key: 'f', ctrlKey: true, metaKey: false, ...options } as KeyboardEvent)
+  assert.ok(pressesFind())
+  assert.ok(pressesFind({ key: 'F', metaKey: true, ctrlKey: false }))
+  for (const options of [{ key: 'k' }, { ctrlKey: false }, { altKey: true }, { shiftKey: true },
+    { isComposing: true }, { keyCode: 229 }, { defaultPrevented: true }]) assert.equal(pressesFind(options), false)
+})
 
 test('search uses document positions inside nested lists, quotes and tables', () => {
   const root = doc(p('prefix'),
@@ -61,6 +83,40 @@ test('replace all covers more than 500 matches and inserts literal text', () => 
   assert.equal(replaced.firstChild?.childCount, 1)
   assert.equal(replaced.firstChild?.firstChild?.marks.length, 0)
   replaced.check()
+})
+
+test('unchanged hits retain split formatting and do not make empty undo steps', () => {
+  const paragraph = schema.nodes.paragraph.create(null, [
+    schema.text('nee'), schema.text('dle', [schema.marks.bold.create()]),
+  ])
+  const root = doc(paragraph)
+  const matches = findTextMatches(root, 'needle')
+  let state = EditorState.create({ doc: root, plugins: [history()] })
+  const editor = {
+    get state() { return state },
+    isEditable: true,
+    view: { dispatch: (tr) => { state = state.apply(tr) } },
+  } as unknown as Editor
+  assert.equal(applyTextReplacement(editor, matches, 'needle'), false)
+  assert.ok(state.doc.eq(root))
+  assert.equal(undoDepth(state), 0)
+
+  const mixed = doc(paragraph, p('Needle'))
+  const tr = replaceTextMatches(EditorState.create({ doc: mixed }), findTextMatches(mixed, 'needle'), 'needle')
+  assert.ok(tr.doc.firstChild?.eq(paragraph))
+  assert.equal(tr.doc.lastChild?.textContent, 'needle')
+  assert.equal(tr.steps.length, 1)
+})
+
+test('pending cursor styles never leak into a different search hit', () => {
+  const bold = schema.marks.bold.create()
+  const root = doc(p('a'), schema.nodes.paragraph.create(null, schema.text('old', [bold])), p('old'))
+  const state = EditorState.create({ doc: root })
+  const styled = state.apply(state.tr.addStoredMark(schema.marks.italic.create()))
+  const next = replaceTextMatches(styled, findTextMatches(root, 'old'), 'new').doc
+  assert.deepEqual(next.child(1).firstChild?.marks.map(mark => mark.type.name), ['bold'])
+  assert.equal(next.child(2).firstChild?.marks.length, 0)
+  next.check()
 })
 
 test('empty replacement deletes the matched text without merging blocks', () => {

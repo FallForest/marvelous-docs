@@ -24,7 +24,17 @@
   color:var(--text);
   background:url('/art/handdrawn-v1/decor/marker-sage.webp') 50% 100% / 100% 5px no-repeat;
 }
+[data-theme='handdrawn'] .sidebar .brand-byline{color:var(--accent-strong)}
 [data-theme='handdrawn'] .sidebar .brand-row .push{color:var(--text-muted)}
+
+/* Section labels come back as handwritten margin notes: the groups were already
+   in the markup, but hiding their names made five peer rows read as one list.
+   Their type and spacing live in layout.css; only the ink is painted here. */
+[data-theme='handdrawn'] .sidebar .nav-label{color:var(--tint-sage-ink)}
+[data-theme='handdrawn'] .sidebar .nav-label::after{
+  background:url('/art/handdrawn-v1/decor/pencil-rule.webp') center / 100% 100% no-repeat;
+  opacity:.55;
+}
 
 [data-theme='handdrawn'] .sidebar .workspace{
   border-radius:5px 8px 6px 7px;
@@ -65,20 +75,22 @@
 
 [data-theme='handdrawn'] .sidebar .tree-heading{
   color:var(--text);
+  border-top-color:transparent;
+}
+[data-theme='handdrawn'] .sidebar .tree-heading::before{
+  background:url('/art/handdrawn-v1/decor/pencil-rule.webp') left center / 100% 100% no-repeat;
+  opacity:.65;
 }
 [data-theme='handdrawn'] .sidebar :is(.tree-select-toggle,.new-doc-btn){
   color:var(--text);
-  border-radius:5px 8px 6px 7px;
-  box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.055);
+  border-radius:8px 11px 9px 7px;
 }
-[data-theme='handdrawn'] .sidebar .tree-select-toggle{background:rgba(var(--surface-rgb),.42)}
-[data-theme='handdrawn'] .sidebar .tree-select-toggle:hover{background:var(--surface-soft);border-color:var(--text-soft)}
-[data-theme='handdrawn'] .sidebar .tree-select-toggle.is-active{background:var(--tint-sage-soft);border-color:var(--accent);color:var(--text)}
+[data-theme='handdrawn'] .sidebar .tree-select-toggle{background:transparent;color:var(--text-secondary)}
+[data-theme='handdrawn'] .sidebar .tree-select-toggle:hover{background:rgba(var(--shadow-rgb),.05);color:var(--text)}
+[data-theme='handdrawn'] .sidebar .tree-select-toggle.is-active{background:var(--tint-sage-soft);color:var(--accent-strong)}
 [data-theme='handdrawn'] .sidebar .tree-select-toggle:active{background:var(--surface-active)}
-[data-theme='handdrawn'] .sidebar .new-doc-btn{background:var(--tint-sage-soft);border-color:var(--accent)}
-[data-theme='handdrawn'] .sidebar .new-doc-chevron{color:var(--text-secondary)}
-[data-theme='handdrawn'] .sidebar .new-doc-btn:hover,
-[data-theme='handdrawn'] .sidebar .new-doc-btn[aria-expanded='true']{background:var(--surface-selected);border-color:var(--text-secondary)}
+[data-theme='handdrawn'] .sidebar .new-doc-btn{background:transparent;color:var(--accent-strong)}
+[data-theme='handdrawn'] .sidebar .new-doc-chevron{color:var(--accent-strong);opacity:.7}
 [data-theme='handdrawn'] .template-menu{background:var(--surface);border-color:var(--border-strong);border-radius:7px 10px 6px 9px}
 [data-theme='handdrawn'] .template-menu .menu-item{border-radius:5px 8px 6px 7px}
 /* Creation choices exist in both appearances; office templates are an explicit
@@ -135,9 +147,13 @@
 [data-theme='handdrawn'] .sidebar .batch-action{border-color:var(--border-strong);border-radius:5px 8px 6px 7px;background:var(--surface)}
 
 [data-theme='handdrawn'] .main-area>.topbar{
-  background:var(--surface-soft);
-  box-shadow:0 2px 0 rgba(var(--shadow-rgb),.025);
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:0 2px 0 rgba(var(--shadow-rgb),.03);
 }
+[data-theme='handdrawn'] .main-area>.topbar .breadcrumbs{color:var(--text-muted)}
+[data-theme='handdrawn'] .main-area>.topbar .breadcrumbs strong{color:var(--text)}
 [data-theme='handdrawn'] .main-area>.topbar .save-state{color:var(--text-secondary)}
 [data-theme='handdrawn'] .main-area>.topbar .save-error{color:var(--danger)}
 [data-theme='handdrawn'] .topbar .save-error .save-dot{border-color:var(--danger)}
@@ -148,9 +164,6 @@
 [data-theme='handdrawn'] .topbar .icon-btn:hover{color:var(--text);background:var(--surface-hover)}
 [data-theme='handdrawn'] .topbar .favorite-btn:not(.is-favorite) .art-icon-image{filter:grayscale(1);opacity:.78}
 [data-theme='handdrawn'] .topbar .favorite-btn.is-favorite{background:var(--tint-gold-soft);box-shadow:inset 0 0 0 1px var(--tint-gold-ink)}
-[data-theme='handdrawn'] .topbar .icon-btn.theme-btn{
-  background:var(--surface);
-}
 [data-theme='handdrawn'] .main-area>.topbar .share-btn{
   color:var(--text);
   background:var(--tint-sage-soft);
@@ -180,3 +193,24 @@
     appearance:auto;-webkit-appearance:auto;background:none;accent-color:auto;border-color:revert;
   }
 }
+
+/* The phone tab bar is drawn as one paper strip with a pencil rule on top and
+   a short pencil stroke under the selected destination. */
+[data-theme='handdrawn'] .mobile-tabbar{
+  border-top-color:transparent;
+  background-color:var(--surface);
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp'),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-position:left top,0 0;
+  background-size:100% 2px,640px;
+  background-repeat:no-repeat,repeat;
+  box-shadow:0 -6px 22px rgba(var(--shadow-rgb),.08);
+}
+[data-theme='handdrawn'] .mobile-tabbar button.is-active,
+[data-theme='handdrawn'] .mobile-tabbar button[aria-current='page']{
+  background-color:var(--accent-soft);
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-position:center bottom 3px;
+  background-size:calc(100% - 22px) 2px;
+  background-repeat:no-repeat;
+}
+[data-theme='handdrawn'] .mobile-tabbar-create-mark{border-color:var(--surface);box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.2)}

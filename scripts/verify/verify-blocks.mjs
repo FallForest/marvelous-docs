@@ -16,7 +16,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 
 const WEB = resolve(import.meta.dirname, '../../apps/web')
 const requireFromWeb = createRequire(join(WEB, 'package.json'))
@@ -368,6 +368,64 @@ const textAfter = await evaluate(`window.__editor.getText()`)
 if (textBefore === textAfter) failures.push('the editor stopped accepting input after the gestures')
 log('document after the gestures: ' + JSON.stringify(textAfter.slice(0, 40)))
 
+/* A sync can replace a block at the same offset while a user gesture is pending. */
+const installStaleFixture = () => evaluate(`(() => {
+  const p = text => ({ type: 'paragraph', content: [{ type: 'text', text }] })
+  window.__editor.commands.setContent({ type: 'doc', content: [
+    p('Stage alpha'), p('Keep beta'), p('Keep gamma'), p('Keep delta')
+  ] })
+  window.__replaceFirstBlock = () => {
+    const { state, view } = window.__editor
+    const replacement = state.schema.nodeFromJSON(p('Stage kappa'))
+    view.dispatch(state.tr.replaceWith(0, state.doc.firstChild.nodeSize, replacement))
+  }
+})()`)
+const unchangedFixture = ['Stage kappa', 'Keep beta', 'Keep gamma', 'Keep delta'].join('|')
+await installStaleFixture()
+await sleep(140)
+const firstMenuRect = (await paragraphRects())[0]
+await mouse('mousePressed', firstMenuRect.left + 40, firstMenuRect.top + 6, 'right', 2, 1)
+await mouse('mouseReleased', firstMenuRect.left + 40, firstMenuRect.top + 6, 'right', 0, 1)
+await sleep(160)
+const staleMenu = await evaluate(`(() => {
+  const deleteButton = Array.from(document.querySelectorAll('.block-menu-item')).find(item => item.textContent === '删除块')
+  if (!deleteButton) return false
+  window.__replaceFirstBlock()
+  deleteButton.click()
+  return true
+})()`)
+if (!staleMenu) failures.push('stale menu fixture did not open the original block right-click target')
+if ((await order()).join('|') !== unchangedFixture) failures.push('a pending Delete operated on the replacement block')
+await sleep(120)
+if (await evaluate('Boolean(document.querySelector(".block-menu"))')) failures.push('the stale block menu did not dismiss')
+await evaluate('document.querySelector(".block-menu-close")?.click()')
+
+await installStaleFixture()
+await sleep(140)
+const [firstDragRect, , , lastDragRect] = await paragraphRects()
+await mouse('mouseMoved', firstDragRect.left + 40, firstDragRect.top + 6)
+await sleep(180)
+const staleGrip = await evaluate(`(() => {
+  const rect = document.querySelector('.block-grip')?.getBoundingClientRect()
+  return rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null
+})()`)
+if (!staleGrip) failures.push('stale drag fixture did not expose the original gutter')
+else {
+  await mouse('mousePressed', staleGrip.x, staleGrip.y, 'left', 1, 1)
+  await mouse('mouseMoved', lastDragRect.left + 30, lastDragRect.top + 2, 'left', 1)
+  await sleep(120)
+  if (!(await evaluate('Boolean(document.querySelector(".block-drop-line"))'))) failures.push('the stale drag fixture did not start the drag')
+  await evaluate('window.__replaceFirstBlock()')
+  await sleep(130)
+  if (await evaluate('document.body.classList.contains("is-dragging-block") || Boolean(document.querySelector(".block-drop-line"))')) {
+    failures.push('a replaced drag source left the old drop target displayed')
+  }
+  await mouse('mouseReleased', lastDragRect.left + 30, lastDragRect.top + 2, 'left', 0, 1)
+  await sleep(120)
+  if ((await order()).join('|') !== unchangedFixture) failures.push('releasing a stale drag moved the replacement block')
+}
+log('replaced block offsets do not inherit pending menu actions or pointer drags')
+
 /* ---- 8. code-header event reuses the menu, including boundary states ---- */
 await evaluate(`(() => {
   window.__editor.commands.setContent({type:'doc',content:[
@@ -479,7 +537,9 @@ chrome.kill()
 server.close()
 const closed = new Promise((done) => chrome.once('exit', done))
 await Promise.race([closed, new Promise((done) => setTimeout(done, 3000))])
-await rm(WORK, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => undefined)
+const workPath = resolve(WORK)
+if (dirname(workPath) !== resolve(tmpdir()) || !basename(workPath).startsWith('mdocs-blocks-')) throw new Error('refusing to clean an unexpected verifier directory')
+await rm(workPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => undefined)
 
 if (failures.length) {
   console.error('FAILED:\n- ' + failures.join('\n- '))

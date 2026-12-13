@@ -45,6 +45,7 @@ const definitions = [
   ['check-empty', '空任务框', 'icons', '原生任务复选框背景'],
   ['check-filled', '完成任务框', 'icons', '任务完成状态背景'],
   ['code', '手绘代码', 'icons', '代码块 / 行内代码'],
+  ['code-wrap', '手绘自动换行', 'icons', '代码块工具栏 · 自动换行 · 18 px'],
   ['copy', '手绘复制', 'icons', '代码复制按钮'],
   ['pencil-rule', '铅笔分隔线', 'decor', '顶部 / 底部 / 表格 / 代码块分隔'],
   ['avatar-badge', '协作头像纸底', 'decor', '实时头像背景，字母仍为HTML'],
@@ -55,6 +56,17 @@ const definitions = [
   ['washi-sage', '鼠尾草绿纸胶带', 'decor', '标题笔记本 / 协作便签的淡绿纸胶带'],
   ['index-tab-blue', '蓝灰索引纸签', 'decor', '菜单分组 / 历史日期的空白纸质标签'],
   ['recent', '最近访问纸页时钟', 'icons', '最近访问导航 / 最近访问空态'],
+  ['project-shared', '手绘共享项目文件夹', 'icons', '共享项目导航与成员入口 · 16–24 px'],
+  ['ai-create-image', '手绘插图工具', 'icons', '创建图像菜单 · 18–24 px'],
+  ['document-assistant', '手绘文档助手', 'icons', '文档工具栏 · 文档助手入口 · 18–24 px'],
+  ['waiting-snake', '手绘贪吃蛇', 'icons', '生图等待 · 贪吃蛇入口 · 20–24 px'],
+  ['settings-sliders', '手绘设置滑块', 'icons', '设置入口 · 20–24 px'],
+  ['members', '工作区成员', 'icons', '统计卡 / 成员管理 / 邀请 · 20–36 px'],
+  ['alert-note', '手绘提醒徽标', 'icons', '异常恢复 / 危险确认 / 错误提示 · 18–46 px'],
+  ['system-update', '手绘系统更新', 'icons', '系统更新 / 模型设置 · 20–46 px'],
+  ['paper-plane', '手绘纸飞机', 'icons', '发送消息 / 评论发送 · 18–24 px'],
+  ['web-globe', '手绘地球仪', 'icons', 'AI 联网搜索 · 18–24 px'],
+  ['voice-mic', '手绘麦克风', 'icons', 'AI 语音对话 · 18–24 px'],
 ]
 
 // --only=id,id adds or refreshes those explicitly named assets while preserving

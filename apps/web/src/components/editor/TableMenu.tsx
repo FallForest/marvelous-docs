@@ -1,9 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Columns3, Grid2X2, Rows3, Table2, Trash2 } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
+import type { Selection } from '@tiptap/pm/state'
+import { activeTable, type SelectedNode } from '../../lib/editor/selection-target'
 import type { BlockGeometry } from '../../hooks/useBlockGeometry'
 import { visualViewportRect } from '../../lib/viewport'
 import Popover from '../ui/Popover'
+
+type TableSession = SelectedNode & { editor: Editor; selection: Selection }
+
+/** A position alone can now point to a different table or row. */
+function stillTargets(session: TableSession): boolean {
+  const { editor, pos, node, selection } = session
+  if (editor.isDestroyed || !editor.isEditable) return false
+  const current = activeTable(editor.state)
+  return current?.pos === pos && current.node === node && selection.eq(editor.state.selection)
+}
 
 /**
  * Table actions, anchored to the table the cursor is in.
@@ -20,21 +32,25 @@ import Popover from '../ui/Popover'
  * ground changes colour.
  */
 export default function TableMenu({ editor, table }: { editor: Editor | null; table: BlockGeometry | null }) {
-  const [open, setOpen] = useState(false)
-  if (!editor || !editor.isEditable || !table || !editor.isActive('table')) return null
-  /*
-   * Placement must only refer to *this* table.
-   *
-   * `table` is resolved by DocumentEditor from the selection (activeTable), not
-   * from the first table in the viewport, so the anchor and the command now
-   * share one object. This guard is the second half: if the measured rect is for
-   * a node that no longer exists at that position — a collaborator deleted the
-   * table, or a sync replaced the body — the bar would hover over unrelated text
-   * and its buttons would still call table commands on the current selection.
-   * Disappearing is the correct behaviour.
-   */
-  const measured = editor.state.doc.nodeAt(table.pos)
-  if (!measured || measured.type.name !== 'table') return null
+  const [session, setSession] = useState<TableSession | null>(null)
+
+  useEffect(() => {
+    if (!session) return
+    const closeIfStale = () => {
+      if (!stillTargets(session)) setSession(current => current === session ? null : current)
+    }
+    closeIfStale()
+    session.editor.on('transaction', closeIfStale)
+    return () => { session.editor.off('transaction', closeIfStale) }
+  }, [session])
+
+  if (!editor || !editor.isEditable || !table) return null
+  const target = activeTable(editor.state)
+  // The measured toolbar must belong to the live selection, not a previous
+  // render's geometry. In particular, reopening on B must not inherit A's menu.
+  if (!target || target.pos !== table.pos) return null
+  const open = session?.editor === editor && stillTargets(session)
+  const close = () => setSession(null)
 
   type TableCommand = 'addRowBefore' | 'addRowAfter' | 'addColumnBefore' | 'addColumnAfter' | 'deleteRow' | 'deleteColumn' | 'mergeCells' | 'splitCell' | 'toggleHeaderRow' | 'toggleHeaderColumn' | 'toggleHeaderCell' | 'deleteTable'
   const actions: Array<{ label: string; icon: React.ReactNode; command: TableCommand; danger?: boolean }> = [
@@ -71,14 +87,25 @@ export default function TableMenu({ editor, table }: { editor: Editor | null; ta
         aria-expanded={open}
         title="表格操作"
         onMouseDown={(event) => event.preventDefault()}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (open) return close()
+          const current = activeTable(editor.state)
+          if (current?.pos === target.pos && current.node === target.node) {
+            setSession({ ...current, editor, selection: editor.state.selection })
+          }
+        }}
       ><Table2 size={13} /><span>表格</span></button>
-      <Popover open={open} onClose={() => setOpen(false)} label="表格操作" align="right" className="tb-menu">
+      <Popover open={open} onClose={close} label="表格操作" align="right" className="tb-menu">
         {actions.map((action) => <button key={action.command} type="button" role="menuitem"
           disabled={!editor.can()[action.command]()}
           className={'tb-menu-item' + (action.danger ? ' danger' : '')}
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => { editor.chain().focus()[action.command]().run(); setOpen(false) }}
+          onClick={() => {
+            // A button from the previous render may receive the click before
+            // the transaction-triggered menu closure has committed.
+            close()
+            if (session?.editor === editor && stillTargets(session)) editor.chain().focus()[action.command]().run()
+          }}
         >{action.icon}<span>{action.label}</span></button>)}
       </Popover>
     </div>

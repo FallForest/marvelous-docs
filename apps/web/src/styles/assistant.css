@@ -1,0 +1,2182 @@
+/*
+ * AI assistant surface.
+ *
+ * A wide, native <dialog> with a quiet rail and one readable conversation
+ * column. Geometry, typography and state live here; the hand-drawn skin at the
+ * end only paints the same boxes. All values are existing semantic tokens, so
+ * themes and future palettes change it without a second stylesheet.
+ *
+ * The dialog itself carries no `display` rule: the UA's closed-state
+ * `display:none` must win, and a dialog that never fully closes is a focus trap.
+ */
+
+.ai-dialog{
+  width:min(1120px,calc(100vw - 40px));
+  height:min(840px,calc(100dvh - 40px));
+  max-width:none;
+  max-height:none;
+  margin:auto;
+  padding:0;
+  border:0;
+  overflow:hidden;
+  background:transparent;
+  color:var(--text);
+}
+
+.ai-writing-block{
+  margin:0 0 12px;
+  padding:8px 10px 7px;
+  border:1px solid var(--border-strong);
+  border-radius:7px 10px 6px 9px;
+  background:var(--surface-soft);
+}
+.ai-writing-block-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-bottom:6px;
+  border-bottom:1px dashed var(--border);
+}
+.ai-writing-block-label{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--text-secondary);
+  font-size:12px;
+  font-weight:650;
+}
+.ai-writing-block-open{
+  border:1px solid var(--border-strong);
+  border-radius:5px 7px 4px 6px;
+  padding:3px 8px;
+  background:var(--surface);
+  color:var(--text);
+  font:inherit;
+  font-size:12px;
+  cursor:pointer;
+}
+.ai-writing-block-open:hover:not(:disabled){background:var(--surface-hover)}
+.ai-writing-block-open:disabled{opacity:.55;cursor:not-allowed}
+.ai-writing-block-title{
+  display:block;
+  padding-top:6px;
+  color:var(--text);
+  font-size:13px;
+  font-weight:650;
+}
+
+.ai-dialog::backdrop{
+  background:var(--scrim);
+  -webkit-backdrop-filter:blur(7px) saturate(130%);
+  backdrop-filter:blur(7px) saturate(130%);
+  animation:motion-fade-in var(--duration-fast) var(--ease-standard) backwards;
+}
+
+.ai-dialog-frame{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:grid;
+  grid-template-columns:264px minmax(0,1fr);
+  overflow:hidden;
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius-xl);
+  background:var(--surface);
+  box-shadow:var(--shadow-modal);
+  color:var(--text);
+}
+
+/* Sidebar entry: visible to every signed-in member, but distinct from the
+   document navigation rows without introducing a second icon language. */
+.ai-nav-entry{color:var(--accent-strong);font-weight:600}
+.ai-nav-entry:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.ai-nav-entry .art-icon{color:var(--accent-strong)}
+[data-theme='handdrawn'] .ai-nav-entry{
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-position:left bottom;
+  background-repeat:no-repeat;
+  background-size:calc(100% - 20px) 1px;
+}
+[data-theme='handdrawn'] .ai-nav-entry:hover{background-image:none;background-color:var(--tint-sage-softer)}
+
+/* ── the quiet rail ─────────────────────────────────────────────── */
+.ai-rail{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:14px 12px 12px;
+  background:var(--surface-muted);
+  border-right:1px solid var(--border);
+  overflow:auto;
+}
+
+.ai-rail-collapse-btn{flex:0 0 auto;margin-left:auto}
+.ai-rail-primary-nav{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ai-rail-nav-btn{
+  width:100%;min-height:36px;display:flex;align-items:center;gap:9px;
+  padding:0 9px;border:1px solid transparent;border-radius:var(--radius-sm);
+  background:transparent;color:var(--text-secondary);font-size:12.5px;font-weight:500;text-align:left;
+  transition:var(--transition-colors);
+}
+.ai-rail-nav-btn:hover:not(:disabled){background:var(--surface-hover);color:var(--text)}
+.ai-rail-nav-btn:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-rail-nav-btn:disabled{opacity:.48;cursor:not-allowed}
+.ai-rail-nav-btn>.art-icon{width:18px;height:18px;flex:0 0 18px}
+.ai-rail-nav-btn>span:not(.art-icon){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-rail-kbd{
+  margin-left:auto;flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:600;
+  color:var(--text-muted);padding:1px 5px;border-radius:var(--radius-xs);
+  border:1px solid var(--border);background:var(--surface);
+}
+
+.ai-rail-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.ai-rail-brand>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ai-rail-brand b{font-family:var(--font-handwritten,'Docs Hand',serif);font-size:23px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.ai-rail-brand small{font-size:11px;color:var(--text-muted);letter-spacing:.04em;white-space:nowrap}
+.ai-mark{
+  width:40px;height:40px;flex:0 0 40px;
+  display:grid;place-items:center;
+  border-radius:var(--radius-md);
+  background:var(--accent-soft);
+  color:var(--accent-strong);
+  border:1px solid var(--accent-line);
+}
+.ai-mark .art-icon{width:30px;height:30px}
+
+.ai-service-state{display:flex;align-items:center;gap:7px;min-height:28px;font-size:11px;color:var(--text-secondary)}
+.ai-service-state i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--status-online);box-shadow:0 0 0 3px var(--success-soft)}
+.ai-service-state.is-off{color:var(--danger-strong)}
+.ai-service-state.is-off i{background:var(--status-offline);box-shadow:0 0 0 3px var(--danger-soft)}
+.ai-rail-error{margin:0;font-size:11px;line-height:1.5;color:var(--danger);overflow-wrap:anywhere}
+.ai-rail-retry{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--border-strong);background:var(--surface);color:var(--text-secondary);
+  border-radius:var(--radius-sm);min-height:30px;padding:0 9px;font-size:11px;
+  transition:var(--transition-colors);
+}
+.ai-rail-retry:hover{color:var(--text);border-color:var(--border-strong);background:var(--surface-hover)}
+.ai-rail-retry:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+
+.ai-rail-facts{display:flex;flex-direction:column;gap:0;margin:0;border-top:1px solid var(--border-subtle)}
+.ai-rail-facts>div{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-subtle)}
+.ai-rail-facts dt{font-size:11.5px;color:var(--text-muted)}
+.ai-rail-facts dd{margin:0;font-size:11.5px;line-height:1.45;text-align:right;color:var(--text-secondary);overflow-wrap:anywhere}
+
+.ai-rail-privacy{margin:0;font-size:10.5px;line-height:1.65;color:var(--text-muted);overflow-wrap:anywhere}
+
+/* Service facts are reference material, so they sit behind one native
+   disclosure: the closed rail stays quiet, and the summary keeps the same
+   native toggle, keyboard access and focus ring without extra JavaScript. */
+.ai-rail-more{min-width:0;border-top:1px solid var(--border-subtle)}
+.ai-rail-more>summary{
+  display:flex;align-items:center;gap:7px;min-height:28px;
+  list-style:none;cursor:pointer;color:var(--text-muted);font-size:11px;letter-spacing:.02em;
+  transition:color var(--duration-fast) var(--ease-standard);
+}
+.ai-service-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--status-online)}
+.ai-service-dot.is-off{background:var(--status-offline)}
+.ai-rail-more>summary::-webkit-details-marker{display:none}
+.ai-rail-more>summary::after{
+  content:'';width:6px;height:6px;margin-left:auto;flex:0 0 6px;
+  border-right:1px solid currentColor;border-bottom:1px solid currentColor;
+  transform:rotate(45deg) translateY(-1px);
+  transition:transform var(--duration-fast) var(--ease-standard);
+}
+.ai-rail-more[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.ai-rail-more>summary:hover{color:var(--text)}
+.ai-rail-more>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs)}
+.ai-rail-more .ai-rail-facts{border-top:0;margin-top:2px}
+.ai-rail-more .ai-rail-privacy{margin-top:8px}
+
+/* ── saved conversation history ─────────────────────────────────── */
+.ai-rail-top{display:flex;align-items:center;gap:8px;min-width:0}
+.ai-rail-top .ai-rail-brand{flex:1;min-width:0}
+.ai-rail-history{display:flex;flex:1 1 auto;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.ai-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;margin-top:4px}
+.ai-history-head>div:first-child{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--text-muted);letter-spacing:.04em}
+.ai-history-head .art-icon{width:15px;height:15px;flex-basis:15px}
+.ai-history-head b{font-size:11px;font-weight:600;color:var(--text-secondary)}
+.ai-history-close{display:none;place-items:center;width:28px;height:28px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-secondary)}
+.ai-history-close:hover{background:var(--surface-muted);color:var(--text)}
+.ai-history-search{
+  display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;
+  border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-muted);
+  transition:border-color var(--duration-fast) var(--ease-standard),box-shadow var(--duration-fast) var(--ease-standard);
+}
+.ai-history-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.ai-history-search input{flex:1;min-width:0;height:30px;border:0;outline:0;background:transparent;color:var(--text);font-size:12px}
+.ai-history-search input::placeholder{color:var(--text-soft)}
+.ai-history-tabs{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--border-subtle);border-radius:var(--radius-pill);background:var(--surface-soft);margin-left:auto}
+.ai-history-tabs button{
+  min-height:22px;border:0;border-radius:var(--radius-pill);background:transparent;
+  color:var(--text-muted);padding:0 8px;font-size:10.5px;transition:var(--transition-colors);
+}
+.ai-history-tabs button:hover{color:var(--text)}
+.ai-history-tabs button[aria-pressed='true']{background:var(--surface);color:var(--text);box-shadow:var(--shadow-control);font-weight:600}
+.ai-history-list{
+  display:flex;flex:1 1 auto;flex-direction:column;gap:2px;min-height:96px;
+  overflow:auto;overscroll-behavior:contain;padding:2px;margin:0 -2px;
+}
+.ai-history-group{display:flex;flex-direction:column;gap:1px}
+.ai-history-group+.ai-history-group{margin-top:8px}
+.ai-history-group-label{
+  padding:4px 7px 3px;font-size:10.5px;font-weight:600;color:var(--text-muted);letter-spacing:.02em;
+}
+.ai-history-note{margin:0;padding:7px 5px;font-size:11px;line-height:1.6;color:var(--text-muted)}
+.ai-chat-row{min-width:0;border:1px solid transparent;border-radius:var(--radius-sm)}
+.ai-chat-row:hover{background:var(--surface)}
+.ai-chat-row.is-active{background:var(--accent-soft);border-color:var(--accent-line)}
+.ai-chat-main{display:flex;align-items:stretch;gap:1px;min-width:0}
+.ai-chat-select{
+  flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  padding:6px 7px;border:0;border-radius:var(--radius-xs);background:transparent;
+  color:var(--text-secondary);text-align:left;
+}
+.ai-chat-select:hover:not(:disabled){color:var(--text)}
+.ai-chat-select:disabled{opacity:.55;cursor:not-allowed}
+.ai-chat-draft-status{align-self:center;flex:0 0 auto;margin-right:5px;padding:1px 5px;border:1px solid var(--border-subtle);border-radius:5px;color:var(--text-muted);font-size:9px;line-height:1.4;white-space:nowrap}
+.ai-chat-title-line{display:flex;align-items:center;gap:4px;min-width:0;width:100%}
+.ai-chat-title{width:100%;font-size:12px;line-height:1.45;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-chat-title-line .ai-chat-title{flex:1;min-width:0}
+.ai-chat-pin{display:inline-grid;place-items:center;flex:0 0 auto;line-height:0;color:var(--accent-strong)}
+.ai-chat-pin svg{width:11px;height:11px}
+.ai-chat-row.is-active .ai-chat-title{color:var(--accent-strong);font-weight:600}
+.ai-chat-time{font-size:10px;line-height:1.2;color:var(--text-faint);font-variant-numeric:tabular-nums}
+.ai-chat-actions{display:flex;align-items:center;opacity:0;transition:opacity var(--duration-fast) var(--ease-standard)}
+.ai-chat-row:hover .ai-chat-actions,.ai-chat-row:focus-within .ai-chat-actions,.ai-chat-row.is-active .ai-chat-actions,.ai-chat-actions.is-open{opacity:1}
+.ai-chat-actions button{
+  width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:var(--radius-xs);
+  background:transparent;color:var(--text-muted);transition:var(--transition-colors);
+}
+.ai-chat-actions button:hover:not(:disabled){background:var(--surface-muted);color:var(--text)}
+.ai-chat-actions button:disabled{opacity:.35}
+/* The row menu mounts inside the AI dialog (Popover's portalContainer), so the
+   panel needs its own compact width; the rail cannot host a 232px menu. */
+.popover.ai-chat-menu{width:168px}
+.ai-chat-rename{display:flex;align-items:center;gap:2px;padding:4px}
+.ai-chat-rename input{
+  flex:1;min-width:0;height:28px;padding:0 6px;border:1px solid var(--accent);border-radius:var(--radius-xs);
+  background:var(--surface);color:var(--text);font-size:11px;outline:0;
+}
+.ai-chat-rename button{width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text-muted)}
+.ai-chat-rename button:hover{background:var(--surface-muted);color:var(--text)}
+.ai-chat-confirm{display:flex;flex-direction:column;gap:6px;padding:7px;border-top:1px solid var(--border-subtle);font-size:10px;line-height:1.45;color:var(--text-secondary);overflow-wrap:anywhere}
+.ai-chat-confirm>div{display:flex;gap:5px}
+.ai-chat-confirm button{
+  min-height:25px;border:1px solid var(--border);border-radius:var(--radius-xs);
+  background:var(--surface);color:var(--text-secondary);padding:0 8px;font-size:10px;
+}
+.ai-chat-confirm button:hover{background:var(--surface-muted);color:var(--text)}
+.ai-chat-confirm button.is-danger{border-color:var(--danger-line);background:var(--danger-soft);color:var(--danger-strong)}
+.ai-history-error{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:7px 8px;border:1px solid var(--danger-line);border-radius:var(--radius-sm);
+  background:var(--danger-soft);color:var(--danger-strong);font-size:10px;line-height:1.5;
+}
+.ai-history-error span{flex:1;min-width:120px;overflow-wrap:anywhere}
+.ai-history-error button{min-height:24px;border:1px solid var(--danger-line);border-radius:var(--radius-xs);background:var(--surface);color:var(--danger-strong);padding:0 7px;font-size:10px}
+
+/* ── main column ────────────────────────────────────────────────── */
+.ai-main{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--surface)}
+.ai-header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px 10px;border-bottom:1px solid var(--border-subtle)}
+.ai-main.is-page-empty .ai-header{border-bottom-color:transparent}
+.ai-header-leading{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0}
+.ai-header-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 0}
+.ai-header h2{position:relative;isolation:isolate;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0;font-family:var(--font-handwritten,'Docs Hand',serif);font-size:20px;line-height:1.25;letter-spacing:-.02em;color:var(--text);overflow-wrap:anywhere}
+.ai-header h2.is-subtle-empty{font-size:15px;font-weight:500;color:var(--text-muted)}
+.ai-header h2::after{content:'';position:absolute;inset:auto -6px -2px;height:8px;z-index:-1;pointer-events:none}
+.ai-header h2.is-subtle-empty::after{display:none}
+.ai-header-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-header-temp-badge{
+  flex:0 0 auto;white-space:nowrap;padding:1px 8px;border-radius:var(--radius-pill);
+  border:1px solid var(--border);background:var(--surface-soft);color:var(--text-secondary);
+  font-size:11px;font-weight:500;
+}
+.ai-header-chips{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.ai-header-chips:empty{display:none}
+.ai-project-label{
+  display:inline-flex;align-items:center;align-self:flex-start;gap:5px;min-height:20px;margin:0;padding:0 7px;
+  border:1px solid var(--accent-line);border-radius:var(--radius-pill);background:var(--accent-soft);
+  color:var(--accent-strong);font-size:10.5px;font-weight:600;letter-spacing:.02em;
+}
+.ai-project-label>.art-icon{width:14px;height:14px;flex-basis:14px}
+.ai-header-status{margin:0;max-width:56ch;font-size:12px;line-height:1.5;color:var(--text-muted)}
+.ai-header p{margin:0;max-width:56ch;font-size:12px;line-height:1.5;color:var(--text-muted)}
+.ai-header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.ai-header-temp-btn.is-active{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong)}
+.select-trigger.ai-header-model{max-width:176px;min-height:32px;padding:4px 9px;gap:6px;font-size:13px;font-weight:600}
+.select-trigger:is(.ai-model-picker,.ai-size-picker){max-width:132px;min-height:32px;padding:4px 7px;gap:4px;font-size:11px}
+.ai-new-btn{
+  min-height:32px;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);
+  border-radius:var(--radius-sm);padding:0 10px;font-size:11px;white-space:nowrap;
+  transition:var(--transition-colors);
+}
+.ai-new-btn:hover:not(:disabled){background:var(--surface-muted);color:var(--text);border-color:var(--border-strong)}
+.ai-new-btn:disabled{color:var(--text-disabled);background:var(--surface)}
+.ai-new-btn:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-save-badge{
+  display:inline-flex;align-items:center;min-height:24px;padding:0 7px;border-radius:var(--radius-pill);
+  border:1px solid var(--border-subtle);background:var(--surface-muted);color:var(--text-muted);
+  font-size:9px;letter-spacing:.03em;white-space:nowrap;
+}
+.ai-save-badge.is-saved{color:var(--accent-strong);border-color:var(--accent-line);background:var(--accent-soft)}
+.ai-save-badge.is-error,.ai-save-badge.is-conflict{color:var(--danger-strong);border-color:var(--danger-line);background:var(--danger-soft)}
+
+.ai-header-share>.art-icon{width:20px;height:20px;flex-basis:20px}
+.ai-version-bar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:7px 30px;border-bottom:1px solid var(--border-subtle);background:var(--surface-muted);
+}
+.ai-version-position{display:flex;align-items:center;gap:6px;min-width:0;font-size:10px;color:var(--text-secondary)}
+.ai-version-position small{color:var(--text-muted);font-variant-numeric:tabular-nums}
+.ai-version-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ai-version-actions button{
+  min-height:26px;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);
+  border-radius:var(--radius-xs);background:var(--surface);color:var(--text-secondary);
+  padding:0 7px;font-size:10px;transition:var(--transition-colors);
+}
+.ai-version-actions button:hover:not(:disabled){background:var(--surface-muted);color:var(--text);border-color:var(--border-strong)}
+.ai-version-actions button:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-version-actions button:disabled{opacity:.4}
+.ai-version-actions button.is-primary{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+
+.ai-save-banner{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 30px;border-bottom:1px solid var(--border);font-size:11px;line-height:1.5;
+}
+.ai-save-banner.is-error{background:var(--danger-soft);border-color:var(--danger-line);color:var(--danger-strong)}
+.ai-save-banner.is-conflict{background:var(--warning-soft);border-color:var(--warning-line);color:var(--warning-strong)}
+.ai-save-banner-copy{display:flex;align-items:flex-start;gap:6px;min-width:0;flex:1}
+.ai-save-banner-copy span{min-width:0;overflow-wrap:anywhere}
+.ai-save-banner-actions{display:flex;gap:6px;flex-wrap:wrap}
+.ai-save-banner-actions button{
+  min-height:28px;border:1px solid var(--border-strong);border-radius:var(--radius-xs);
+  background:var(--surface);color:var(--text-secondary);padding:0 8px;font-size:10px;
+  transition:var(--transition-colors);
+}
+.ai-save-banner-actions button:hover:not(:disabled){background:var(--surface-muted);color:var(--text)}
+.ai-save-banner-actions button:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-save-banner-actions button:disabled{opacity:.45;cursor:not-allowed}
+
+.ai-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:24px 30px 12px}
+.ai-reading-column{width:min(100%,780px);margin:0 auto;min-width:0}
+.ai-conversation-area{position:relative;display:flex;flex:1;flex-direction:column;min-width:0;min-height:0}
+/* An empty conversation is a greeting, not a document that starts at the top
+   margin: it sits in the middle of the viewport the way ChatGPT presents a
+   fresh thread. */
+.ai-reading-column:has(> .ai-empty){min-height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.ai-reading-column:has(> .ai-empty)>.ai-empty{width:100%}
+.ai-dialog:not(.is-docked) .ai-main:has(.ai-empty) .ai-conversation-area{
+  flex:0 1 auto;max-height:100%;margin-block:auto;overflow:auto;
+}
+.ai-dialog:not(.is-docked) .ai-main:has(.ai-empty) .ai-scroll{flex:0 0 auto;overflow:visible;padding-bottom:18px}
+.ai-dialog:not(.is-docked) .ai-main:has(.ai-empty) .ai-reading-column:has(> .ai-empty){min-height:0;justify-content:center}
+.ai-dialog:not(.is-docked) .ai-main:has(.ai-empty) .ai-composer{border-top:0;background-image:none}
+
+/* ── empty state + starters ─────────────────────────────────────── */
+.ai-empty{padding:8px 4px 12px;text-align:center}
+.ai-empty-hero{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ai-empty-emblem{
+  width:46px;height:46px;display:grid;place-items:center;border-radius:var(--radius-lg);
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-strong);
+}
+.ai-empty-emblem .art-icon{width:34px;height:34px}
+.ai-empty h3{margin:0;font-family:var(--font-handwritten,'Docs Hand',serif);font-size:28px;line-height:1.35;font-weight:600;letter-spacing:-.015em;color:var(--text)}
+.ai-empty>p,.ai-empty-hero>p{max-width:56ch;margin:0 auto;font-size:13.5px;line-height:1.7;color:var(--text-secondary)}
+/* Four prompt chips, centered under the composer like ChatGPT Web. */
+.ai-starters{display:flex;width:100%;flex-wrap:wrap;justify-content:center;gap:8px}
+.ai-starter-group{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px}
+.ai-starters:empty{display:none}
+.ai-starter-actions{display:flex;align-items:center;gap:4px;color:var(--text-secondary);font-size:12px}
+.ai-starter-actions .art-icon{width:17px;height:17px;flex-basis:17px}
+.ai-starter-actions [aria-disabled="true"]{opacity:.55;cursor:default}
+.ai-starter{
+  min-width:0;min-height:36px;display:inline-flex;align-items:center;gap:7px;
+  padding:5px 12px 5px 6px;border:1px solid var(--border);border-radius:var(--radius-pill);
+  background:var(--surface-soft);color:var(--text-secondary);text-align:left;
+  transition:var(--transition-surface);
+}
+.ai-starter:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-muted);box-shadow:var(--shadow-lift)}
+.ai-starter:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-starter:disabled{background:var(--surface-muted);color:var(--text-disabled)}
+.ai-starter-icon{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border-radius:var(--radius-pill);background:var(--accent-soft);color:var(--accent-strong)}
+.ai-starter-icon>.art-icon{width:22px;height:22px;flex-basis:22px}
+.ai-starter-icon svg{width:13px;height:13px}
+.ai-starter b{min-width:0;font-size:12.5px;line-height:1.4;font-weight:500;color:var(--text)}
+.ai-starter:disabled b{color:inherit}
+.ai-empty-note{display:flex;align-items:flex-start;gap:7px;margin:15px 0 0;padding:10px 12px;border:1px solid var(--warning-line);background:var(--warning-soft);color:var(--warning-strong);border-radius:var(--radius-sm);font-size:11px;line-height:1.55}
+
+/* ── conversation ───────────────────────────────────────────────── */
+.ai-message-list{display:flex;flex-direction:column;gap:26px;padding:2px 0 24px}
+.ai-message{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ai-message-user{max-width:76%;margin-left:auto;align-items:flex-end}
+.ai-message-meta{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--text-secondary);letter-spacing:.01em}
+.ai-assistant-avatar{
+  width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border-radius:var(--radius-pill);
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-strong);
+}
+.ai-assistant-avatar>.art-icon{width:18px;height:18px;flex-basis:18px}
+.ai-message-version{display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:1px 3px;border:1px solid var(--border-subtle);border-radius:var(--radius-pill);color:var(--text-muted);font-size:10px;letter-spacing:0;white-space:nowrap}
+.ai-message-version button{display:inline-flex;align-items:center;justify-content:center;width:28px;min-height:28px;padding:0;border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text-muted);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ai-message-version button:hover:not(:disabled){background:var(--surface-muted);color:var(--text)}
+.ai-message-version button:disabled{opacity:.38}
+.ai-message-version button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ai-message-version>span{padding:0 3px}
+.ai-message-meta small{font-size:10.5px;font-weight:500;color:var(--text-faint);padding:1px 6px;border-radius:var(--radius-pill);background:var(--surface-muted);border:1px solid var(--border-subtle)}
+.ai-message-user .ai-message-meta{justify-content:flex-end}
+.ai-message-surface{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ai-message-assistant .ai-message-surface{padding-left:0;border-left:0}
+.ai-message-surface.is-user{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--text);border-radius:18px;padding:10px 15px}
+.ai-message-text{font-size:15px;line-height:1.78;color:var(--text-secondary)}
+.ai-message-user .ai-message-text{color:var(--text)}
+.ai-thinking{display:inline-flex;align-items:center;gap:8px;min-height:24px;margin-top:4px;font-size:11px;color:var(--text-muted)}
+.ai-thinking i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.ai-message-error{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap;margin-top:10px;padding:9px 10px;border:1px solid var(--danger-line);border-radius:var(--radius-sm);background:var(--danger-soft);font-size:11px;line-height:1.55;color:var(--danger-strong)}
+.ai-message-error>span{flex:1;min-width:160px}
+.ai-message-error button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--danger-line);border-radius:var(--radius-xs);background:var(--surface);color:var(--danger-strong);padding:4px 8px;font-size:11px;transition:var(--transition-colors)}
+.ai-message-error button:hover{background:var(--surface-muted)}
+.ai-message-error button:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-stopped{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:11px;color:var(--text-muted)}
+.ai-download-note{margin:0;font-size:11px;color:var(--text-muted)}
+.ai-message-actions{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-top:4px;opacity:0;transition:opacity var(--duration-fast) var(--ease-standard)}
+.ai-message:hover .ai-message-actions,.ai-message:focus-within .ai-message-actions,.ai-message-actions.is-open,.ai-message-actions.is-latest{opacity:1}
+.ai-message-actions .art-icon{width:16px;height:16px;flex-basis:16px}
+
+.ai-scroll-bottom-wrap{
+  position:relative;height:0;display:flex;justify-content:center;pointer-events:none;z-index:5;
+}
+.ai-scroll-bottom-btn{
+  position:absolute;bottom:10px;pointer-events:auto;
+  width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid var(--border-strong);border-radius:var(--radius-pill);
+  background:var(--surface);color:var(--text-secondary);box-shadow:var(--shadow-popover);
+  cursor:pointer;transition:var(--transition-colors);
+  animation:motion-rise-in var(--duration-fast) var(--ease-decelerate) backwards;
+}
+.ai-scroll-bottom-btn:hover{background:var(--surface-muted);color:var(--text)}
+.ai-scroll-bottom-btn:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-message-actions button{
+  min-height:25px;display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;
+  border-radius:var(--radius-xs);background:transparent;color:var(--text-muted);
+  padding:0 6px;font-size:10px;transition:var(--transition-colors);
+}
+.ai-message-actions button:hover:not(:disabled){border-color:var(--border);background:var(--surface-muted);color:var(--text)}
+.ai-message-actions button:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-message-actions button:disabled{opacity:.4}
+.ai-message-actions button.is-icon{width:25px;justify-content:center;padding:0}
+.ai-message-actions button.ai-msg-more{width:25px;justify-content:center;padding:0}
+.ai-read-aloud-controls{display:inline-flex;align-items:center;gap:1px}
+.ai-read-aloud-status,.ai-read-aloud-error{font-size:10px;line-height:1.4;color:var(--text-muted);padding:0 4px}
+.ai-read-aloud-error{color:var(--danger-strong)}
+.ai-message-actions .ai-read-aloud-toggle[aria-pressed='true']{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong)}
+/* The ellipsis and its panel share one tight anchor, so the menu opens against
+   the button instead of the right edge of the full-width action row. Popover
+   measures this element, so it must stay an inline-level flex item. */
+.ai-msg-more-anchor{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;min-width:0}
+.ai-message-actions button[aria-expanded='true']{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong)}
+/* Message overflow: a compact action list like the header menu, not a settings sheet. */
+.popover.ai-message-menu{width:186px;max-width:calc(100vw - 24px)}
+.ai-message-menu .menu-item{font-size:12px}
+.ai-message-user .ai-message-actions{justify-content:flex-end}
+.ai-message-edit{width:100%;display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--accent-line);border-radius:var(--radius-md);background:var(--surface-soft)}
+.ai-message-edit textarea{
+  width:100%;min-height:78px;resize:vertical;border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text);padding:9px 10px;font-size:13px;line-height:1.6;outline:0;
+}
+.ai-message-edit textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.ai-message-edit>div{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.ai-message-edit button{
+  min-height:30px;border:1px solid var(--border);border-radius:var(--radius-xs);
+  background:var(--surface);color:var(--text-secondary);padding:0 9px;font-size:10px;
+  transition:var(--transition-colors);
+}
+.ai-message-edit button:hover:not(:disabled){background:var(--surface-muted);color:var(--text)}
+.ai-message-edit button.is-primary{border-color:transparent;background:var(--accent);color:var(--text-on-accent);font-weight:600}
+.ai-message-edit button.is-primary:hover:not(:disabled){background:var(--accent-strong);color:var(--text-on-accent)}
+.ai-message-edit button:disabled{opacity:.45}
+
+/* ── generated image ────────────────────────────────────────────── */
+.ai-image-result{margin:12px 0 0;max-width:640px;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--surface-soft);box-shadow:var(--shadow-lift)}
+.ai-image-result img{display:block;width:100%;max-height:520px;object-fit:contain;background:var(--surface-muted)}
+.ai-image-fallback{display:grid;place-items:center;min-height:160px;padding:20px;background:var(--surface-muted);color:var(--text-muted);font-size:11px;text-align:center}
+.ai-image-result figcaption{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--border-subtle)}
+.ai-image-result figcaption>span{font-size:11px;line-height:1.55;color:var(--text-secondary);overflow-wrap:anywhere}
+.ai-image-result figcaption button{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;min-height:28px;border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--surface);color:var(--text-secondary);padding:0 8px;font-size:11px;transition:var(--transition-colors)}
+.ai-image-result figcaption button:hover{background:var(--surface-muted);color:var(--text)}
+.ai-image-result figcaption button:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+
+/* ── pending image + game ───────────────────────────────────────── */
+.ai-generating{margin-top:12px;padding:13px;border:1px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-soft)}
+.ai-generating-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+.ai-generating-status{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text)}
+.ai-generating-status>span{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:0 0 8px}
+.ai-generating-game{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:11px;font-weight:600;white-space:nowrap;transition:var(--transition-colors)}
+.ai-generating-game .art-icon{width:22px;height:22px;flex:0 0 22px}
+.ai-generating-game:hover{background:var(--tint-sage-softer);border-color:var(--tint-sage-line)}
+.ai-generating-game[aria-expanded='true']{background:var(--tint-sage-soft);border-color:var(--tint-sage-line)}
+.ai-generating-game:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-generating>p{margin:5px 0 0;font-size:11px;line-height:1.6;color:var(--text-muted)}
+.ai-generating>.ai-generating-prompt{margin-top:8px;padding:6px 8px;border-left:2px solid var(--accent-line);background:var(--surface);color:var(--text-secondary);border-radius:0 var(--radius-xs) var(--radius-xs) 0;overflow-wrap:anywhere}
+/* In-flight frame, painted above the game. Bounded so a tall canvas can never
+   push the prompt or the board out of view, and shrunk to the panel instead of
+   forcing a horizontal scroll at 320px. */
+.ai-generating-preview{width:min(100%,360px);max-width:100%;min-width:0;margin:10px 0 0}
+.ai-generating-preview img{display:block;width:auto;max-width:100%;max-height:240px;object-fit:contain;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-muted)}
+.ai-generating-preview figcaption{margin-top:4px;font-size:10px;line-height:1.5;letter-spacing:.02em;color:var(--text-muted)}
+.ai-snake{max-width:520px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle)}
+.ai-snake-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.ai-snake-head>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ai-snake-head b{font-size:12px;color:var(--text)}
+.ai-snake-head p{margin:0;font-size:10px;line-height:1.55;color:var(--text-muted)}
+.ai-snake-score{display:flex;align-items:flex-end;flex-direction:column;gap:1px;flex:0 0 auto}
+.ai-snake-score span{font-size:9px;letter-spacing:.08em;color:var(--text-muted);text-transform:uppercase}
+.ai-snake-score strong{font-size:19px;line-height:1.1;color:var(--accent-strong);font-variant-numeric:tabular-nums}
+.ai-snake-score small{font-size:9px;color:var(--text-muted)}
+.ai-snake-surface{position:relative;margin-top:9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-sunken);overflow:hidden}
+.ai-snake-surface:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.ai-snake-surface.is-playing{touch-action:none}
+.ai-snake-board{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;padding:4px;background:var(--surface-sunken)}
+.ai-snake-cell{display:block;aspect-ratio:1;border-radius:2px;background:rgba(var(--surface-rgb),.48)}
+.ai-snake-cell.is-body{background:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-strong)}
+.ai-snake-cell.is-head{background:var(--accent-strong);box-shadow:inset 0 0 0 1px var(--text-on-accent)}
+.ai-snake-cell.is-food{background:var(--danger);border-radius:50%;box-shadow:inset 0 0 0 1px var(--danger-strong)}
+.ai-snake-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(var(--surface-rgb),.88);text-align:center;padding:10px}
+.ai-snake-overlay b{font-size:12px;color:var(--text)}
+.ai-snake-overlay>span{font-size:10px;color:var(--text-muted)}
+.ai-game-primary{margin-top:5px;min-height:32px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:var(--accent);color:var(--text-on-accent);border-radius:var(--radius-sm);padding:0 11px;font-size:11px;font-weight:600;transition:var(--transition-colors)}
+.ai-game-primary:hover{background:var(--accent-strong)}
+.ai-game-primary:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-snake-controls{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:9px;flex-wrap:wrap}
+.ai-snake-actions{display:flex;gap:6px;flex-wrap:wrap}
+.ai-snake-actions:empty{display:none}
+.ai-snake-actions button{min-height:44px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--surface);color:var(--text-secondary);padding:0 8px;font-size:10px;transition:var(--transition-colors)}
+.ai-snake-actions button:hover{background:var(--surface-muted);color:var(--text)}
+.ai-snake-actions button:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-snake-dpad{display:flex;flex-wrap:wrap;gap:4px}
+.ai-snake-dpad button{display:grid;place-items:center;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);border-radius:var(--radius-xs);min-width:44px;min-height:44px;transition:var(--transition-colors)}
+.ai-snake-dpad button:hover:not(:disabled){background:var(--surface-muted);color:var(--text)}
+.ai-snake-dpad button:active:not(:disabled){background:var(--accent-soft);color:var(--accent-strong);transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-snake-dpad button:disabled{color:var(--text-muted);cursor:not-allowed}
+
+/* ── markdown reading ───────────────────────────────────────────── */
+.ai-markdown{min-width:0;overflow-wrap:anywhere}
+.ai-markdown>:first-child{margin-top:0}
+.ai-markdown>:last-child{margin-bottom:0}
+.ai-markdown p{margin:0 0 10px;line-height:1.8}
+.ai-markdown h1,.ai-markdown h2,.ai-markdown h3,.ai-markdown h4{margin:19px 0 8px;line-height:1.35;letter-spacing:-.015em;color:var(--text)}
+.ai-markdown h1{font-size:21px}
+.ai-markdown h2{font-size:18px}
+.ai-markdown h3{font-size:15px}
+.ai-markdown h4{font-size:13px}
+.ai-markdown strong{color:var(--text);font-weight:600}
+.ai-markdown a{color:var(--accent-strong);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.ai-markdown a:hover{color:var(--accent)}
+.ai-markdown ul,.ai-markdown ol{margin:7px 0 12px;padding-left:22px}
+.ai-markdown li{margin:3px 0;line-height:1.75}
+.ai-markdown li>p{margin:0}
+.ai-markdown blockquote{margin:11px 0;padding:7px 12px;border-left:3px solid var(--accent-line);background:var(--surface-soft);color:var(--text-secondary);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.ai-markdown blockquote p:last-child{margin-bottom:0}
+.ai-markdown hr{border:0;border-top:1px solid var(--border);margin:17px 0}
+/* Inline code only. Shared code cards own their own pre/code surface, so these
+   generic reading-column rules must never reach inside one. */
+.ai-markdown code:not(.code-block-card code){font-family:var(--font-mono);font-size:.92em;background:var(--surface-muted);border:1px solid var(--border-subtle);border-radius:var(--radius-xs);padding:1px 4px;color:var(--text)}
+.ai-markdown pre:not(.code-block-card pre){margin:11px 0;padding:12px 13px;overflow:auto;border-radius:var(--radius-sm);background:var(--surface-code);color:var(--text-on-code);box-shadow:var(--shadow-hairline)}
+.ai-markdown pre:not(.code-block-card pre) code{padding:0;border:0;background:transparent;color:inherit;font-size:11.5px;line-height:1.65;white-space:pre}
+.ai-markdown table{width:100%;border-collapse:separate;border-spacing:0;margin:11px 0;font-size:12px;display:table}
+.ai-markdown th,.ai-markdown td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+.ai-markdown th{background:var(--surface-muted);color:var(--text);font-weight:600}
+.ai-markdown td{color:var(--text-secondary)}
+
+/* ── safe inline visuals ────────────────────────────────────────── */
+.ai-visual{margin:12px 0;padding:12px 13px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-soft);max-width:640px}
+.ai-visual figcaption{margin-bottom:9px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--text)}
+.ai-visual-flow ol{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ai-visual-flow li{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:6px 8px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--surface)}
+.ai-visual-flow li+li::before{content:'→';margin-right:2px;color:var(--text-faint);font-size:11px}
+.ai-flow-index{width:17px;height:17px;flex:0 0 17px;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);font-size:9px;font-weight:700}
+.ai-flow-label{font-size:11px;line-height:1.45;color:var(--text-secondary)}
+
+/* ── document visual blocks ───────────────────────────────────────
+ * An assistant visual that replaces its `ai-visual` fence in the editor.
+ * The block owns the preview's padding, leaving the code card and its
+ * source untouched. Charts are inert while writing, but their data table
+ * stays selectable; both the editor and the reading column reset the
+ * prose list/table rules that would otherwise reshape a rendered chart. */
+.document-visual-block{
+  min-width:0;max-width:100%;
+  padding:12px 14px 10px;
+  overflow-x:auto;overflow-y:hidden;
+  overscroll-behavior-inline:contain;
+  color:var(--text);
+  -webkit-user-select:none;user-select:none;
+  caret-color:transparent;
+}
+.document-visual-block .ai-visual{margin:0;max-width:100%;min-width:0}
+.document-visual-block .ai-visual :is(button,summary,label,input,canvas){-webkit-user-select:none;user-select:none}
+.document-visual-block .ai-visual :is(.ai-chart-table-scroll,.ai-line-table table){-webkit-user-select:text;user-select:text;caret-color:var(--text)}
+/* Chart tables keep their own compact grid instead of the editor's prose
+   table geometry (fixed layout, side borders and 40px cell minimum). */
+.document-visual-block .ai-line-table table,
+.shared-readonly .ai-visual .ai-line-table table{
+  table-layout:auto;width:100%;margin:0;
+  border-collapse:collapse;border-spacing:0;
+}
+.document-visual-block .ai-line-table :is(th,td){
+  border:0;border-bottom:1px solid var(--border-subtle);
+  background-color:transparent;min-width:0;position:static;
+}
+.document-visual-block .ai-line-table .ai-line-table-row-active>*{background-color:var(--accent-soft)}
+.shared-readonly .ai-visual .ai-line-table :is(th,td){border:0;border-bottom:1px solid var(--border-subtle);background-color:transparent}
+.shared-readonly .ai-visual .ai-line-table .ai-line-table-row-active>*{background-color:var(--accent-soft)}
+
+/* The action is the only new chrome: a compact button that fits the code
+   overlay strip (and reads as a row if a block places it outside one). */
+.document-visual-actions{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:0 0 auto}
+.ai-assistant-visual-actions{display:flex;width:100%;justify-content:flex-end;margin-top:8px}
+.ai-markdown .ai-assistant-visual-actions>button{min-height:32px}
+.ai-assistant-visual-options-anchor{position:relative;display:inline-flex;min-width:0}
+.popover.ai-visual-document-options{width:min(260px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+.code-block-card>.document-visual-actions{padding:6px 10px;border-bottom:1px dashed var(--border-subtle);background:var(--surface-soft)}
+.document-visual-actions>button{
+  -webkit-appearance:none;appearance:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-width:0;min-height:26px;height:auto;padding:0 9px;
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text-secondary);
+  font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;
+  white-space:nowrap;cursor:pointer;
+  transition:var(--transition-colors),transform var(--duration-instant) var(--ease-spring-snappy);
+}
+.document-visual-actions>button:hover{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong)}
+.document-visual-actions>button:active{transform:var(--press-transform)}
+.document-visual-actions>button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.document-visual-actions>button:disabled{color:var(--text-disabled);background:var(--surface-muted);cursor:not-allowed}
+.document-visual-actions>button .art-icon{width:17px;height:17px;flex:0 0 17px}
+/* Also outrank the shared code card's :root overlay-copy metrics when the
+   toggle borrows that class; it is a shorter, label-first control. */
+:root .document-visual-actions>button{min-width:0;min-height:26px;height:auto;padding:0 9px;gap:5px;font-size:11px}
+/* The native hidden attribute must win over the shared card's pre rules. */
+.document-visual-source[hidden]{display:none!important}
+/* Editing the raw source opts back into native selection and caret behavior. */
+.document-visual-source{-webkit-user-select:text;user-select:text;caret-color:var(--text)}
+
+/* A visual card is a code node whose preview is a figure. `document-visual-card`
+   is on the wrapper in both modes, so nothing about it changes identity when the
+   source/preview switch flips; only the painting does. While the preview shows,
+   the code toolbar is absent and the card drops its own frame so the shared
+   `.ai-visual` frame is the single, unsplit boundary around the diagram. */
+.code-block-card.document-visual-card{min-width:0}
+.code-block-card.document-visual-card.is-visual-preview{
+  border:0;
+  border-image:none;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  overflow:visible;
+}
+/* The figure carries its own padding and frame; the row above it is compact. */
+.code-block-card.document-visual-card.is-visual-preview>.document-visual-block{padding:0}
+.code-block-card.document-visual-card.is-visual-preview>.document-visual-actions{
+  padding:0 0 7px;
+  border-bottom:0;
+  background:none;
+}
+/* The compact preview row and the code toolbar both start with this control.
+   Press depth is the base action's :active rule above; reduced motion drops it
+   here with the rest of that control's motion, not in an appearance skin. */
+.document-visual-actions>button.document-visual-menu{padding:0 6px;gap:0}
+@media(prefers-reduced-motion:reduce){
+  .document-visual-actions>button:active{transform:none}
+}
+
+/* Reading-column prose rules are for prose, not for embedded chart lists. */
+.shared-readonly .ai-visual{min-width:0;max-width:100%}
+.document-visual-block .ai-visual-flow ol,
+.shared-readonly .ai-visual-flow ol{margin:0;padding:0;list-style:none}
+.document-visual-block .ai-visual-flow li,
+.shared-readonly .ai-visual-flow li{margin:0;list-style:none}
+.document-visual-block .ai-visual .ai-chart-categories,
+.shared-readonly .ai-visual .ai-chart-categories{margin:0;padding:0;list-style:none}
+.document-visual-block .ai-visual .ai-chart-categories>li,
+.shared-readonly .ai-visual .ai-chart-categories>li{margin:0;list-style:none}
+/* The tree keeps its own rail indent; only the reading column's generic
+   list margin/padding needs removing. The wide-screen branch rule below
+   mirrors the tree's own breakpoint so the stem layout is not re-indented. */
+.shared-readonly .ai-visual-tree :is(.ai-tree-branches,.ai-tree-children){
+  margin-block:0;margin-left:.35rem;padding-inline-start:.85rem;
+}
+.shared-readonly .ai-visual-tree :is(.ai-tree-node,.ai-tree-leaf){margin:0}
+@media(min-width:40rem){
+  .shared-readonly .ai-visual-tree .ai-tree-branches{margin-left:0;padding-left:0}
+}
+@media(max-width:640px){
+  .document-visual-block{padding:10px 10px 8px}
+  .document-visual-block .ai-visual{padding:10px}
+  :root .document-visual-actions>button{min-height:30px;padding:0 8px;font-size:10.5px}
+  .ai-markdown .ai-assistant-visual-actions>button{min-height:44px;padding-inline:12px}
+  .shared-readonly .ai-visual{margin:10px 0}
+}
+
+/* ── composer ───────────────────────────────────────────────────── */
+.ai-composer{position:relative;flex:0 0 auto;border-top:1px solid var(--border);padding:12px max(30px,calc((100% - 780px) / 2)) 14px;background:var(--surface)}
+.ai-composer-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 10px;margin-bottom:7px}
+.ai-mode-picker{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-muted)}
+.ai-mode-picker button{min-height:26px;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;border-radius:var(--radius-xs);padding:0 8px;font-size:10px;color:var(--text-muted);transition:var(--transition-colors)}
+.ai-mode-picker button:hover:not(:disabled){color:var(--text)}
+.ai-mode-picker button[aria-pressed='true']{background:var(--surface);color:var(--accent-strong);box-shadow:var(--shadow-control);font-weight:600}
+.ai-mode-picker button:disabled{color:var(--text-disabled)}
+.ai-context-note{min-width:0;font-size:10px;color:var(--text-muted);text-align:right;line-height:1.45;overflow-wrap:anywhere}
+.ai-composer-aside{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;min-width:0;max-width:100%;margin-left:auto}
+.ai-input-shell{position:relative;display:flex;align-items:flex-end;border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface);transition:border-color var(--duration-fast) var(--ease-standard),box-shadow var(--duration-fast) var(--ease-standard)}
+.ai-input-shell:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.ai-input-shell textarea{min-height:66px;max-height:180px;width:100%;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);padding:11px 108px 11px 12px;font-size:14px;line-height:1.6}
+.ai-input-shell textarea::placeholder{color:var(--text-soft)}
+.ai-input-shell textarea:focus-visible{outline:none}
+.ai-input-shell textarea:disabled{color:var(--text-disabled);cursor:not-allowed}
+.ai-send{
+  position:absolute;right:8px;bottom:8px;min-width:72px;min-height:34px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:1px solid transparent;border-radius:var(--radius-sm);
+  background:var(--accent);color:var(--text-on-accent);padding:0 10px;font-size:11px;font-weight:600;
+  transition:var(--transition-colors);
+}
+.ai-send:hover:not(:disabled){background:var(--accent-strong)}
+.ai-send:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-send:disabled{background:var(--surface-disabled);color:var(--text-on-accent)}
+.ai-send.is-stop{background:var(--danger)}
+.ai-send.is-stop:hover{background:var(--danger-strong)}
+.ai-composer-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:10px;color:var(--text-muted)}
+.ai-composer-foot span:last-child{text-align:right}
+
+/* ── tools, attachments, citations ──────────────────────────────── */
+.ai-tools{display:flex;flex-direction:column;gap:6px;margin-bottom:7px}
+.ai-tools-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ai-tool-button{
+  min-height:28px;display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--border);border-radius:var(--radius-xs);
+  background:var(--surface);color:var(--text-muted);padding:0 8px;font-size:10px;
+  transition:var(--transition-colors);
+}
+.ai-tool-button:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-muted);color:var(--text)}
+.ai-tool-button:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-tool-button.is-active{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+.ai-tool-button:disabled{color:var(--text-disabled);background:var(--surface-muted);cursor:not-allowed}
+.ai-study-toggle-off{flex:0 0 auto;opacity:.7}
+.ai-study-toggle.is-active:hover:not(:disabled) .ai-study-toggle-off{opacity:1}
+.ai-study-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ai-file-input{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.ai-tools-note{margin:0;font-size:10px;line-height:1.5;color:var(--text-muted)}
+
+.ai-attachments{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none}
+.ai-attachment{
+  display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;
+  padding:4px 5px 4px 7px;border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface-soft);color:var(--text-secondary);font-size:10px;
+}
+.ai-attachment.is-uploading{border-color:var(--accent-line);background:var(--accent-soft)}
+.ai-attachment.is-error{border-color:var(--danger-line);background:var(--danger-soft);color:var(--danger-strong)}
+.ai-attachment-icon{flex:0 0 auto;color:var(--text-muted)}
+.ai-attachment.is-error .ai-attachment-icon{color:var(--danger)}
+.ai-attachment-copy{display:flex;flex-direction:column;gap:1px;min-width:0;max-width:220px}
+.ai-attachment-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.ai-attachment-meta{display:flex;align-items:center;gap:6px;min-width:0}
+.ai-attachment-size{color:var(--text-faint);font-variant-numeric:tabular-nums}
+.ai-attachment-status{display:inline-flex;align-items:center;gap:3px;min-width:0;color:var(--text-muted)}
+.ai-attachment-status>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-attachment-status.is-error{color:var(--danger-strong)}
+.ai-attachment-remove{
+  width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;
+  border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text-muted);
+}
+.ai-attachment-remove:hover:not(:disabled){background:var(--surface-muted);color:var(--text)}
+.ai-attachment-remove:disabled{opacity:.4}
+.ai-attachment-actions{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:2px}
+.ai-attachment-action{
+  min-height:20px;display:inline-flex;align-items:center;
+  border:1px solid var(--border);border-radius:var(--radius-xs);
+  background:var(--surface);color:var(--text-muted);padding:0 5px;font-size:10px;line-height:1;
+  transition:var(--transition-colors);
+}
+.ai-attachment-action:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-muted);color:var(--text)}
+.ai-attachment-action:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-attachment-action:disabled{color:var(--text-disabled);background:var(--surface-muted);cursor:not-allowed}
+
+.ai-edit-reference{
+  display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;
+  padding:5px 6px;border:1px solid var(--accent-line);border-radius:var(--radius-sm);
+  background:var(--accent-soft);
+}
+.ai-edit-reference-image,.ai-edit-reference-placeholder{
+  width:34px;height:34px;flex:0 0 34px;border-radius:var(--radius-xs);object-fit:cover;background:var(--surface-muted);
+}
+.ai-edit-reference-placeholder{display:grid;place-items:center;color:var(--text-muted)}
+.ai-edit-reference-copy{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.ai-edit-reference-copy b{font-size:10px;font-weight:600;color:var(--accent-strong)}
+.ai-edit-reference-copy small{font-size:10px;line-height:1.4;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-edit-reference-copy .ai-edit-reference-note{color:var(--danger-strong)}
+.ai-edit-reference-remove{
+  width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;
+  border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text-muted);
+}
+.ai-edit-reference-remove:hover:not(:disabled){background:var(--surface);color:var(--text)}
+
+.ai-user-files{display:flex;flex-direction:column;gap:3px;margin:0 0 7px;padding:0;list-style:none}
+.ai-user-file{
+  display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;
+  padding:3px 4px 3px 6px;border:1px solid var(--border);border-radius:var(--radius-xs);
+  background:var(--surface);color:var(--text-secondary);font-size:10px;
+}
+.ai-user-file>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-user-file>button{
+  width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;
+  border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text-muted);
+}
+.ai-user-file>button:hover{background:var(--surface-muted);color:var(--text)}
+
+.ai-composer-alert{
+  margin:0 0 6px;padding:6px 8px;border:1px solid var(--danger-line);border-radius:var(--radius-sm);
+  background:var(--danger-soft);color:var(--danger-strong);font-size:10px;line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.ai-memory-feedback{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;
+  font-size:12px;line-height:1.5;color:var(--text-secondary);
+}
+.ai-memory-feedback .secondary-btn{height:auto;min-height:28px;padding:2px 8px;white-space:nowrap}
+@media (pointer:coarse){
+  .ai-memory-feedback .secondary-btn{min-height:44px}
+}
+.ai-composer.is-drop-target .ai-input-shell{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.ai-drop-hint{
+  position:absolute;inset:5px;z-index:3;display:grid;place-items:center;
+  border:1px dashed var(--accent);border-radius:var(--radius-md);
+  background:rgba(var(--surface-rgb),.9);color:var(--accent-strong);
+  font-size:11px;pointer-events:none;
+}
+
+.ai-citations{margin-top:10px;padding-top:8px;border-top:1px solid var(--border-subtle)}
+.ai-citations-summary{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;
+  font-size:10px;color:var(--text-muted);user-select:none;
+}
+.ai-citations-summary::-webkit-details-marker{display:none}
+.ai-citations-summary::before{content:'›';display:inline-block;color:var(--text-faint);transition:transform var(--duration-fast) var(--ease-standard)}
+.ai-citations[open] .ai-citations-summary::before{transform:rotate(90deg)}
+.ai-citations-summary:hover{color:var(--text)}
+.ai-citations-count{
+  min-width:18px;padding:0 5px;border-radius:var(--radius-pill);
+  background:var(--surface-muted);border:1px solid var(--border-subtle);
+  font-variant-numeric:tabular-nums;text-align:center;
+}
+.ai-citation-list{
+  display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;overscroll-behavior:contain;
+  margin:6px 0 0;padding:0;list-style:none;
+}
+.ai-citation-item{display:flex;align-items:flex-start;gap:6px;min-width:0;padding:3px 0}
+.ai-citation-index{flex:0 0 auto;font-size:10px;line-height:1.6;color:var(--text-faint);font-variant-numeric:tabular-nums}
+.ai-citation-link{display:flex;flex-direction:column;gap:1px;min-width:0;color:var(--text-secondary);text-decoration:none}
+.ai-citation-link:hover{color:var(--accent-strong)}
+.ai-citation-title{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.ai-citation-host{font-size:9px;line-height:1.4;color:var(--text-faint);overflow-wrap:anywhere}
+.ai-citation-list--documents .ai-citation-link{width:100%;min-height:26px;justify-content:center}
+.ai-citation-list--documents .ai-citation-title{font-size:12px;text-decoration:underline;text-underline-offset:2px}
+@media (pointer:coarse){
+  .ai-citation-list--documents .ai-citation-link{min-height:44px}
+}
+
+.ai-image-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap;flex:0 0 auto}
+
+/* ── responsive ─────────────────────────────────────────────────── */
+@media(max-width:960px){
+  .ai-dialog-frame{grid-template-columns:224px minmax(0,1fr)}
+  .ai-rail{padding:20px 15px 16px}
+  .ai-starters{gap:7px}
+  .ai-header{padding:20px 22px 14px}
+  .ai-version-bar,.ai-save-banner{padding-left:22px;padding-right:22px}
+  .ai-scroll{padding:18px 22px 10px}
+  .ai-composer{padding:11px 22px 12px}
+}
+
+@media(max-width:760px){
+  .ai-dialog{width:calc(100vw - 12px);height:calc(100dvh - 12px)}
+  .ai-dialog-frame{
+    grid-template-columns:1fr;
+    grid-template-rows:auto minmax(0,1fr);
+    border-radius:var(--radius-lg);
+  }
+  .ai-rail{
+    flex-direction:row;
+    align-items:center;
+    gap:10px;
+    padding:9px 13px;
+    border-right:0;
+    border-bottom:1px solid var(--border);
+    overflow:visible;
+  }
+  .ai-rail-collapse-btn,.ai-rail-primary-nav{display:none}
+  .ai-rail-brand{gap:7px}
+  .ai-rail-brand b{font-size:17px}
+  .ai-rail-brand small{display:none}
+  .ai-mark{width:31px;height:31px;flex-basis:31px}
+  .ai-mark .art-icon{width:23px;height:23px}
+  .ai-service-state{margin-left:auto;font-size:10px}
+  .ai-chat-actions{opacity:1}
+  .ai-chat-actions button{width:32px;height:32px}
+  .ai-chat-select{padding-top:8px;padding-bottom:8px}
+  .ai-rail-more,.ai-rail-error{display:none}
+  .ai-rail-retry{margin-left:0;min-height:32px;width:32px;flex:0 0 32px;padding:0;justify-content:center}
+  .ai-rail-retry>span{display:none}
+  .ai-header{padding:14px 16px 10px;gap:10px}
+  .ai-header-share>.art-icon{width:20px;height:20px;flex-basis:20px}
+.ai-version-bar{padding:7px 16px;gap:6px}
+  .ai-save-banner{padding:8px 16px}
+  .ai-save-badge{display:none}
+  .ai-header h2{font-size:20px}
+  .ai-header p{font-size:11px}
+  .ai-new-btn{min-height:30px;padding:0 8px}
+  .ai-scroll{padding:15px 15px 8px}
+  .ai-composer{padding:9px 12px 11px}
+  .ai-attachment-copy{max-width:170px}
+  .ai-citation-list{max-height:180px}
+  .ai-composer-head{align-items:flex-start}
+  .ai-context-note{max-width:47%;font-size:9px}
+  .ai-input-shell textarea{padding-right:86px}
+  .ai-send{min-width:64px;padding:0 8px}
+  .ai-message-user{max-width:94%}
+  .ai-message-actions{opacity:1}
+  .ai-snake-controls{gap:10px}
+}
+
+@media(max-width:560px){
+  .ai-header p{display:none}
+  .ai-header h2{font-size:18px}
+  .ai-new-btn span{display:none}
+  .ai-new-btn{width:30px;padding:0;justify-content:center}
+  .ai-save-badge{display:none}
+  .ai-version-position>span{display:none}
+  .ai-version-actions button{padding:0 6px}
+  .ai-empty h3{font-size:18px}
+  .ai-empty>p{font-size:12px}
+  /* Four chips still read as a 2 by 2 block on a phone, each one its own
+     touch target and never taller than its single line of label. */
+  .ai-starter-group{margin-top:14px;justify-content:flex-end}
+  .ai-starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .ai-starter{width:100%;justify-content:flex-start;padding-right:9px}
+  .ai-message-text{font-size:13px}
+  .ai-message-version button{width:40px;min-height:40px}
+  .ai-message-actions button.ai-read-aloud-toggle,.ai-message-actions button.ai-read-aloud-stop{width:34px;min-height:34px}
+  .ai-message-assistant .ai-message-surface{padding-left:11px}
+  .ai-composer-foot span:first-child{display:none}
+  .ai-composer-foot span:last-child{display:none}
+  .ai-mode-picker button{padding:0 6px}
+  .ai-tool-button{padding:0 7px}
+  .ai-tool-button span{display:none}
+  /* An armed study turn stays named on a phone: the icon alone is ambiguous. */
+  .ai-study-toggle.is-active span{display:inline}
+  .ai-study-toggle{min-height:30px}
+  .ai-attachment-copy{max-width:140px}
+  .ai-image-result figcaption{flex-direction:column;align-items:flex-start}
+  .ai-image-actions{width:100%;justify-content:flex-start}
+  .ai-generating-preview{margin-top:8px}
+  .ai-visual-flow li+li::before{display:none}
+  .ai-snake-dpad button{min-height:44px}
+}
+
+/* A single compact shell serves phone and docked panes. The history lives in
+   the rail in the DOM, then opens as a drawer below the persistent header. */
+.ai-dialog-frame.has-compact-header{
+  --ai-compact-header-height:52px;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+}
+.ai-dialog-frame.has-compact-header>.ai-rail{
+  position:absolute;inset:var(--ai-compact-header-height) 0 0;z-index:40;
+  display:none;min-width:0;min-height:0;padding:0;border:0;background:transparent;
+  overflow:hidden;pointer-events:none;
+}
+.ai-dialog-frame.has-compact-header>.ai-rail.is-history-open{display:block;pointer-events:auto}
+.ai-dialog-frame.has-compact-header :is(.ai-rail-top,.ai-rail-primary-nav,.ai-service-state,.ai-rail-error,.ai-rail-retry,.ai-rail-more){display:none}
+.ai-dialog-frame.has-compact-header .ai-rail-history{
+  position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;
+  min-width:0;min-height:0;padding:12px 14px max(14px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);background:var(--surface);
+  box-shadow:var(--shadow-popover);overflow:auto;overscroll-behavior:contain;
+}
+.ai-dialog-frame.has-compact-header .ai-history-list{flex:1;min-height:0;max-height:none}
+.ai-dialog-frame.has-compact-header .ai-history-close{display:grid;flex:0 0 auto;width:32px;height:32px}
+.ai-dialog-frame.has-compact-header .ai-chat-actions{opacity:1}
+.ai-dialog-frame.has-compact-header .ai-header{
+  position:relative;z-index:41;
+  min-width:0;min-height:var(--ai-compact-header-height);height:var(--ai-compact-header-height);
+  padding:0 10px;gap:7px;align-items:center;flex-wrap:nowrap;
+}
+.ai-dialog-frame.has-compact-header .ai-header-leading{gap:3px;flex:0 0 auto}
+.ai-dialog-frame.has-compact-header .ai-compact-header-button{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.ai-dialog-frame.has-compact-header .ai-compact-header-button[aria-expanded='true']{background:var(--accent-soft);color:var(--accent-strong)}
+.ai-dialog-frame.has-compact-header .ai-compact-header-button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.ai-dialog-frame.has-compact-header .ai-header-copy{flex:1 1 auto;min-width:0;gap:1px;overflow:hidden}
+.ai-dialog-frame.has-compact-header .ai-header h2{display:flex;align-items:center;gap:5px;min-width:0;width:100%;margin:0;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden}
+.ai-dialog-frame.has-compact-header .ai-header-title{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-dialog-frame.has-compact-header .ai-header-temp-badge{flex:0 0 auto;font-size:9px}
+.ai-dialog-frame.has-compact-header .ai-header-chips{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;min-width:0;max-width:100%;overflow:hidden}
+.ai-dialog-frame.has-compact-header .ai-header-chips p{display:flex;min-width:0}
+.ai-dialog-frame.has-compact-header .ai-header-chips>:is(.ai-document-label,.ai-project-label){max-width:100%;min-height:18px;margin:0;padding:1px 5px;overflow:hidden}
+.ai-dialog-frame.has-compact-header .ai-header-chips>:is(.ai-document-label,.ai-project-label)>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-dialog-frame.has-compact-header .ai-header-status{display:none}
+.ai-dialog-frame.has-compact-header .ai-header-actions{gap:3px;flex:0 0 auto}
+.ai-dialog-frame.has-compact-header .ai-header-actions .ai-save-badge{display:none}
+.ai-dialog-frame.has-compact-header .ai-header-actions :is(button,.icon-btn){width:32px;min-width:32px;height:32px;min-height:32px;padding:0}
+.ai-dialog-frame.has-compact-header .ai-compact-history-search{
+  display:flex;align-items:center;gap:9px;flex:0 0 auto;width:100%;min-height:42px;
+  padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-md);
+  background:var(--surface-muted);color:var(--text-secondary);text-align:left;
+}
+.ai-dialog-frame.has-compact-header .ai-compact-history-search>.art-icon{width:16px;height:16px;flex:0 0 16px}
+.ai-dialog-frame.has-compact-header .ai-compact-history-search>span{flex:1;min-width:0}
+.ai-dialog-frame.has-compact-header .ai-compact-history-search>kbd{flex:0 0 auto;color:var(--text-muted);font-size:10px}
+.ai-dialog-frame.has-compact-header .ai-compact-history-search:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ai-dialog-frame.has-compact-header .ai-composer-controls{gap:5px}
+.ai-dialog-frame.has-compact-header .ai-composer-controls-left{gap:4px;flex-wrap:nowrap}
+.ai-dialog-frame.has-compact-header .ai-composer-active-tools{
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px;
+}
+.ai-dialog-frame.has-compact-header .ai-composer-active-tool{flex:0 0 auto}
+.ai-dialog-frame.has-compact-header .select-trigger.ai-composer-picker{
+  flex:0 1 146px;width:auto;min-width:78px;max-width:min(146px,34vw);
+  min-height:34px;padding:4px 7px;gap:4px;font-size:11px;
+}
+.ai-dialog-frame.has-compact-header .select-trigger.ai-composer-picker :is(span,[data-slot='select-value']){
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+@media(max-width:420px){
+  .ai-dialog-frame.has-compact-header .ai-header{padding-inline:7px;gap:4px}
+  .ai-dialog-frame.has-compact-header .ai-header-leading{gap:1px}
+  .ai-dialog-frame.has-compact-header .ai-compact-header-button{flex-basis:32px;width:32px;height:32px;min-width:32px;min-height:32px}
+  .ai-dialog-frame.has-compact-header .ai-header h2{font-size:14px}
+  .ai-dialog-frame.has-compact-header .ai-header-actions{gap:1px}
+  .ai-dialog-frame.has-compact-header .ai-header-actions :is(button,.icon-btn){width:30px;min-width:30px;height:30px;min-height:30px}
+  .ai-dialog-frame.has-compact-header .ai-composer-active-tool{gap:3px;padding-inline:5px 4px}
+  .ai-dialog-frame.has-compact-header .select-trigger.ai-composer-picker{min-width:62px;max-width:min(104px,31vw)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ai-dialog::backdrop{animation:none}
+}
+
+/* ── hand-drawn material ────────────────────────────────────────── */
+[data-theme='handdrawn'] .ai-dialog-frame{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:8px;
+  border-image-repeat:stretch;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+}
+[data-theme='handdrawn'] .ai-rail{background:var(--surface-muted);border-right-color:var(--border)}
+[data-theme='handdrawn'] .ai-mark{border-radius:8px 11px 7px 10px;box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.08)}
+[data-theme='handdrawn'] .ai-mode-picker{background:var(--surface-muted);border-color:var(--border-strong)}
+[data-theme='handdrawn'] .ai-mode-picker button[aria-pressed='true']{
+  background-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/marker-sage.webp');
+  background-size:100% 80%;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:none;
+}
+[data-theme='handdrawn'] .ai-starter{border-color:var(--border);background-color:var(--surface-soft)}
+[data-theme='handdrawn'] .ai-starter:hover:not(:disabled){
+  border-color:var(--border-strong);
+  background-color:var(--tint-sage-softer);
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-repeat:no-repeat;
+  background-position:center bottom;
+  background-size:100% 2px;
+}
+[data-theme='handdrawn'] .ai-empty-eyebrow{background-color:transparent;background-image:url('/art/handdrawn-v1/decor/washi-sage.webp');background-size:100% 100%;background-repeat:no-repeat;border-radius:0;padding:5px 8px}
+[data-theme='handdrawn'] .ai-message-surface.is-user{background-color:var(--accent-soft);border-color:var(--accent-line);border-radius:9px 13px 8px 11px}
+[data-theme='handdrawn'] .ai-input-shell{border-color:var(--border-strong);border-radius:8px 11px 7px 10px;background-color:var(--surface)}
+[data-theme='handdrawn'] .ai-send{border-radius:7px 10px 6px 9px;box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.12)}
+[data-theme='handdrawn'] .ai-send:active:not(:disabled){box-shadow:0 1px 0 rgba(var(--shadow-rgb),.1)}
+[data-theme='handdrawn'] .ai-generating{
+  background-color:var(--surface-soft);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.89),rgba(var(--surface-rgb),.89)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  border-color:var(--border);
+  border-style:solid;
+  border-radius:9px 13px 8px 11px;
+}
+[data-theme='handdrawn'] .ai-generating-game{
+  border-color:transparent;
+  border-style:solid;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:5px;
+  border-radius:10px 7px 12px 8px;
+}
+[data-theme='handdrawn'] .ai-visual{border-radius:7px 11px 6px 9px;background-color:var(--surface-soft);border-color:var(--border)}
+[data-theme='handdrawn'] .ai-snake-surface{border-radius:6px 9px 5px 8px;background-color:var(--surface-sunken)}
+[data-theme='handdrawn'] .ai-snake-cell.is-body{background-color:var(--accent)}
+[data-theme='handdrawn'] .ai-snake-cell.is-head{background-color:var(--accent-strong)}
+[data-theme='handdrawn'] .ai-snake-cell.is-food{background-color:var(--tint-rose-ink)}
+[data-theme='handdrawn'] .ai-snake-actions button,[data-theme='handdrawn'] .ai-snake-dpad button{border-radius:5px 8px 4px 7px}
+[data-theme='handdrawn'] .ai-rail-modes button[aria-pressed='true']{
+  background-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/marker-sage.webp');
+  background-size:100% 80%;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+[data-theme='handdrawn'] .ai-chat-row.is-active{
+  background-color:var(--tint-sage-softer);
+  border-color:var(--accent-line);
+  border-radius:6px 9px 5px 8px;
+}
+[data-theme='handdrawn'] .ai-history-search{border-radius:7px 10px 6px 9px}
+[data-theme='handdrawn'] .ai-history-tabs button[aria-pressed='true']{
+  background-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/marker-sage.webp');
+  background-size:100% 80%;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:none;
+}
+[data-theme='handdrawn'] .ai-version-actions button,[data-theme='handdrawn'] .ai-save-banner-actions button,[data-theme='handdrawn'] .ai-message-actions button{border-radius:5px 8px 4px 7px}
+[data-theme='handdrawn'] .ai-message-edit{border-radius:8px 11px 7px 10px}
+[data-theme='handdrawn'] .ai-message-edit textarea,[data-theme='handdrawn'] .ai-chat-rename input{border-radius:5px 8px 4px 7px}
+[data-theme='handdrawn'] .ai-tool-button,[data-theme='handdrawn'] .ai-attachment,
+[data-theme='handdrawn'] .ai-edit-reference,[data-theme='handdrawn'] .ai-user-file{border-radius:5px 8px 4px 7px}
+[data-theme='handdrawn'] .ai-composer-alert{border-radius:6px 9px 5px 8px}
+
+/* Paper, ink and pencil carried further into the assistant. */
+[data-theme='handdrawn'] .ai-rail{
+  background-color:var(--surface-soft);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.45),rgba(var(--surface-rgb),.45)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,640px;
+  border-right-color:var(--border);
+}
+[data-theme='handdrawn'] .ai-rail-brand b{background:url('/art/handdrawn-v1/decor/marker-yellow.webp') left 88% / 100% .46em no-repeat}
+[data-theme='handdrawn'] .ai-mark{border-color:var(--border);border-radius:9px 12px 8px 11px;box-shadow:2px 2px 0 rgba(var(--shadow-rgb),.12)}
+[data-theme='handdrawn'] .ai-mark .art-icon{rotate:-3deg}
+[data-theme='handdrawn'] .ai-rail-facts>div{border-bottom-style:dashed;border-bottom-color:var(--border)}
+[data-theme='handdrawn'] .ai-history-search{background-color:var(--surface);border-color:var(--border-strong)}
+[data-theme='handdrawn'] .ai-history-tabs{background-color:var(--surface-soft);border-color:var(--border)}
+[data-theme='handdrawn'] .ai-chat-row:hover{background-color:var(--surface-soft)}
+[data-theme='handdrawn'] .ai-chat-row.is-active{box-shadow:2px 2px 0 rgba(var(--shadow-rgb),.07)}
+[data-theme='handdrawn'] .ai-header{
+  border-bottom-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-repeat:no-repeat;
+  background-position:left bottom;
+  background-size:100% 2px;
+}
+[data-theme='handdrawn'] .ai-header h2::after{background:url('/art/handdrawn-v1/decor/marker-yellow.webp') center / 100% 100% no-repeat;opacity:.7}
+[data-theme='handdrawn'] .ai-new-btn{border-radius:7px 10px 6px 9px;background-color:var(--surface-soft)}
+[data-theme='handdrawn'] .ai-empty-eyebrow{color:var(--accent-strong)}
+[data-theme='handdrawn'] .ai-starter{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:6px;
+  border-image-repeat:stretch;
+  border-radius:8px 11px 7px 10px;
+  background-color:var(--surface-soft);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.5),rgba(var(--surface-rgb),.5)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,520px;
+  box-shadow:2px 2px 0 rgba(var(--shadow-rgb),.07);
+}
+[data-theme='handdrawn'] .ai-starter-icon{background:transparent;border-radius:7px 10px 6px 9px;box-shadow:none}
+[data-theme='handdrawn'] .ai-empty-note{border-radius:6px 9px 5px 8px;border-style:dashed}
+[data-theme='handdrawn'] .ai-message-assistant .ai-message-surface{border-left:0}
+[data-theme='handdrawn'] .ai-assistant-avatar{border-radius:9px 12px 8px 11px;box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.08)}
+[data-theme='handdrawn'] .ai-rail-nav-btn{border-radius:7px 10px 6px 9px}
+[data-theme='handdrawn'] .ai-rail-nav-btn:hover:not(:disabled){background-color:var(--tint-sage-softer)}
+[data-theme='handdrawn'] .ai-scroll-bottom-btn{box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.12),var(--shadow-popover)}
+[data-theme='handdrawn'] .ai-message-surface.is-user{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:5px;
+  border-image-repeat:stretch;
+  background-image:linear-gradient(rgba(var(--surface-rgb),.32),rgba(var(--surface-rgb),.32)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,520px;
+  box-shadow:2px 2px 0 rgba(var(--shadow-rgb),.08);
+}
+[data-theme='handdrawn'] .ai-message-meta small{border-radius:6px;border-style:dashed}
+[data-theme='handdrawn'] .ai-message-version{border-radius:6px 9px 5px 8px;border-style:dashed;background:var(--surface-soft)}
+[data-theme='handdrawn'] .ai-message-version button{border-radius:5px 8px 4px 7px}
+[data-theme='handdrawn'] .ai-message-actions .ai-read-aloud-toggle[aria-pressed='true']{
+  background-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/marker-sage.webp');
+  background-size:100% 80%;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:none;
+}
+[data-theme='handdrawn'] .ai-markdown blockquote{
+  border-left-style:dashed;
+  border-left-color:var(--accent);
+  background-color:var(--tint-sage-softer);
+  border-radius:0 8px 7px 0;
+}
+[data-theme='handdrawn'] .ai-markdown table:not(.ai-line-table) :is(th,td){
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:4px;
+  border-image-repeat:stretch;
+  background-clip:padding-box;
+}
+[data-theme='handdrawn'] .ai-markdown .ai-line-table :is(th,td){border-image:none}
+[data-theme='handdrawn'] .ai-markdown th{background-color:var(--tint-sage-softer)}
+[data-theme='handdrawn'] .ai-markdown pre{border-radius:8px 11px 6px 9px;box-shadow:2px 2px 0 rgba(var(--shadow-rgb),.12)}
+[data-theme='handdrawn'] .ai-markdown code{border-radius:3px 5px 2px 4px}
+[data-theme='handdrawn'] .ai-composer{
+  border-top-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-repeat:no-repeat;
+  background-position:left top;
+  background-size:100% 2px;
+}
+[data-theme='handdrawn'] .ai-mode-picker{border-color:var(--border-strong);background-color:var(--surface-soft)}
+[data-theme='handdrawn'] .ai-input-shell{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:6px;
+  border-image-repeat:stretch;
+  background-image:linear-gradient(rgba(var(--surface-rgb),.6),rgba(var(--surface-rgb),.6)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,520px;
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.08);
+}
+[data-theme='handdrawn'] .ai-input-shell:focus-within{box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.08),0 0 0 3px var(--accent-ring)}
+[data-theme='handdrawn'] .ai-citations{border-top-style:dashed}
+[data-theme='handdrawn'] .ai-citation-index{font-family:var(--font-handwritten,'Docs Hand',serif);font-size:12px;color:var(--accent-strong)}
+[data-theme='handdrawn'] .ai-visual{border-radius:7px 11px 6px 9px;background-image:linear-gradient(rgba(var(--surface-rgb),.5),rgba(var(--surface-rgb),.5)),url('/art/handdrawn-v1/textures/paper-ivory.webp');background-size:auto,420px}
+
+/* Project dialogs open from the assistant, so they share its paper frame even
+   though their CSS is imported by the component. The :root prefix outranks a
+   plain class rule whatever order the component stylesheet lands in. */
+:root[data-theme='handdrawn'] .ai-project-dialog{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;border-image-width:7px;border-image-repeat:stretch;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:4px 5px 0 rgba(var(--shadow-rgb),.1);
+}
+:root[data-theme='handdrawn'] .ai-project-dialog__header{border-bottom-color:var(--border)}
+:root[data-theme='handdrawn'] .ai-project-dialog__title{font-family:var(--font-handwritten,'Docs Hand',serif);font-size:23px;letter-spacing:0}
+:root[data-theme='handdrawn'] .ai-project-dialog__footer{border-top-color:var(--border)}
+:root[data-theme='handdrawn'] :is(.ai-project-dialog__close,.ai-project-dialog__primary,.ai-project-dialog__secondary,.ai-project-dialog__danger,.ai-project-dialog__delete){border-radius:6px 9px 5px 8px}
+:root[data-theme='handdrawn'] :is(.ai-project-dialog__input,.ai-project-dialog__textarea){border-radius:6px 9px 5px 8px;background-color:var(--surface-soft)}
+:root[data-theme='handdrawn'] .ai-project-dialog__option{border-radius:6px 9px 5px 8px}
+:root[data-theme='handdrawn'] .ai-project-row{border-radius:6px 9px 5px 8px}
+:root[data-theme='handdrawn'] .ai-project-current{border-radius:6px 9px 5px 8px}
+:root[data-theme='handdrawn'] .ai-project-rail-head>button{border-radius:5px 8px 4px 7px}
+
+/* The dialogs the assistant opens share the handwritten heading voice. */
+:root[data-theme='handdrawn'] :is(
+  .ai-writing-header h2,
+  .ai-csv-preview__title,
+  .ai-gallery-header h2,
+  .ai-image-viewer-header h2,
+  .ai-image-mask-header h2,
+  .ai-answer-table-dialog-header h2,
+  .ai-project-sources__title,
+  .ai-explore-title
+){
+  font-family:var(--font-handwritten,'Docs Hand',serif);
+  font-size:22px;
+  line-height:1.3;
+  letter-spacing:0;
+}
+:root[data-theme='handdrawn'] .ai-writing-title{
+  font-family:var(--font-handwritten,'Docs Hand',serif);
+  letter-spacing:0;
+}
+
+/* Drawn decorations need a slot before the skin can paint it. */
+:root[data-theme='handdrawn'] .ai-thinking i{
+  width:26px;height:26px;flex:0 0 26px;border-radius:0;box-shadow:none;
+}
+:root[data-theme='handdrawn'] .ai-empty-eyebrow::after{
+  content:'';display:inline-block;width:20px;height:20px;margin-left:8px;
+  vertical-align:-5px;pointer-events:none;
+}
+/* Drawn decorations need a slot before the skin can paint it. The starter chips
+   carry no arrow any more, so only the thinking pencil and the eyebrow sparkle
+   keep their drawn slots here. */
+
+@media(hover:none){
+  .ai-message-actions,.ai-chat-actions{opacity:1}
+}
+
+@media(forced-colors:active){
+  .ai-dialog-frame,.ai-visual,.ai-generating,.ai-image-result,.ai-history-search,.ai-history-tabs,.ai-chat-row.is-active,.ai-version-bar,.ai-save-banner,.ai-message-edit{border-color:CanvasText;box-shadow:none;background:Canvas;color:CanvasText}
+  [data-theme='handdrawn'] :is(.ai-dialog-frame,.ai-generating-game,.ai-starter,.ai-input-shell,.ai-message-surface.is-user,.ai-markdown :is(th,td),.ai-project-dialog){border-image:none;border-color:CanvasText}
+  .ai-dialog::backdrop{background:Canvas}
+  .ai-chat-actions button,.ai-history-tabs button,.ai-version-actions button,.ai-save-banner-actions button,.ai-message-actions button{border-color:CanvasText;color:CanvasText}
+  .ai-snake-cell.is-body,.ai-snake-cell.is-head,.ai-snake-cell.is-food{background:Highlight;outline:1px solid CanvasText;outline-offset:-1px}
+  .ai-snake-overlay{background:Canvas;color:CanvasText}
+}
+
+/* ── voice + share views (shared shortcut wrapper) ───────────────────
+ * Both views open inside .ai-shortcut-panel, so they share one header
+ * rhythm, one 40px control height (44px on touch) and one focus ring.
+ * Only semantic tokens are used, so a theme repaints them for free. */
+.ai-shortcut-panel{
+  min-width:0;color:var(--text);
+  width:100%;max-width:720px;max-height:80vh;overflow-y:auto;
+  margin:0 auto;padding:16px;
+  border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:var(--surface);
+}
+.ai-shortcut-panel:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.ai-voice-panel,.ai-share-panel{min-width:0;color:var(--text)}
+.ai-voice-header,.ai-share-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ai-voice-heading,.ai-share-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.ai-voice-title,.ai-share-title{margin:0;font-size:15px;font-weight:600;line-height:1.35;color:var(--text)}
+.ai-voice-status{display:flex;align-items:center;gap:8px;min-height:34px;margin:10px 0 0;padding:0 10px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--surface-muted);color:var(--text-soft);font-size:11px}
+.ai-voice-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor}
+.ai-voice-status-connected{background:var(--success-soft);border-color:var(--success-soft);color:var(--success)}
+.ai-voice-status-failed,.ai-voice-status-disconnected{background:var(--danger-soft);border-color:var(--danger-soft);color:var(--danger)}
+.ai-voice-captions{display:flex;flex-direction:column;gap:8px;min-height:96px;max-height:32vh;margin-top:10px;padding:10px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface)}
+/* Caption rows: a fixed speaker chip plus wrapping text. Every row is a real
+   conversation turn, so rows never share a line and long text breaks anywhere
+   instead of widening the panel at 320px. */
+.ai-voice-caption{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;min-width:0;margin:0;font-size:12px;line-height:1.55;color:var(--text)}
+.ai-voice-speaker{flex:0 0 auto;padding:0 6px;border-radius:var(--radius-sm);background:var(--surface-muted);color:var(--text-soft);font-size:10px;font-weight:600;line-height:18px}
+.ai-voice-caption-user .ai-voice-speaker{background:var(--accent-soft);color:var(--accent)}
+.ai-voice-caption-text{flex:1 1 12ch;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.ai-voice-caption-live{flex:0 0 auto;color:var(--text-soft);font-size:10px}
+.ai-voice-caption-empty{margin:0;color:var(--text-soft);font-size:12px;line-height:1.6}
+/* Prior chat context: collapsed by default so it costs one row of height, and
+   its body scrolls on its own instead of stretching the live panel. */
+.ai-voice-history{min-width:0;margin-top:10px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-muted)}
+.ai-voice-history-summary{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:inherit;color:var(--text-soft);font-size:11px;font-weight:600;list-style:none;cursor:pointer;transition:color var(--duration-fast) var(--ease-standard)}
+.ai-voice-history-summary::-webkit-details-marker{display:none}
+.ai-voice-history-summary::before{content:'▸';flex:0 0 auto;font-size:10px;color:currentColor}
+.ai-voice-history[open] .ai-voice-history-summary::before{content:'▾'}
+.ai-voice-history-summary:hover{color:var(--text)}
+.ai-voice-history-summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ai-voice-history-list{display:flex;flex-direction:column;gap:8px;max-height:28vh;padding:0 10px 10px;overflow:auto;overscroll-behavior:contain}
+.ai-voice-history-list:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ai-voice-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ai-voice-start,.ai-voice-hangup,.ai-voice-control{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:40px;padding:0 14px;border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font-size:12px;font-weight:600}
+.ai-voice-start,.ai-voice-control[aria-pressed='true']{border-color:var(--accent-soft);background:var(--accent-soft);color:var(--accent)}
+.ai-voice-hangup{border-color:var(--danger-soft);background:var(--danger-soft);color:var(--danger)}
+.ai-voice-start:not(:disabled):hover,.ai-voice-control:not(:disabled):hover{border-color:var(--accent)}
+.ai-voice-hangup:not(:disabled):hover{border-color:var(--danger)}
+.ai-voice-start:disabled{background:var(--surface-muted);border-color:var(--border-subtle);color:var(--text-soft);cursor:not-allowed}
+.ai-voice-close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;min-width:40px;min-height:40px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;color:var(--text-soft)}
+.ai-voice-close:not(:disabled):hover{background:var(--surface-muted);color:var(--text)}
+/* Composer: the mic is a real flex child before the textarea, sitting on the
+   send button's baseline instead of overlapping the typed text. */
+.ai-input-shell .ai-voice-entry{flex:0 0 auto;align-self:flex-end;width:34px;height:34px;min-width:34px;min-height:34px;margin:0 0 8px 8px;border-radius:var(--radius-sm);background:transparent;color:var(--accent)}
+.ai-input-shell .ai-voice-entry:not(:disabled):hover{background:var(--accent-soft);color:var(--accent)}
+.ai-input-shell .ai-voice-entry:disabled{background:transparent;color:var(--text-soft);cursor:not-allowed}
+/* Share: .share-* rows keep their paint; only hit area, wrapping and the
+   disabled truth are aligned with the rest of the dialog. */
+.ai-share-panel .share-link-item{flex-wrap:wrap}
+.ai-share-panel :is(.share-link-actions button,.share-link-buttons button,.share-link-copy input){min-height:40px}
+.ai-share-panel :is(.share-link-actions,.share-link-buttons) button:disabled{background:var(--surface-muted);border-color:var(--border-subtle);color:var(--text-soft);cursor:not-allowed}
+.ai-shortcut-panel :is(.ai-voice-start,.ai-voice-hangup,.ai-voice-control,.ai-voice-close,.ai-voice-entry,.share-link-actions button,.share-link-buttons button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:560px){
+  .ai-voice-actions{gap:6px}
+  .ai-voice-actions>.ai-voice-control,.ai-voice-actions>.ai-voice-hangup{flex:1 1 auto;min-height:44px}
+  .ai-voice-start{flex:1 1 100%;min-height:44px}
+  .ai-voice-close{width:44px;height:44px;min-width:44px;min-height:44px}
+  .ai-input-shell .ai-voice-entry{width:44px;height:44px;min-width:44px;min-height:44px;margin:0 0 6px 6px}
+  .ai-share-panel .share-link-item{align-items:stretch;flex-direction:column}
+  .ai-share-panel :is(.share-link-actions button,.share-link-buttons button,.share-link-copy input){min-height:44px}
+  .ai-voice-captions{max-height:38vh;padding:9px}
+  .ai-voice-caption-text{flex:1 1 100%}
+  .ai-voice-history-summary{min-height:44px}
+  .ai-voice-history-list{max-height:30vh}
+}
+
+/* ── temporary-chat controls + narrow header ────────────────────────
+ * The mobile header rule above collapses .ai-new-btn to a 30px square, which
+ * is right for the icon row but wrong for the temporary-chat controls where
+ * the label IS the button. These scoped rules keep those buttons at their
+ * natural width with a real touch target, and let the header take a second
+ * row so the current chat title stays readable at 390px. */
+.ai-temp-controls{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;
+  margin:0 0 12px;padding:8px 12px;
+  border:1px solid var(--border);border-radius:var(--radius-md);
+  background:var(--surface-soft);color:var(--text-secondary);
+  font-size:12px;line-height:1.5;
+}
+.ai-temp-personalization{display:inline-flex;align-items:center;gap:6px;min-width:0;cursor:pointer}
+.ai-temp-personalization input{flex:0 0 auto;margin:0;accent-color:var(--accent)}
+.ai-temp-personalization span{min-width:0;overflow-wrap:anywhere}
+.ai-temp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto;min-width:0}
+.ai-temp-controls .ai-new-btn{
+  width:auto;flex:0 1 auto;min-height:36px;padding:0 10px;
+  justify-content:center;white-space:nowrap;text-align:center;
+}
+.ai-temp-controls .ai-new-btn:hover:not(:disabled){border-color:var(--accent-line);color:var(--accent-strong)}
+.ai-temp-controls .ai-new-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media(max-width:560px){
+  /* One row. The copy takes every spare pixel (basis 0, min-width 0) and the
+     actions keep their natural size, so a long title truncates inside its own
+     node instead of pushing the menu, share and close buttons to a new line.
+     The header still wraps, but only when the actions alone cannot fit. */
+  .ai-header{flex-wrap:wrap;row-gap:8px;align-items:center}
+  .ai-header-copy{flex:1 1 0;min-width:0}
+  .ai-header .ai-header-copy h2{
+    display:flex;align-items:center;gap:6px;max-width:100%;min-width:0;
+    white-space:nowrap;
+  }
+  .ai-header .ai-header-copy h2 .ai-header-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ai-header-actions{flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-end;min-width:0}
+  .ai-header-actions>*{flex:0 0 auto;min-width:0}
+}
+
+@media(max-width:430px){
+  .ai-temp-actions{width:100%;margin-left:0}
+}
+
+@media(max-width:340px){
+  .ai-header-actions{justify-content:flex-start;gap:6px}
+  .ai-temp-controls{padding:8px 10px}
+  .ai-temp-controls .ai-new-btn{padding:0 8px}
+}
+
+/* ── voice text form ────────────────────────────────────────────────
+ * Typed messages inside a live voice session. Scoped to the voice panel so the
+ * composer's own input rules never leak in; semantic tokens only. */
+.ai-voice-text-form{
+  display:flex;flex-direction:column;gap:6px;min-width:0;
+  margin:10px 0 0;
+}
+.ai-voice-text-label{font-size:10px;font-weight:600;letter-spacing:.01em;color:var(--text-soft)}
+.ai-voice-text-row{display:flex;align-items:center;gap:8px;min-width:0}
+.ai-voice-text-input{
+  flex:1 1 auto;min-width:0;min-height:40px;padding:0 11px;
+  border:1px solid var(--border-strong);border-radius:var(--radius-md);
+  background:var(--surface);color:var(--text);font:inherit;font-size:12px;
+  transition:border-color var(--duration-fast) var(--ease-standard),box-shadow var(--duration-fast) var(--ease-standard);
+}
+.ai-voice-text-input::placeholder{color:var(--text-faint)}
+.ai-voice-text-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);outline:none}
+.ai-voice-text-send{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 13px;white-space:nowrap;
+  border:1px solid var(--accent-soft);border-radius:var(--radius-md);
+  background:var(--accent-soft);color:var(--accent);
+  font-size:12px;font-weight:600;transition:var(--transition-colors);
+}
+.ai-voice-text-send:not(:disabled):hover{border-color:var(--accent)}
+.ai-voice-text-send:disabled{background:var(--surface-muted);border-color:var(--border-subtle);color:var(--text-soft);cursor:not-allowed}
+.ai-voice-text-input:focus-visible,.ai-voice-text-send:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media(max-width:560px){
+  .ai-voice-text-row{flex-wrap:wrap}
+  .ai-voice-text-input{flex:1 1 100%;min-height:44px}
+  .ai-voice-text-send{flex:1 1 100%;min-height:44px}
+}
+
+@media(max-width:340px){
+  .ai-voice-captions{padding:8px;gap:6px}
+  .ai-voice-history{padding:0}
+  .ai-voice-history-summary{padding:0 8px}
+  .ai-voice-history-list{padding:0 8px 8px}
+  .ai-voice-speaker{padding:0 5px}
+}
+
+/* Phones: the assistant and the dialogs it opens arrive as bottom sheets, with
+   only the top corners rounded and a small gap to the safe area above. */
+@media(max-width:640px){
+  .ai-dialog{width:100%;max-width:none;height:calc(100dvh - 10px);margin:auto auto 0}
+  .ai-dialog-frame{border-radius:20px 20px 0 0}
+  :is(.ai-writing-dialog,.ai-csv-preview-dialog,.ai-image-gallery,.ai-image-viewer,.ai-image-mask-dialog,.ai-answer-table-dialog){
+    width:100%;
+    max-width:none;
+    margin:auto auto 0;
+    max-height:calc(100dvh - 10px);
+    border-radius:20px 20px 0 0;
+  }
+  .ai-writing-dialog{height:calc(100dvh - 10px)}
+}
+
+/* ── compact chat composer ──────────────────────────────────────────
+ * Chat-tool layout, same paper identity. The component restructure owns the
+ * DOM: .ai-input-shell.ai-input-card wraps active tools, one textarea, then a
+ * single controls row. Everything here is scoped to .ai-input-card (or to the
+ * new standalone classes) so the old flex shell keeps working during rollout.
+ * Rules live last in the cascade so the earlier absolute .ai-send /
+ * .ai-voice-entry placement and the 108px textarea inset stop applying.
+ */
+.ai-input-shell.ai-input-card{
+  display:flex;flex-direction:column;align-items:stretch;gap:0;
+  padding:8px 10px 8px 12px;
+  border-radius:22px;
+  box-shadow:var(--shadow-card);
+}
+/* Compact baseline: one comfortable text row that scrolls in the fallback.
+   Engines with field-sizing grow the same box up to a short cap instead. */
+.ai-input-shell.ai-input-card textarea{
+  display:block;width:100%;min-height:38px;height:38px;
+  max-height:148px;
+  margin:0;padding:6px 4px 6px;
+  resize:none;overflow-y:auto;overscroll-behavior:contain;
+  border:0;outline:0;background:transparent;
+  font-size:14.5px;line-height:1.55;
+}
+@supports (field-sizing: content){
+  .ai-input-shell.ai-input-card textarea{
+    field-sizing:content;
+    height:auto;
+  }
+}
+.ai-input-shell.ai-input-card textarea:focus-visible{outline:none}
+
+/* Chips sit inline beside the + button inside the controls row. */
+.ai-composer-active-tools{
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+  min-width:0;margin:0;padding:0;
+}
+.ai-composer-active-tools:empty{display:none}
+/* Keep the composer from growing into a second conversation column. */
+.ai-composer{padding-top:8px;padding-bottom:10px;border-top:0}
+/* Attachments and the edit reference sit above the chips, still inside the card. */
+.ai-input-shell.ai-input-card>.ai-attachments,
+.ai-input-shell.ai-input-card>.ai-edit-reference{margin:1px 2px 4px}
+.ai-input-shell.ai-input-card>.ai-attachments{padding:0;gap:4px}
+.ai-composer-active-tool{
+  display:inline-flex;align-items:center;gap:4px;max-width:100%;
+  min-height:26px;padding:0 7px 0 8px;
+  border:1px solid var(--accent-line);border-radius:var(--radius-pill);
+  background:var(--accent-soft);color:var(--accent-strong);
+  font-size:11px;font-weight:600;line-height:1;
+  transition:var(--transition-colors);
+}
+.ai-composer-active-tool>.art-icon{width:15px;height:15px;flex-basis:15px}
+.ai-composer-active-tool>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-composer-active-tool>svg{flex:0 0 auto}
+.ai-composer-active-tool>svg:last-child{color:var(--text-muted)}
+.ai-composer-active-tool:hover:not(:disabled){border-color:var(--accent);background:var(--surface)}
+.ai-composer-active-tool:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-composer-active-tool:disabled{opacity:.55;cursor:not-allowed}
+.ai-composer-active-tool:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* One control row: trigger + active tool chips on the left, mic/send on the right. */
+.ai-composer-controls{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;min-width:0;margin:4px 0 0;padding:0;
+}
+.ai-composer-controls-left{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0;
+}
+.ai-tools-anchor{position:relative;display:flex;align-items:center;flex:0 0 auto;min-width:0}
+.ai-composer-plus{
+  width:32px;height:32px;min-width:32px;min-height:32px;
+  display:grid;place-items:center;padding:0;
+  border:1px solid var(--border);border-radius:var(--radius-pill);
+  background:var(--surface);color:var(--text-secondary);
+  transition:var(--transition-colors);
+}
+.ai-composer-plus:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-muted);color:var(--text)}
+.ai-composer-plus:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-composer-plus[aria-expanded='true']{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong)}
+.ai-composer-plus:disabled{color:var(--text-disabled);background:var(--surface-muted);cursor:not-allowed}
+.ai-composer-actions{
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;
+  gap:5px;min-width:0;margin-left:auto;flex:0 0 auto;
+}
+
+/* Static controls: the old shell pinned these over the textarea. */
+.ai-input-shell.ai-input-card .ai-send{
+  position:static;inset:auto;flex:0 0 auto;
+  width:34px;min-width:34px;height:34px;min-height:34px;
+  padding:0;border-radius:var(--radius-pill);
+}
+.ai-input-shell.ai-input-card .ai-send>.art-icon{width:17px;height:17px;flex:0 0 17px}
+.ai-input-shell.ai-input-card .ai-send>span:not(.art-icon){display:none}
+.ai-input-shell.ai-input-card .ai-voice-entry{
+  position:static;inset:auto;flex:0 0 auto;align-self:center;
+  width:32px;height:32px;min-width:32px;min-height:32px;
+  margin:0;border-radius:var(--radius-pill);
+}
+.ai-input-shell.ai-input-card .ai-voice-entry>.art-icon{width:17px;height:17px;flex-basis:17px}
+.ai-input-shell.ai-input-card :is(.ai-send,.ai-voice-entry):focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+.ai-composer-disclaimer{
+  margin:7px 0 0;text-align:center;font-size:10.5px;line-height:1.4;color:var(--text-muted);
+}
+
+/* ── plus menu: compact vertical tool list ───────────────────────── */
+.popover.ai-composer-tool-menu{
+  width:min(252px,calc(100vw - 24px));
+  max-width:min(252px,calc(100vw - 24px));
+  padding:5px;
+  gap:1px;
+  border-color:var(--border-strong);
+  border-radius:var(--radius-md);
+  background:var(--surface);
+  box-shadow:var(--shadow-popover);
+  transform-origin:top left;
+  will-change:transform,opacity;
+}
+.ai-composer-tool-menu .ai-composer-tool-row{
+  display:grid;
+  grid-template-columns:18px minmax(0,1fr) 16px;
+  column-gap:9px;row-gap:1px;
+  align-items:center;
+  width:100%;min-height:38px;margin:0;padding:5px 7px;
+  border:0;border-radius:var(--radius-sm);
+  background:transparent;color:var(--text);font:inherit;text-align:left;
+  cursor:pointer;
+  transition:var(--transition-colors);
+}
+.ai-composer-tool-menu .ai-composer-tool-row>.ai-composer-tool-copy{
+  grid-column:2;grid-row:1 / span 2;
+  display:flex;flex-direction:column;gap:1px;min-width:0;
+}
+.ai-composer-tool-menu .ai-composer-tool-row>:is(.ai-composer-tool-name,.ai-composer-tool-label,b,strong),
+.ai-composer-tool-menu .ai-composer-tool-row>.ai-composer-tool-copy>.ai-composer-tool-label{
+  grid-column:2;grid-row:1;min-width:0;
+  font-size:12px;font-weight:600;line-height:1.35;color:var(--text);
+}
+.ai-composer-tool-menu .ai-composer-tool-row>small,
+.ai-composer-tool-menu .ai-composer-tool-row :is(.ai-composer-tool-hint,small){
+  grid-column:2;grid-row:2;min-width:0;
+  font-size:10.5px;font-weight:400;line-height:1.4;color:var(--text-muted);
+}
+.ai-composer-tool-menu .ai-composer-tool-row>.ai-composer-tool-copy :is(small,.ai-composer-tool-hint){
+  grid-column:auto;grid-row:auto;
+}
+.ai-composer-tool-menu .ai-composer-tool-row>:is(.ai-composer-tool-icon,svg:first-child){
+  grid-column:1;grid-row:1 / span 2;justify-self:center;align-self:center;
+  display:grid;place-items:center;width:18px;height:18px;
+  color:var(--text-secondary);
+}
+.ai-composer-tool-menu .ai-composer-tool-row>.ai-composer-tool-icon>svg,
+.ai-composer-tool-menu .ai-composer-tool-row>.ai-composer-tool-icon>.art-icon{
+  width:15px;height:15px;
+}
+.ai-composer-tool-menu .ai-composer-tool-row>:is(.ai-composer-tool-check,svg:last-child:not(:first-child),.ai-composer-tool-copy+.ai-composer-tool-check){
+  grid-column:3;grid-row:1 / span 2;justify-self:center;align-self:center;
+  color:var(--accent-strong);opacity:0;
+}
+.ai-composer-tool-menu .ai-composer-tool-row:is([aria-pressed='true'],[aria-checked='true'],.is-active){
+  background:var(--accent-soft);
+}
+.ai-composer-tool-menu .ai-composer-tool-row:is([aria-pressed='true'],[aria-checked='true'],.is-active)>:is(.ai-composer-tool-check,svg:last-child:not(:first-child)){opacity:1}
+.ai-composer-tool-menu .ai-composer-tool-row:is([aria-pressed='true'],[aria-checked='true'],.is-active)>:is(.ai-composer-tool-name,.ai-composer-tool-label,b,strong){color:var(--accent-strong)}
+.ai-composer-tool-menu .ai-composer-tool-row:is([aria-pressed='true'],[aria-checked='true'],.is-active)>.ai-composer-tool-copy>.ai-composer-tool-label{color:var(--accent-strong)}
+.ai-composer-tool-menu .ai-composer-tool-row:hover:not(:disabled){background:var(--surface-muted);color:var(--text)}
+.ai-composer-tool-menu .ai-composer-tool-row:active:not(:disabled){transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-composer-tool-menu .ai-composer-tool-row:disabled{color:var(--text-disabled);background:transparent;cursor:not-allowed;opacity:.6}
+.ai-composer-tool-menu .ai-composer-tool-row:focus-visible{
+  outline:2px solid var(--accent);outline-offset:-2px;
+  background:var(--surface-muted);
+}
+
+/* ── compact header + rail affordances ──────────────────────────── */
+.ai-header{padding:16px 30px 12px;align-items:center}
+.ai-header h2{font-size:26px}
+.ai-header-actions{gap:6px}
+.ai-header-more{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;min-width:0;
+}
+.ai-header-more>button,.ai-header-more.ai-new-btn,button.ai-header-more{
+  width:32px;height:32px;min-width:32px;min-height:32px;
+  display:inline-flex;align-items:center;justify-content:center;gap:0;
+  padding:0;border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text-secondary);
+  transition:var(--transition-colors);
+}
+.ai-header-more>button:hover:not(:disabled),button.ai-header-more:hover:not(:disabled){
+  border-color:var(--border-strong);background:var(--surface-muted);color:var(--text);
+}
+.ai-header-more>button:active:not(:disabled),button.ai-header-more:active:not(:disabled){
+  transform:var(--press-transform);transition-duration:var(--duration-instant);
+}
+.ai-header-more>button[aria-expanded='true'],.ai-header-more.is-open>button{
+  border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong);
+}
+.ai-header-more>button:focus-visible,button.ai-header-more:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+/* The header's overflow menu is a short action list, not a settings sheet. */
+.popover.ai-header-menu{
+  width:min(200px,calc(100vw - 24px));
+  max-width:min(200px,calc(100vw - 24px));
+}
+
+/* Phones: chips stay visible, hints collapse, targets keep a real height. */
+@media(max-width:960px){
+  .ai-header{padding:14px 22px 10px}
+}
+@media(max-width:760px){
+  .ai-header{padding:12px 16px 9px}
+  .ai-header h2{font-size:21px}
+  .ai-composer-active-tools{max-height:92px;overflow-y:auto;overscroll-behavior:contain}
+  .ai-input-shell.ai-input-card>.ai-attachments{max-height:88px;overflow-y:auto;overscroll-behavior:contain}
+  .ai-composer-controls{gap:4px}
+}
+@media(max-width:560px){
+  .ai-input-shell.ai-input-card{padding:6px 6px 5px}
+  .ai-input-shell.ai-input-card textarea{padding:7px 5px 3px;font-size:14px}
+  .ai-composer-tool-menu .ai-composer-tool-row{min-height:44px;padding:7px 8px}
+  .ai-composer-tool-menu .ai-composer-tool-row>small,
+  .ai-composer-tool-menu .ai-composer-tool-row :is(.ai-composer-tool-hint,small){display:none}
+  .ai-composer-tool-menu .ai-composer-tool-row>.ai-composer-tool-copy{grid-row:1 / span 2}
+  .select-trigger:is(.ai-model-picker,.ai-size-picker){max-width:96px;min-height:34px}
+  .ai-input-shell.ai-input-card .ai-send{width:34px;min-width:34px;height:34px;min-height:34px}
+  .ai-input-shell.ai-input-card .ai-voice-entry{width:34px;height:34px;min-width:34px;min-height:34px}
+}
+@media(max-width:380px){
+  .ai-service-state{flex:0 0 8px;width:8px;min-width:8px;margin-left:0;justify-content:center}
+  .ai-service-state i{width:7px;height:7px;flex-basis:7px}
+  .ai-service-state span{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+}
+
+/* ── hand-drawn skin for the new pieces ─────────────────────────── */
+[data-theme='handdrawn'] .ai-input-shell.ai-input-card{
+  border-color:var(--border-strong);
+  border-radius:10px 13px 9px 12px;
+  background-color:var(--surface);
+}
+[data-theme='handdrawn'] .ai-input-shell.ai-input-card:focus-within{
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.08),0 0 0 3px var(--accent-ring);
+}
+[data-theme='handdrawn'] .ai-composer-plus,
+[data-theme='handdrawn'] .ai-header-more,
+[data-theme='handdrawn'] .ai-header-more>button{
+  border-radius:7px 10px 6px 9px;
+  background-color:var(--surface-soft);
+}
+[data-theme='handdrawn'] .ai-input-shell.ai-input-card .ai-send{
+  border-radius:7px 10px 6px 9px;
+  box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.12);
+}
+:root[data-theme='handdrawn'] .popover.ai-composer-tool-menu{
+  border-color:var(--border-strong);
+  border-image:none;
+  border-radius:10px 14px 9px 13px;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.55),rgba(var(--surface-rgb),.55)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,560px;
+  box-shadow:3px 4px 0 rgba(var(--shadow-rgb),.09),var(--shadow-popover);
+}
+[data-theme='handdrawn'] .ai-composer-tool-menu .ai-composer-tool-row:is([aria-checked='true'],[aria-pressed='true']){
+  background-image:url('/art/handdrawn-v1/decor/marker-sage.webp');
+  background-size:100% 80%;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:none;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .popover.ai-composer-tool-menu{animation:none}
+  .ai-composer-plus,.ai-composer-tool-menu .ai-composer-tool-row,
+  .ai-header-more,.ai-header-more>button{transition:none}
+  .ai-input-shell.ai-input-card .ai-send:active:not(:disabled),
+  .ai-composer-plus:active:not(:disabled),
+  .ai-composer-tool-menu .ai-composer-tool-row:active:not(:disabled){transform:none}
+}
+
+/* ── document context, quoted into the conversation ───────────────
+ * The label names the document the assistant is reading; the quote is the
+ * reviewed selection carried into the composer. Both are compact chips made
+ * from existing tokens so a long title ellipsizes instead of growing the
+ * header, and the quote can be dismissed without touching the draft.
+ */
+.ai-document-label{
+  display:inline-flex;align-items:center;gap:7px;
+  min-width:0;max-width:100%;min-height:26px;
+  align-self:flex-start;padding:2px 9px 2px 5px;
+  border:1px solid var(--border);border-radius:var(--radius-pill);
+  background:var(--surface-soft);color:var(--text-secondary);
+  font-size:11px;line-height:1.3;
+}
+.ai-document-label>.art-icon{
+  width:18px;height:18px;flex:0 0 18px;color:var(--accent-strong);
+}
+.ai-document-label>span{
+  display:flex;flex-direction:column;gap:0;min-width:0;
+}
+.ai-document-label :is(small,.ai-document-label-kicker){
+  font-size:9px;font-weight:600;line-height:1.25;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted);
+}
+.ai-document-label :is(b,strong,.ai-document-label-title){
+  display:block;min-width:0;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11.5px;font-weight:600;color:var(--text);
+}
+.ai-document-label>button{
+  display:grid;place-items:center;flex:0 0 auto;
+  width:22px;height:22px;padding:0;border:0;border-radius:var(--radius-xs);
+  background:transparent;color:var(--text-muted);
+  transition:var(--transition-colors);
+}
+.ai-document-label>button:hover{background:var(--surface-muted);color:var(--text)}
+.ai-document-label>button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.ai-document-quote{
+  display:flex;align-items:flex-start;gap:7px;
+  min-width:0;margin:1px 2px 5px;padding:6px 6px 6px 9px;
+  border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:var(--radius-sm);background:var(--surface-soft);
+  color:var(--text-secondary);font-size:11px;line-height:1.5;
+}
+.ai-document-quote>.art-icon{
+  width:17px;height:17px;flex:0 0 17px;margin-top:1px;color:var(--accent-strong);
+}
+.ai-document-quote-body{display:flex;flex-direction:column;gap:1px;flex:1 1 auto;min-width:0}
+.ai-document-quote :is(small,.ai-document-quote-label){
+  font-size:9px;font-weight:600;line-height:1.3;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);
+}
+.ai-document-quote :is(p,blockquote,.ai-document-quote-text){
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  margin:0;min-width:0;overflow:hidden;overflow-wrap:anywhere;
+  font-size:11.5px;line-height:1.5;color:var(--text-secondary);
+}
+.ai-document-quote>button,
+.ai-document-quote .ai-document-quote-remove{
+  display:grid;place-items:center;flex:0 0 auto;
+  width:24px;height:24px;padding:0;
+  border:1px solid transparent;border-radius:var(--radius-xs);
+  background:transparent;color:var(--text-muted);
+  transition:var(--transition-colors);
+}
+.ai-document-quote>button:hover,
+.ai-document-quote .ai-document-quote-remove:hover{
+  border-color:var(--border);background:var(--surface);color:var(--text);
+}
+.ai-text-quote-jump{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  width:100%;min-width:0;padding:0;border:0;background:transparent;text-align:left;
+  overflow:hidden;overflow-wrap:anywhere;color:var(--text-secondary);font:inherit;cursor:pointer;
+}
+.ai-text-quote-jump:hover{color:var(--accent-strong);text-decoration:underline}
+.ai-text-quote-hint{font-size:10px;color:var(--text-muted);line-height:1.4}
+.ai-reply-selection-action{max-width:calc(100vw - 16px)}
+.ai-reply-selection-action .bubble-btn{white-space:nowrap;font-size:12px;padding-inline:8px}
+.ai-document-quote>button:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.ai-document-quote>button:focus-visible,
+.ai-document-quote .ai-document-quote-remove:focus-visible{
+  outline:2px solid var(--accent);outline-offset:1px;
+}
+.ai-document-quote>button:disabled{opacity:.55;cursor:not-allowed}
+
+/* ── docked document assistant ─────────────────────────────────────
+ * Document assistant is a real <dialog>, but it is opened with show() rather
+ * than showModal(): there is no top-layer promotion, no inert document and no
+ * ::backdrop. Inside .app-shell it is simply the right-hand flex pane after
+ * .main-area, so the document keeps its own scroll and stays operable.
+ *
+ * Dock geometry is desktop-only; the floating modal above remains untouched.
+ * The pane owns one internal scroll (.ai-scroll) and the compact rail never
+ * becomes a second page-level scroller.
+ */
+@media(min-width:1180px){
+  .ai-dialog.is-docked{
+    position:relative;
+    inset:auto;
+    margin:0;
+    padding:0;
+    border:0;
+    width:auto;
+    height:100%;
+    max-width:none;
+    max-height:none;
+    overflow:visible;
+    background:transparent;
+    color:var(--text);
+    z-index:auto;
+  }
+  .ai-dialog.is-docked::backdrop{display:none;background:none;animation:none;backdrop-filter:none}
+
+  /* Let the document column give up width to the pane instead of overflowing. */
+  .app-shell:has(> .ai-dialog.is-docked[open])>.main-area{min-width:0}
+
+  /*
+   * While the assistant is docked, the comments/history panel is an overlay
+   * inside .workspace-content, not a third flex column.
+   *
+   * As a flex sibling it kept its 304px even when `.is-closed` (only its
+   * transform moved it off-canvas), so the editor was measured against the
+   * leftover strip and the paper collapsed to ~434px at 1536px. Taking it out
+   * of flow gives the whole canvas back while the panel is closed, and lets an
+   * open panel float over the canvas instead of squeezing it to ~476px at
+   * 1180px. DocumentPanel keeps its own state and open/closed transition.
+   */
+  .app-shell:has(> .ai-dialog.is-docked[open]) .workspace-content{
+    /* The closed panel exits by sliding under this seam; clipping keeps it from
+       painting over the docked assistant during the 140ms exit. */
+    overflow:clip;
+  }
+  .app-shell:has(> .ai-dialog.is-docked[open]) .workspace-content>.right-panel{
+    position:absolute;
+    top:0;right:0;bottom:0;
+    z-index:22;
+    width:304px;max-width:100%;
+    flex:0 0 auto;
+    box-shadow:-18px 0 44px rgba(var(--shadow-rgb),.15);
+  }
+
+  /*
+   * The dock takes width from the editor column, but the toolbar still uses
+   * viewport breakpoints — at 1180px the column can be ~500px while the full
+   * row needs ~900px, leaving 文档助手 scrolled out of reach. Measure the
+   * column itself and reuse the phone compaction (a complete 更多 menu) below
+   * 700px, so the assistant entry and every command stay reachable.
+   */
+  .app-shell:has(> .ai-dialog.is-docked[open]) .editor-column{
+    container-type:inline-size;
+    container-name:editor-dock;
+  }
+
+  .ai-dialog.is-docked[open]{
+    display:flex;flex-direction:column;
+    flex:0 0 clamp(400px,32vw,480px);
+    width:clamp(400px,32vw,480px);
+    min-width:0;
+    height:100%;
+    max-height:100dvh;
+    align-self:stretch;
+  }
+
+  .ai-dialog.is-docked .ai-dialog-frame{
+    width:100%;height:100%;
+    min-width:0;min-height:0;
+    border:0;border-left:1px solid var(--border-strong);border-radius:0;
+    box-shadow:none;
+    background:var(--surface);
+    overflow:hidden;
+  }
+
+  .ai-dialog.is-docked .ai-main{height:100%;min-width:0;min-height:0;overflow:hidden}
+
+  /* One scroll container, thin and stable, so the pane never scrolls the page. */
+  .ai-dialog.is-docked .ai-scroll{
+    padding:16px 16px 8px;
+    overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+    scrollbar-width:thin;
+    scrollbar-color:var(--border-strong) transparent;
+  }
+  .ai-dialog.is-docked .ai-scroll::-webkit-scrollbar,
+  .ai-dialog.is-docked .ai-rail-history::-webkit-scrollbar{width:9px}
+  .ai-dialog.is-docked .ai-scroll::-webkit-scrollbar-track,
+  .ai-dialog.is-docked .ai-rail-history::-webkit-scrollbar-track{background:transparent}
+  .ai-dialog.is-docked .ai-scroll::-webkit-scrollbar-thumb,
+  .ai-dialog.is-docked .ai-rail-history::-webkit-scrollbar-thumb{
+    border:2px solid var(--surface);border-radius:var(--radius-pill);
+    background:var(--border-strong);
+  }
+  .ai-dialog.is-docked .ai-scroll::-webkit-scrollbar-thumb:hover,
+  .ai-dialog.is-docked .ai-rail-history::-webkit-scrollbar-thumb:hover{background:var(--text-faint)}
+
+  .ai-dialog.is-docked .ai-composer{padding:8px 12px 10px}
+  .ai-dialog.is-docked .ai-reading-column{width:100%}
+  .ai-dialog.is-docked .ai-document-quote{margin-top:0}
+  .ai-dialog.is-docked .ai-document-label{min-height:24px;padding-top:1px;padding-bottom:1px}
+
+  /* Opening travel only: the pane is not a modal surface. */
+  .ai-dialog.is-docked[open] .ai-dialog-frame{
+    animation:ai-dock-enter var(--duration-base) var(--ease-decelerate) backwards;
+  }
+}
+
+@keyframes ai-dock-enter{
+  from{opacity:0;transform:translate3d(18px,0,0)}
+  to{opacity:1;transform:none}
+}
+
+/*
+ * Compact dock toolbar. Scoped by the named container, which only the docked
+ * editor column declares, so the desktop app without the dock and every phone
+ * width keep their current rules. Mirrors the max-width:560px row in editor.css:
+ * one primitive of each group plus 更多, whose menu already lists the whole
+ * command set, so nothing becomes unreachable when the column is ~500px.
+ */
+@container editor-dock (max-width:880px){
+  .editor-toolbar{
+    gap:2px;padding:0 6px;height:48px;flex-basis:48px;
+    overflow:visible;
+    mask-image:none;
+  }
+  .tb-btn{width:40px;height:44px;border-radius:8px}
+  .tb-select{min-width:52px;height:44px;padding:0 6px}
+
+  .tb-group-history .tb-btn:not(:first-child),
+  .tb-group-block > .tb-anchor:last-child,
+  .tb-group-inline .tb-btn:not(:first-child),
+  .tb-group-color,
+  .tb-group-list,
+  .tb-group-insert > .tb-btn:not(:first-child),
+  .tb-group-insert > .tb-anchor,
+  .tb-group-extra{display:none}
+  .tb-separator{display:none}
+
+  .tb-more{display:flex}
+  .tb-more .tb-btn{width:44px}
+}
+
+/* ── hand-drawn dock: a page margin, not a floating window ──────── */
+[data-theme='handdrawn'] .ai-document-label{
+  border-style:dashed;border-color:var(--border-strong);
+  border-radius:8px 11px 7px 10px;
+  background-color:var(--tint-gold-soft);
+  box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.07);
+}
+[data-theme='handdrawn'] .ai-document-label>.art-icon{rotate:-3deg}
+[data-theme='handdrawn'] .ai-document-quote{
+  border-left-style:dashed;border-left-color:var(--accent);
+  border-radius:0 8px 7px 0;
+  background-color:var(--tint-sage-softer);
+  box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.05);
+}
+[data-theme='handdrawn'] .ai-dialog.is-docked .ai-dialog-frame{
+  position:relative;
+  border:0;border-left:1px solid var(--border-strong);
+  border-image:none;border-radius:0;
+  background-color:var(--surface);
+  background-image:
+    linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),
+    url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  /* The inset pair paints a ruled margin down the seam with the document. */
+  box-shadow:inset 7px 0 0 var(--surface-muted),inset 8px 0 0 var(--border);
+}
+[data-theme='handdrawn'] .ai-dialog.is-docked .ai-dialog-frame::before{
+  content:'';position:absolute;z-index:var(--z-menu);pointer-events:none;
+  inset:12px auto 12px 5px;width:2px;
+  background:url('/art/handdrawn-v1/decor/pencil-rule.webp') center / 100% 100% no-repeat;
+  opacity:.55;
+}
+[data-theme='handdrawn'] .ai-dialog.is-docked .ai-rail{
+  border-bottom-style:dashed;border-bottom-color:var(--border-strong);
+  background-color:var(--surface-soft);
+  background-image:
+    linear-gradient(rgba(var(--surface-rgb),.55),rgba(var(--surface-rgb),.55)),
+    url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,640px;
+}
+[data-theme='handdrawn'] .ai-dialog.is-docked .ai-rail.is-history-open .ai-rail-history{
+  border-bottom-style:dashed;
+  border-radius:0 0 9px 12px;
+  background-color:var(--surface);
+  background-image:
+    linear-gradient(rgba(var(--surface-rgb),.92),rgba(var(--surface-rgb),.92)),
+    url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,640px;
+  box-shadow:3px 5px 0 rgba(var(--shadow-rgb),.08),var(--shadow-popover);
+}
+[data-theme='handdrawn'] .ai-dialog.is-docked :is(.ai-document-label,.ai-document-quote){border-radius:7px 10px 6px 9px}
+
+@media(prefers-reduced-motion:reduce){
+  .ai-dialog.is-docked[open] .ai-dialog-frame{animation:none}
+  .ai-dialog.is-docked .ai-rail-history{scroll-behavior:auto}
+  .ai-document-label>button,.ai-document-quote>button,
+  .ai-document-quote .ai-document-quote-remove{transition:none}
+  .ai-document-quote>button:active{transform:none}
+}
+
+/* ── full-page assistant ──────────────────────────────────────────
+ * Page mode fills the viewport at every size. The compact mobile rail and
+ * history drawer still use the established responsive layout below.
+ */
+.ai-dialog.is-page{
+  position:fixed;inset:0;
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;overflow:hidden;
+  background:var(--surface);color:var(--text);
+}
+.ai-dialog.is-page::backdrop{display:none;background:none;animation:none;backdrop-filter:none}
+.ai-dialog.is-page .ai-dialog-frame{
+  width:100%;height:100%;min-width:0;min-height:0;
+  border:0;border-radius:0;box-shadow:none;overflow:hidden;
+}
+.ai-dialog.is-page .ai-main.is-page-empty .ai-conversation-area{
+  flex:0 1 auto;max-height:100%;margin-block:auto;overflow:auto;
+}
+.ai-dialog.is-page .ai-main.is-page-empty .ai-scroll{flex:0 0 auto;overflow:visible}
+.ai-dialog.is-page .ai-main.is-page-empty .ai-reading-column:has(> .ai-empty){min-height:0;justify-content:flex-start}
+.ai-dialog.is-page .ai-main.is-page-empty .ai-empty{padding:0}
+.ai-dialog.is-page .ai-main.is-page-empty .ai-composer{border-top:0;background-image:none}
+
+@media(min-width:761px){
+  .ai-dialog.is-page .ai-dialog-frame:not(.has-compact-header){
+    grid-template-columns:264px minmax(0,1fr);
+  }
+  .ai-dialog.is-page .ai-dialog-frame:not(.has-compact-header)>.ai-rail{padding:14px 12px 12px;gap:10px}
+  .ai-dialog.is-page .ai-main{height:100%;min-width:0;min-height:0;overflow:hidden}
+  .ai-dialog.is-page .ai-dialog-frame:not(.has-compact-header) .ai-header{padding:11px 22px 9px;gap:12px}
+  .ai-dialog.is-page .ai-dialog-frame:not(.has-compact-header) .ai-header h2{font-size:20px;line-height:1.3}
+  .ai-dialog.is-page .ai-dialog-frame:not(.has-compact-header) .ai-header p{font-size:11px;line-height:1.45}
+  .ai-dialog.is-page .ai-dialog-frame:not(.has-compact-header) .ai-header-actions{gap:5px}
+  .ai-dialog.is-page .ai-dialog-frame:not(.has-compact-header) .ai-header-actions :is(button,.icon-btn){min-height:30px}
+  .ai-dialog.is-page .ai-scroll{
+    padding:18px 22px 10px;overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;scrollbar-width:thin;
+    scrollbar-color:var(--border-strong) transparent;
+  }
+  .ai-dialog.is-page .ai-scroll::-webkit-scrollbar{width:9px}
+  .ai-dialog.is-page .ai-scroll::-webkit-scrollbar-track{background:transparent}
+  .ai-dialog.is-page .ai-scroll::-webkit-scrollbar-thumb{border:2px solid var(--surface);border-radius:var(--radius-pill);background:var(--border-strong)}
+  .ai-dialog.is-page .ai-scroll::-webkit-scrollbar-thumb:hover{background:var(--text-faint)}
+  .ai-dialog.is-page .ai-composer{padding:9px max(22px,calc((100% - 780px) / 2)) 11px}
+  .ai-dialog.is-page .ai-reading-column{width:min(100%,780px)}
+  .ai-page-history-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  .ai-dialog-frame.is-page-history-collapsed{grid-template-columns:minmax(0,1fr)}
+  .ai-dialog-frame.is-page-history-collapsed>.ai-rail{display:none}
+}
+
+@media(max-width:760px){
+  .ai-page-history-toggle{display:none}
+}
+
+:root[data-theme='handdrawn'] .ai-dialog.is-page .ai-dialog-frame{
+  border-image:none;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:none;
+  animation:none;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .ai-dialog.is-page::backdrop{animation:none}
+  .ai-dialog.is-page .ai-scroll{scroll-behavior:auto}
+}
+
+.ai-visual > .ai-chart-caption{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ai-chart-caption > span:first-child{min-width:0;overflow-wrap:anywhere}
+.ai-chart-frame-toolbar,.ai-chart-options-anchor{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.ai-chart-options-status{color:var(--text-muted);font-size:11px;font-weight:400}
+.ai-chart-options-status:empty{display:none}
+.ai-visual-options-trigger{
+  appearance:none;
+  display:grid;place-items:center;width:34px;min-height:34px;padding:0;
+  border:1px solid transparent;border-radius:var(--radius-xs);background:transparent;color:var(--text-muted);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.ai-visual-options-trigger:hover:not(:disabled),.ai-visual-options-trigger[aria-expanded='true']{
+  border-color:var(--border);background:var(--surface-muted);color:var(--text);
+}
+.ai-visual-options-trigger:disabled{color:var(--text-disabled);cursor:not-allowed}
+.ai-visual-options-trigger:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+[data-theme='handdrawn'] .ai-visual-options-trigger{border-radius:5px 8px 4px 7px}
+.popover.ai-chart-options{width:max-content}
+.ai-chart-options .menu-item{min-height:36px}
+@media(pointer:coarse){.ai-visual-options-trigger{width:40px;min-height:40px}}

@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 
 type ArtIconName = 'brand-spark' | 'notebook' | 'idea-bulb' | 'folder' | 'document' | 'home' | 'favorite-star' | 'trash' | 'comment'
   | 'search' | 'help' | 'logout' | 'palette' | 'download' | 'history' | 'share' | 'shield' | 'selection' | 'new-document' | 'recent'
-  | 'undo' | 'redo' | 'bold' | 'italic' | 'underline' | 'link' | 'table' | 'check-empty' | 'check-filled' | 'code' | 'copy'
-  | 'print' | 'move' | 'info'
+  | 'undo' | 'redo' | 'bold' | 'italic' | 'underline' | 'link' | 'table' | 'check-empty' | 'check-filled' | 'code' | 'code-wrap' | 'copy'
+  | 'print' | 'move' | 'info' | 'project-shared' | 'ai-create-image' | 'document-assistant' | 'waiting-snake'
+  | 'settings-sliders' | 'members' | 'alert-note' | 'system-update'
+  | 'paper-plane' | 'web-globe' | 'voice-mic'
 
 type ArtIconProps = {
   name: ArtIconName

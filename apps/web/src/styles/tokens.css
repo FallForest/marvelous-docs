@@ -39,20 +39,20 @@
   --surface-rgb:255,255,255;
   --surface:#ffffff;
   --surface-soft:#fcfcfd;
-  --surface-muted:#f7f8fa;
-  --surface-sunken:#f2f3f6;
-  --surface-hover:#eceef2;
-  --surface-active:#e4e7eb;
-  --surface-selected:#e9edf1;
+  --surface-muted:#f7f9fb;
+  --surface-sunken:#f2f4f7;
+  --surface-hover:#eceff3;
+  --surface-active:#e5e8ed;
+  --surface-selected:#eaf0f5;
   --surface-raised:#ffffff;
-  --surface-glass:rgba(var(--surface-rgb),.72);
+  --surface-glass:rgba(var(--surface-rgb),.85);
   --surface-code:#252a32;
   --surface-marker:#ffe58a;
   --surface-disabled:#a7adb9;
   --surface-sunken-scroll:#cbd2da;
   --surface-scroll-hover:#b3bcc7;
   --scroll-thumb:#d6dae1;
-  --scrim:rgba(var(--shadow-rgb),.42);
+  --scrim:rgba(var(--shadow-rgb),.48);
 
   /* ── lines ──────────────────────────────────────────────────── */
   --border:#e8eaee;
@@ -74,13 +74,14 @@
   --text-on-code:#e3e8ed;
 
   /* ── brand accent (AA-safe with white text) ─────────────────── */
-  --accent-rgb:192,83,63;
-  --accent:#c0533f;
-  --accent-strong:#a8473a;
-  --accent-soft:#f7ece8;
-  --accent-ring:rgba(var(--accent-rgb),.16);
-  --accent-tint:rgba(var(--accent-rgb),.08);
-  --accent-line:rgba(var(--accent-rgb),.2);
+  --accent-rgb:220,95,70;
+  --accent:#dc5f46;
+  --accent-strong:#c94d35;
+  --accent-soft:#fef0ed;
+  --accent-ring:rgba(var(--accent-rgb),.18);
+  --accent-tint:rgba(var(--accent-rgb),.1);
+  --accent-line:rgba(var(--accent-rgb),.22);
+  --accent-hover:#e67760;
 
   /* ── status ─────────────────────────────────────────────────── */
   --danger:#b0453a;
@@ -180,20 +181,21 @@
   --focus-ring-offset:2px;
 
   /* ── radii (iOS continuous-corner feel: generous, never pill) ── */
-  --radius-xs:4px;
-  --radius-sm:6px;
-  --radius-md:9px;
-  --radius-lg:13px;
-  --radius-xl:18px;
+  --radius-xs:5px;
+  --radius-sm:7px;
+  --radius-md:10px;
+  --radius-lg:14px;
+  --radius-xl:20px;
   --radius-pill:999px;
 
   /* ── elevation: layered, low-contrast, iOS-style depth ──────── */
-  --shadow-hairline:0 0 0 1px rgba(var(--shadow-rgb),.06);
-  --shadow-control:0 1px 2px rgba(var(--shadow-rgb),.06),0 0 0 1px rgba(var(--shadow-rgb),.04);
-  --shadow-popover:0 12px 30px rgba(var(--shadow-rgb),.14),0 2px 6px rgba(var(--shadow-rgb),.06);
-  --shadow-modal:0 24px 64px rgba(var(--shadow-rgb),.24),0 2px 8px rgba(var(--shadow-rgb),.08);
-  --shadow-toast:0 10px 26px rgba(var(--shadow-rgb),.16);
-  --shadow-lift:0 4px 14px rgba(var(--shadow-rgb),.07);
+  --shadow-hairline:0 0 0 1px rgba(var(--shadow-rgb),.07);
+  --shadow-control:0 1px 3px rgba(var(--shadow-rgb),.08),0 0 0 1px rgba(var(--shadow-rgb),.05);
+  --shadow-popover:0 12px 32px rgba(var(--shadow-rgb),.16),0 3px 8px rgba(var(--shadow-rgb),.08);
+  --shadow-modal:0 28px 70px rgba(var(--shadow-rgb),.26),0 4px 10px rgba(var(--shadow-rgb),.1);
+  --shadow-toast:0 12px 28px rgba(var(--shadow-rgb),.18);
+  --shadow-lift:0 6px 16px rgba(var(--shadow-rgb),.09);
+  --shadow-card:0 2px 8px rgba(var(--shadow-rgb),.06),0 1px 2px rgba(var(--shadow-rgb),.04);
 
   /* ── layering ───────────────────────────────────────────────── */
   --z-menu:40;
@@ -215,6 +217,9 @@
   --duration-base:220ms;
   --duration-slow:320ms;
   --duration-lazy:420ms;
+  /* Ambient loops (a doodle floating, a pencil scribbling) are deliberately
+     slower than interface motion: they are scenery, not feedback. */
+  --duration-ambient:7000ms;
 
   /* ── motion: easing ─────────────────────────────────────────────
      The two spring curves are sampled from a damped harmonic oscillator

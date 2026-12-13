@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { ReactNode } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { markAnimating, staggerDelay } from '../../lib/motion'
 import { createFocusReturn } from '../../lib/focus'
 
@@ -15,6 +15,15 @@ type PopoverProps = {
   id?: string
   /** Select-only comboboxes keep DOM focus on their trigger. */
   focusOnOpen?: boolean
+  /**
+   * Where the panel is portalled. Defaults to <body>, which is the right host
+   * for a menu on the page. A menu opened inside a native <dialog> must mount
+   * into that dialog instead: everything outside an open modal dialog is inert,
+   * so a panel portalled to <body> would render but never take focus or clicks.
+   */
+  portalContainer?: HTMLElement | null
+  onMouseEnter?: () => void
+  onMouseLeave?: () => void
 }
 
 type Position = { top: number; left: number; width: number; minWidth: number; maxWidth: number; maxHeight: number; placement: 'below' | 'above' }
@@ -31,6 +40,30 @@ const GAP = 6
 const EDGE = 8
 /** Rows past this index all share the last delay, so a long menu stays synchronous. */
 const STAGGER_LIMIT = 8
+
+/** Everything that can act as one navigable row of a menu. */
+const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .menu-item, .tb-menu-item'
+
+function isEnabledRow(node: HTMLElement) {
+  return !node.hasAttribute('disabled') && node.getAttribute('aria-disabled') !== 'true' && !node.hidden
+}
+
+/**
+ * The enabled rows this menu itself owns. Rows of a nested menu are skipped so
+ * that a submenu's keys never move focus back out into its parent, and only the
+ * outermost row counts when a row wrapper contains another row.
+ */
+function getMenuItems(panel: HTMLElement | null): HTMLElement[] {
+  if (!panel) return []
+  return Array.from(panel.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR)).filter((item) => {
+    if (!isEnabledRow(item)) return false
+    if (item.closest('[role="menu"]') !== panel) return false
+    for (let parent = item.parentElement; parent && parent !== panel; parent = parent.parentElement) {
+      if (parent.matches(MENU_ITEM_SELECTOR)) return false
+    }
+    return true
+  })
+}
 
 /** Measure in viewport coordinates, then convert to the portal's CSS units. */
 export function getPopoverPosition({ anchor, panel, viewport, align, scale = 1 }: PlacementInput): Position {
@@ -61,7 +94,7 @@ export function getPopoverPosition({ anchor, panel, viewport, align, scale = 1 }
  * scroll container (sidebar, document tree); an absolutely positioned menu
  * there gets clipped by that container's overflow.
  */
-export default function Popover({ open, onClose, children, align = 'right', className = '', label, role = 'menu', id, focusOnOpen = true }: PopoverProps) {
+export default function Popover({ open, onClose, children, align = 'right', className = '', label, role = 'menu', id, focusOnOpen = true, portalContainer, onMouseEnter, onMouseLeave }: PopoverProps) {
   const marker = useRef<HTMLSpanElement | null>(null)
   const panel = useRef<HTMLDivElement | null>(null)
   const closeRef = useRef(onClose)
@@ -159,6 +192,13 @@ export default function Popover({ open, onClose, children, align = 'right', clas
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      /*
+       * A popover opened inside a modal <dialog> owns this Escape. Without
+       * preventDefault the same keystroke also reaches the dialog, whose cancel
+       * closes the whole surface behind the menu. The panel is still mounted
+       * here, so it can tell where it lives.
+       */
+      if (panel.current?.closest('dialog')) event.preventDefault()
       event.stopPropagation()
       closeRef.current()
     }
@@ -200,9 +240,52 @@ export default function Popover({ open, onClose, children, align = 'right', clas
 
   useEffect(() => {
     if (!open || !positioned || !panel.current || !focusOnOpen) return
-    const first = panel.current.querySelector<HTMLElement>('[role="menuitem"], button, [tabindex="0"]')
+    /*
+     * A listbox panel is a select-only combobox surface: DOM focus has to stay
+     * on the trigger so typing still reaches its input. Only menus move focus.
+     */
+    if (role !== 'menu') return
+    const candidates = Array.from(panel.current.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR + ', button, [tabindex="0"]'))
+    const first = candidates.find((item) => isEnabledRow(item) && item.closest('[role="menu"]') === panel.current)
     first?.focus({ preventScroll: true })
-  }, [open, positioned, focusOnOpen])
+  }, [open, positioned, focusOnOpen, role])
+
+  /*
+   * Arrow keys move between the menu's own rows. The handler lives on the panel
+   * and ignores everything that is not a plain vertical menu key: printable
+   * characters, Enter/Tab/Escape, modifier combinations, search fields, text
+   * inputs, listbox surfaces, and keys already handled by a nested menu all
+   * keep their normal behavior.
+   */
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (role !== 'menu' || event.defaultPrevented) return
+    const { key } = event
+    if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const node = event.currentTarget
+    const target = event.target instanceof Element ? event.target : null
+    if (!target || !node.contains(target)) return
+    if (target.closest('[role="menu"]') !== node) return
+    if (target.closest('input, textarea, select, [contenteditable="true"], [role="combobox"], [role="searchbox"], [role="textbox"], [role="listbox"]')) return
+    const items = getMenuItems(node)
+    if (!items.length) return
+    const current = items.findIndex((item) => item === target || item.contains(target))
+    // A button that is not a row (header close, toggle) keeps its own keys.
+    if (current < 0 && target !== node && target.closest('button, a[href], [role="button"], [tabindex="0"]')) return
+    const index = key === 'Home'
+      ? 0
+      : key === 'End'
+        ? items.length - 1
+        : key === 'ArrowDown'
+          ? (current < 0 ? 0 : (current + 1) % items.length)
+          : (current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length)
+    const next = items[index]
+    if (!next) return
+    event.preventDefault()
+    event.stopPropagation()
+    next.focus({ preventScroll: true })
+    next.scrollIntoView?.({ block: 'nearest' })
+  }
 
   // The menu moves as one surface; rows only fade in 20ms apart. Translating
   // the rows too would expand the scroll bounds during the entrance.
@@ -212,7 +295,7 @@ export default function Popover({ open, onClose, children, align = 'right', clas
     if (!open) return
     const node = panel.current
     if (!node) return
-    const rows = Array.from(node.querySelectorAll<HTMLElement>('.menu-item, .tb-menu-item, [role="menuitem"], [role="option"]'))
+    const rows = Array.from(node.querySelectorAll<HTMLElement>('.menu-item, .tb-menu-item, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]'))
     rows.forEach((row, index) => {
       if (index >= STAGGER_LIMIT) return
       row.style.animationDelay = staggerDelay(index, 20, 140) + 'ms'
@@ -231,7 +314,10 @@ export default function Popover({ open, onClose, children, align = 'right', clas
       role={role}
       id={id}
       aria-label={label}
+      onKeyDown={onMenuKeyDown}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       style={position ? { top: position.top, left: position.left, width: position.width, minWidth: position.minWidth, maxWidth: position.maxWidth, maxHeight: position.maxHeight } : { visibility: 'hidden', top: 0, left: 0 }}
-    >{children}</div>, document.body)}
+    >{children}</div>, portalContainer ?? document.body)}
   </>
 }

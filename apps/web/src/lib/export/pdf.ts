@@ -1,7 +1,10 @@
+import 'katex/dist/katex.min.css'
+import '../../styles/ai-math.css'
 import { jsPDF } from 'jspdf'
 import html2canvas from 'html2canvas'
 import { parseExportHtml, scopeCss } from './export-css'
-import { A4, folioLabel, PDF_MARGIN, slicePages } from './pdf-pages'
+import { renderMathMarkup } from './render-html'
+import { A4, folioLabel, PDF_MARGIN, slicePages, type ProtectedRange } from './pdf-pages'
 
 /**
  * HTML → PDF, entirely in the browser.
@@ -60,6 +63,59 @@ function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()))
 }
 
+/**
+ * Measure what a page break would actually cut, relative to the capture.
+ * A long paragraph may span several pages; a single line of it must not.
+ * Keep line guards even inside a row: an oversized row cannot move as a unit.
+ */
+function protectedContentRanges(host: HTMLElement): ProtectedRange[] {
+  const hostTop = host.getBoundingClientRect().top
+  const ranges: ProtectedRange[] = []
+  function protect(rect: DOMRect, sharedEdge = false) {
+    if (rect.width < 1 || rect.height < 1) return
+    const top = (rect.top - hostTop) * RENDER_SCALE
+    const bottom = (rect.bottom - hostTop) * RENDER_SCALE
+    // Adjacent rows must agree on a fractional shared edge. Rounding them
+    // outwards would turn a whole table into one chain of overlapping guards.
+    ranges.push({
+      start: Math.max(0, sharedEdge ? Math.round(top) : Math.floor(top)),
+      end: sharedEdge ? Math.round(bottom) : Math.ceil(bottom),
+    })
+  }
+  host.querySelectorAll('img, tr, .ai-math-display, .ai-math-inline').forEach((element) => {
+    protect(element.getBoundingClientRect(), element.tagName === 'TR')
+  })
+  const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT)
+  const line = document.createRange()
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    line.selectNodeContents(text)
+    for (const rect of Array.from(line.getClientRects())) protect(rect)
+  }
+  return ranges
+}
+
+/**
+ * Rewrites the server export's native MathML into KaTeX HTML for the raster.
+ *
+ * The standalone export and the print path keep their MathML: a browser lays
+ * that out natively. html2canvas does not, so a formula would rasterise as an
+ * empty box. Each server marker already carries its display mode and escaped
+ * `data-latex` source, so the PDF-only host can reuse the public wrapper markup
+ * and the shared renderer's trusted HTML output. This runs right after the
+ * article is parsed — before fonts load or anything is measured — so the KaTeX
+ * boxes are what html2canvas lays out and the page geometry never counts the
+ * discarded MathML.
+ */
+function replaceDocumentMath(host: ParentNode): void {
+  for (const node of Array.from(host.querySelectorAll<HTMLElement>('[data-document-math]'))) {
+    const display = node.getAttribute('data-document-math') === 'block'
+    const latex = node.getAttribute('data-latex') ?? ''
+    // outerHTML is safe here: the helper either returns trusted KaTeX markup or
+    // escaped source text, and this host is never shown to the reader.
+    node.outerHTML = renderMathMarkup(latex, display, 'html')
+  }
+}
+
 export type PdfOptions = {
   /** Receives 0..1 as the work proceeds. */
   onProgress?: (fraction: number) => void
@@ -67,7 +123,12 @@ export type PdfOptions = {
   prepareTimeout?: number
 }
 
-export type RenderedExport = { canvas: HTMLCanvasElement; title: string }
+export type RenderedExport = {
+  canvas: HTMLCanvasElement
+  title: string
+  /** Capture rows to keep whole, in canvas pixels. */
+  protectedRanges: ProtectedRange[]
+}
 
 /**
  * Lays the export HTML out in the live document and rasterises it.
@@ -91,10 +152,18 @@ export async function renderExportCanvas(html: string, prepareTimeout = 15000): 
 
   const style = document.createElement('style')
   // The export's own rules, scoped so they cannot touch the running app.
-  style.textContent = scopeCss(parts.css, '.' + EXPORT_ROOT_CLASS)
+  // Scrollports cannot be scrolled in a PDF. Reflow code and unbroken cell
+  // values before measuring so their right-hand ends survive rasterisation.
+  style.textContent = scopeCss(parts.css + `
+    article { overflow-wrap: anywhere; }
+    pre { white-space: pre-wrap; overflow: visible; }
+    table { width: 100%; table-layout: fixed; }
+  `, '.' + EXPORT_ROOT_CLASS)
 
   const article = document.createElement('article')
   article.innerHTML = parts.html
+  // Before the host is appended, fonts settle, or any range is measured.
+  replaceDocumentMath(article)
 
   host.appendChild(article)
   document.body.append(style, host)
@@ -109,6 +178,9 @@ export async function renderExportCanvas(html: string, prepareTimeout = 15000): 
     })
     await nextFrame()
 
+    // Measured after layout settles: a late reflow would move these rows.
+    const protectedRanges = protectedContentRanges(host)
+
     const canvas = await html2canvas(host, {
       scale: RENDER_SCALE,
       backgroundColor: '#ffffff',
@@ -118,7 +190,7 @@ export async function renderExportCanvas(html: string, prepareTimeout = 15000): 
       windowWidth: RENDER_WIDTH_PX,
       height: Math.max(1, host.scrollHeight),
     })
-    return { canvas, title: parts.title }
+    return { canvas, title: parts.title, protectedRanges }
   } finally {
     host.remove()
     style.remove()
@@ -134,10 +206,10 @@ export async function renderExportCanvas(html: string, prepareTimeout = 15000): 
 export async function htmlToPdf(html: string, options: PdfOptions = {}): Promise<Blob> {
   const { onProgress, prepareTimeout } = options
   onProgress?.(0.05)
-  const { canvas, title } = await renderExportCanvas(html, prepareTimeout)
+  const { canvas, title, protectedRanges } = await renderExportCanvas(html, prepareTimeout)
   onProgress?.(0.6)
 
-  const { slices } = slicePages(canvas.width, canvas.height)
+  const { slices } = slicePages(canvas.width, canvas.height, protectedRanges)
   const pageWidth = Math.max(1, Math.round(canvas.width))
   const doc = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait', compress: true })
   doc.setProperties({ title: title || 'Document', creator: 'Marvelous Docs' })

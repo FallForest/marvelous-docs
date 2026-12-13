@@ -1,0 +1,23 @@
+{
+  "name": "@marvelous-docs/document-math",
+  "version": "0.1.79",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "dependencies": {
+    "@tiptap/core": "^2.27.3",
+    "katex": "0.19.1"
+  }
+}

@@ -1,0 +1,100 @@
+.ai-scatter-frame {
+  --ai-scatter-axis-inset: 12px;
+  --ai-scatter-tick-gutter: 8ch;
+  --ai-scatter-tick-max: 10ch;
+  --ai-scatter-ring: var(--accent-strong);
+  --ai-scatter-ring-gap: var(--surface, Canvas);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "y plot"
+    ". x";
+  column-gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.ai-scatter-y { grid-area: y; }
+.ai-scatter-plot { grid-area: plot; min-inline-size: 0; }
+.ai-scatter-x { grid-area: x; min-inline-size: 0; }
+
+.ai-scatter-y {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.ai-scatter-y > :not(.ai-scatter-ticks) {
+  align-self: center;
+  flex: none;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  transform: none;
+  white-space: nowrap;
+}
+
+.ai-scatter-y .ai-scatter-ticks {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: var(--ai-scatter-tick-gutter);
+  block-size: auto;
+  margin-block: var(--ai-scatter-axis-inset);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-scatter-y .ai-scatter-ticks > span {
+  position: absolute;
+  inset-inline: 0;
+  transform: translateY(-50%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.ai-scatter-x {
+  display: grid;
+  gap: 0.5rem;
+  padding-block-start: 0.5rem;
+}
+
+.ai-scatter-x .ai-scatter-ticks {
+  position: relative;
+  min-block-size: 1.15rem;
+  margin-inline: var(--ai-scatter-axis-inset);
+}
+
+.ai-scatter-x .ai-scatter-ticks > span {
+  position: absolute;
+  top: 0;
+  max-inline-size: var(--ai-scatter-tick-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.ai-scatter-x > :not(.ai-scatter-ticks) {
+  justify-self: center;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.ai-scatter-plot [aria-current]:not([aria-current="false"]) {
+  box-shadow:
+    0 0 0 2px var(--ai-scatter-ring-gap),
+    0 0 0 4px var(--ai-scatter-ring);
+}
+
+@media (max-width: 30rem) {
+  .ai-scatter-x .ai-scatter-ticks > span:nth-child(2),
+  .ai-scatter-x .ai-scatter-ticks > span:nth-child(4) {
+    display: none;
+  }
+}

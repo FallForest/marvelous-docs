@@ -82,7 +82,7 @@ test('Popover records the trigger before it moves focus, and restores on close',
   // The record must precede the first-row focus in the file, because effects run
   // in declaration order and `autoFocus` children focus during the commit.
   const record = popover.indexOf('focusReturn.current.record()')
-  const firstRow = popover.indexOf("querySelector<HTMLElement>('[role=\"menuitem\"], button, [tabindex=\"0\"]')")
+  const firstRow = popover.indexOf('first?.focus({ preventScroll: true })')
   assert.ok(record >= 0 && firstRow >= 0)
   assert.ok(record < firstRow, 'recording after the panel takes focus would record the panel itself')
   // And restore must be in a cleanup, so it runs while the panel is still mounted.

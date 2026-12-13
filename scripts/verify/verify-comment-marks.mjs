@@ -440,6 +440,8 @@ const restored = await evaluate("({ quote: document.querySelector('.comment-anch
 if (restored.quote || !restored.marked) failures.push('Undo did not restore the quote and its navigation')
 
 /* ---- 9. author filters, author edits, confirmed deletion and placeholders ---- */
+await evaluate(`if (!document.querySelector('[role="combobox"][aria-label="按作者筛选评论"]')) document.querySelector('.comment-filter-toggle')?.click()`)
+await sleep(100)
 await evaluate(`document.querySelector('[role="combobox"][aria-label="按作者筛选评论"]').click()`)
 await sleep(100)
 await evaluate(`document.querySelector('.select-panel [role="option"][data-value="u2"]').click()`)

@@ -159,3 +159,11 @@ for dismissal and viewport clamping. These are the installed Tiptap 2 table
 commands documented in [Tiptap's table reference](https://tiptap.dev/docs/editor/extensions/nodes/table),
 without introducing database-table behavior. Read-only editors hide floating
 image/bubble/table editing tools and prevent toolbar mutations.
+
+## Markdown round-trip follow-up
+
+Literal prose with a backslash and brackets, such as `\[x]`, may be read as
+a formula when the exported Markdown is reimported. Changing this requires
+agreeing on an escape convention that preserves literal text and does not
+change how real inline or display formulas round-trip. Add regressions for
+both interpretations before changing the escape rules.

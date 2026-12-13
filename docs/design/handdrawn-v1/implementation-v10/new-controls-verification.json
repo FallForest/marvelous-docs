@@ -79,13 +79,13 @@
       "idOverflowX": false,
       "idBox": [
         542,
-        549.515625,
+        548.515625,
         288,
         79.1875
       ],
       "panelBox": [
         435,
-        276.53125,
+        275.53125,
         410,
         367.171875
       ],
@@ -112,7 +112,7 @@
       ],
       "retryFocused": true,
       "keyboardRing": true,
-      "outlineStyle": "none",
+      "outlineStyle": "solid",
       "overflowX": false
     },
     {
@@ -192,18 +192,18 @@
       "overflowX": false,
       "idOverflowX": false,
       "idBox": [
-        122,
-        492.421875,
-        222,
+        110,
+        613.015625,
+        246,
         98.984375
       ],
       "panelBox": [
-        33,
-        199.84375,
-        324,
-        404.5625
+        21,
+        342.03125,
+        348,
+        382.96875
       ],
-      "labelRight": 114
+      "labelRight": 102
     },
     {
       "name": "phone-upload-error",

@@ -5,6 +5,7 @@ import { EditorState, NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { buildEditorExtensions } from '../src/lib/editor/index.ts'
 import { activeTable, geometryFor, selectedImage } from '../src/lib/editor/selection-target.ts'
 import { compositionGuard, isComposingEvent, COMPOSITION_GRACE } from '../src/lib/editor/ime.ts'
+import { activeSlashTrigger } from '../src/lib/editor/slash-trigger.ts'
 
 /**
  * The two contracts that made wrong content change under the writer.
@@ -96,6 +97,17 @@ test('the image tool only appears for a selected image, never for a caret beside
   assert.equal(selectedImage(textRange), null)
 })
 
+test('slash commands resolve only at a live text caret, including CJK punctuation', () => {
+  const root = schema.nodes.doc.create(null, [p('标题：/h1')])
+  const state = (doc, from, to = from) => EditorState.create({ doc, selection: TextSelection.create(doc, from, to) })
+  assert.deepEqual(activeSlashTrigger(state(root, 7)), { query: 'h1', range: { from: 4, to: 7 } })
+  assert.equal(activeSlashTrigger(state(root, 4, 7)), null, 'selected text is not a command trigger')
+  const path = schema.nodes.doc.create(null, [p('https://example.test/h1')])
+  assert.equal(activeSlashTrigger(state(path, path.content.size - 1)), null)
+  const code = schema.nodes.doc.create(null, [schema.nodes.codeBlock.create(null, schema.text('/h1'))])
+  assert.equal(activeSlashTrigger(state(code, 4)), null)
+})
+
 test('an IME candidate confirmation does not run a command', () => {
   const guard = compositionGuard()
   // Enter that confirms a candidate: Safari/older WebKit report keyCode 229.
@@ -116,6 +128,10 @@ test('an IME candidate confirmation does not run a command', () => {
   assert.equal(guard.blocked({ key: 'Enter' }), true, 'a confirm key just after compositionend is still the IME')
   assert.equal(guard.blocked({ key: 'Escape' }), true)
   assert.equal(guard.blocked({ key: 'b' }), false, 'typing resumes immediately after the composition ends')
+  assert.equal(guard.isSettling(), true)
+  guard.start()
+  assert.equal(guard.isSettling(), false, 'a new composition owns native confirmation even during the previous grace window')
+  guard.end()
 
   // Outside the window a deliberate Enter is the writer's.
   const later = { key: 'Enter' }
@@ -132,6 +148,7 @@ test('an IME candidate confirmation does not run a command', () => {
 
 test('a guard starts clean, so a key before any composition is never blocked', () => {
   const guard = compositionGuard()
+  assert.equal(guard.isSettling(), false)
   assert.equal(guard.blocked({ key: 'Enter' }), false)
   assert.equal(guard.blocked({ key: 'Escape' }), false)
   assert.equal(guard.blocked({ key: 'ArrowUp' }), false)

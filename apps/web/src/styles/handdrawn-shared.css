@@ -1,7 +1,15 @@
 /* Public reading uses the same paper and ink as the editor, with a separate
    scope so none of this skin can leak into HTML/print/PDF export documents. */
 [data-theme='handdrawn'] .shared-page .shared-header .shared-logo{background:transparent;box-shadow:none;color:var(--text)}
-[data-theme='handdrawn'] .shared-page .shared-header .shared-badge{background:var(--tint-blue-soft);color:var(--tint-blue-ink);border-radius:5px 8px 4px 7px;box-shadow:1px 1px 0 rgba(var(--shadow-rgb),.06)}
+[data-theme='handdrawn'] .shared-page .shared-header .shared-badge{
+  background:var(--tint-blue-soft) url('/art/handdrawn-v1/decor/index-tab-blue.webp') center / 100% 100% no-repeat;
+  color:var(--tint-blue-ink);
+  border-radius:5px 8px 4px 7px;
+  box-shadow:1px 1px 0 rgba(var(--shadow-rgb),.06);
+}
+[data-theme='handdrawn'] .shared-page .shared-state.is-error{
+  color:var(--danger-strong);
+}
 [data-theme='handdrawn'] .shared-page .shared-content{
   border-color:transparent;
   border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
@@ -41,6 +49,8 @@
 [data-theme='handdrawn'] .shared-readonly .task-item[data-checked='true']>.task-item-content>:is(p,h1,h2,h3){text-decoration-color:var(--text-soft)}
 
 @media(forced-colors:active){
+  [data-theme='handdrawn'] .shared-page{background:Canvas;color:CanvasText}
+  [data-theme='handdrawn'] .shared-page .shared-header .shared-badge{background:none;color:CanvasText;outline:1px solid CanvasText;box-shadow:none}
   [data-theme='handdrawn'] .shared-page .shared-content,[data-theme='handdrawn'] .shared-page .shared-readonly pre,[data-theme='handdrawn'] .shared-readonly :is(th,td){border-image:none;border-color:CanvasText;background:none;box-shadow:none}
   [data-theme='handdrawn'] .shared-readonly blockquote{background:none;border-left-color:CanvasText;color:CanvasText}
   [data-theme='handdrawn'] .shared-readonly hr{background:CanvasText}

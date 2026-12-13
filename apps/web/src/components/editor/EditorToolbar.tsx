@@ -1,11 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
-  AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Check, ChevronDown, Code2, Highlighter,
-  ImagePlus, IndentDecrease, IndentIncrease, Italic, Link2, List, ListOrdered, ListTodo, MessageCircle,
-  Minus, MoreHorizontal, Palette, Quote, Redo2, Search, Strikethrough, Table2, Type, Underline, Undo2,
+  AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Check, ChevronDown, Code2, Heading2,
+  Highlighter, ImagePlus, IndentDecrease, IndentIncrease, Italic, Link2, List, ListOrdered, ListTodo, MessageCircle,
+  Minus, MoreHorizontal, Palette, Quote, Redo2, Search, Sparkles, Strikethrough, Table2, Type, Underline, Undo2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
+import ArtIcon from '../ui/ArtIcon'
 import Popover from '../ui/Popover'
 import { createFocusReturn } from '../../lib/focus'
 import { changeBlockIndent } from '../../lib/editor/tab-in-prose'
@@ -16,6 +18,8 @@ export type ToolbarActions = {
   onFind: () => void
   onOutline: () => void
   onComment: () => void
+  /** Opens the assistant; the editor decides whether a selection is quoted. */
+  onAskAssistant: () => void
 }
 
 /**
@@ -31,7 +35,19 @@ type Command = {
   /** The only copy of this string in the file; every surface reads it here. */
   label: string
   icon?: LucideIcon
-  run: (editor: Editor | null, actions: ToolbarActions) => void
+  /**
+   * A material icon from ArtIcon, used when the command has hand-drawn art. The
+   * lucide icon stays as `fallback`, so a theme without the artwork still shows
+   * the same control; the art is decoration and never the accessible name.
+   */
+  art?: ReactNode
+  /**
+   * `actions` is optional because a surface can offer the formatting commands
+   * without the shell callbacks (the AI draft does). The six callbacks are
+   * optional-chained at their command, so a command that needs one is inert
+   * rather than growing a placeholder implementation.
+   */
+  run: (editor: Editor | null, actions?: ToolbarActions) => void
   /** Toggle state; when present the control renders active + aria-pressed. */
   isActive?: (editor: Editor | null) => boolean
   /** False disables the control (nothing to undo, nothing to outdent). */
@@ -57,7 +73,11 @@ const COMMANDS = {
 
   paragraph: { label: '正文', run: (editor) => editor?.chain().focus().setParagraph().run() },
   h1: { label: '标题 1', run: (editor) => editor?.chain().focus().toggleHeading({ level: 1 }).run() },
-  h2: { label: '标题 2', run: (editor) => editor?.chain().focus().toggleHeading({ level: 2 }).run() },
+  h2: {
+    label: '标题 2', icon: Heading2,
+    run: (editor) => editor?.chain().focus().toggleHeading({ level: 2 }).run(),
+    isActive: (editor) => !!editor?.isActive('heading', { level: 2 }),
+  },
   h3: { label: '标题 3', run: (editor) => editor?.chain().focus().toggleHeading({ level: 3 }).run() },
 
   bold: {
@@ -139,10 +159,10 @@ const COMMANDS = {
   outdent: { label: '减少缩进', icon: IndentDecrease, run: indentCommand(-1), isAvailable: canIndent(-1) },
   indent: { label: '增加缩进', icon: IndentIncrease, run: indentCommand(1), isAvailable: canIndent(1) },
 
-  image: { label: '图片', icon: ImagePlus, run: (_editor, actions) => actions.onImage() },
+  image: { label: '图片', icon: ImagePlus, run: (_editor, actions) => actions?.onImage() },
   link: {
     label: '链接', icon: Link2,
-    run: (_editor, actions) => actions.onLink(),
+    run: (_editor, actions) => actions?.onLink(),
     isActive: (editor) => !!editor?.isActive('link'),
   },
   table: {
@@ -153,10 +173,23 @@ const COMMANDS = {
   divider: { label: '分割线', icon: Minus, run: (editor) => editor?.chain().focus().setHorizontalRule().run() },
   hardBreak: { label: '换行符', icon: Type, run: (editor) => editor?.chain().focus().setHardBreak().run() },
 
-  find: { label: '查找替换', icon: Search, run: (_editor, actions) => actions.onFind() },
-  outline: { label: '文档大纲', icon: ListOrdered, run: (_editor, actions) => actions.onOutline() },
+  find: { label: '查找替换', icon: Search, run: (_editor, actions) => actions?.onFind() },
+  outline: { label: '文档大纲', icon: ListOrdered, run: (_editor, actions) => actions?.onOutline() },
 
-  comment: { label: '评论', icon: MessageCircle, run: (_editor, actions) => actions.onComment() },
+  comment: { label: '评论', icon: MessageCircle, run: (_editor, actions) => actions?.onComment() },
+
+  /*
+   * 文档助手 is a document-level action, not a mark: it opens the assistant with
+   * the current selection quoted, or plain when the caret is collapsed. It lives
+   * beside 评论 because both turn the current range into a conversation; keeping
+   * it in COMMANDS is what lets the desktop row and the phone 更多 menu show the
+   * same control with the same label.
+   */
+  assistant: {
+    label: '文档助手',
+    art: <ArtIcon name="document-assistant" fallback={<Sparkles size={16} />} />,
+    run: (_editor, actions) => actions?.onAskAssistant(),
+  },
 } satisfies Record<string, Command>
 
 type CommandId = keyof typeof COMMANDS
@@ -218,6 +251,48 @@ function currentBlock(editor: Editor): CommandId {
 }
 
 /**
+ * One availability rule for every surface: a read-only document disables menu
+ * rows and buttons alike, and a command may narrow that further (nothing to
+ * undo, nothing to outdent). `locked` is the draft's own save-in-flight flag,
+ * so the draft toolbar disables a row without waiting on the editor's flag.
+ */
+function isCommandBlocked(command: Command, editor: Editor | null, locked?: boolean) {
+  const readOnly = Boolean(locked) || !editor?.isEditable
+  const availability = command.isAvailable
+  return readOnly || (availability ? !availability(editor) : false)
+}
+
+/**
+ * One command rendered as a toolbar button.
+ *
+ * The document row and the AI draft toolbar both mount this, so a command's
+ * icon, label, active state and availability cannot drift between the two
+ * surfaces. `actions` is optional on purpose: the draft offers no shell
+ * callbacks, and COMMANDS optional-chains the six commands that need one
+ * rather than growing a no-op implementation here.
+ */
+export function EditorCommandButton({ id, editor, actions, locked, onInteract }: {
+  id: CommandId
+  editor: Editor | null
+  actions?: ToolbarActions
+  locked?: boolean
+  onInteract?: () => void
+}) {
+  const { label, icon: Icon, art, run, isActive }: Command = COMMANDS[id]
+  const active = !!isActive?.(editor)
+  return <button
+    type="button"
+    className={'tb-btn' + (active ? ' is-active' : '')}
+    title={label}
+    aria-label={label}
+    {...(isActive ? { 'aria-pressed': active } : {})}
+    disabled={isCommandBlocked(COMMANDS[id], editor, locked)}
+    onMouseDown={(event) => { event.preventDefault(); onInteract?.() }}
+    onClick={() => run(editor, actions)}
+  >{art ?? (Icon ? <Icon size={16} /> : label)}</button>
+}
+
+/**
  * Feishu-style grouped formatting toolbar.
  *
  * All motion lives in styles/editor.css: press feedback is :active only, the
@@ -237,10 +312,7 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
   const disabled = !editor?.isEditable
   const command = (id: CommandId): Command => COMMANDS[id]
   /** One rule for every surface: a read-only document disables rows and swatches alike. */
-  const blocked = (id: CommandId) => {
-    const availability = command(id).isAvailable
-    return disabled || (availability ? !availability(editor) : false)
-  }
+  const blocked = (id: CommandId) => isCommandBlocked(command(id), editor)
   const activeTextColor = (editor?.getAttributes('textStyle').color as string) || '#1f2937'
   const highlightColor = editor?.getAttributes('highlight').color as string | undefined
   const activeSize = editor?.getAttributes('textStyle').fontSize || '16px'
@@ -263,35 +335,64 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
   if (!focusReturnRef.current) focusReturnRef.current = createFocusReturn()
   const focusReturn = focusReturnRef.current
   const restoreFocus = () => { window.setTimeout(() => { focusReturn.restore() }, 0) }
+  const alignTimerRef = useRef<number | null>(null)
+  const insertTimerRef = useRef<number | null>(null)
+  useEffect(() => () => {
+    if (alignTimerRef.current !== null) window.clearTimeout(alignTimerRef.current)
+    if (insertTimerRef.current !== null) window.clearTimeout(insertTimerRef.current)
+  }, [])
+  const supportsFineHover = () =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  const hoverOpenIntent = (timerRef: { current: number | null }, setOpen: (next: boolean) => void) => () => {
+    if (disabled || !supportsFineHover()) return
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => {
+      setOpen(true)
+      timerRef.current = null
+    }, 180)
+  }
+  const keepHoverOpen = (timerRef: { current: number | null }) => () => {
+    if (!supportsFineHover()) return
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+  }
+  const hoverCloseSoon = (timerRef: { current: number | null }, setOpen: (next: boolean) => void) => () => {
+    if (!supportsFineHover()) return
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => {
+      setOpen(false)
+      timerRef.current = null
+    }, 180)
+  }
   /** Toggle a menu, recording focus only on the open edge. */
   const toggle = (open: boolean, setOpen: (next: boolean) => void) => () => {
+    if (alignTimerRef.current !== null) { window.clearTimeout(alignTimerRef.current); alignTimerRef.current = null }
+    if (insertTimerRef.current !== null) { window.clearTimeout(insertTimerRef.current); insertTimerRef.current = null }
     if (!open) focusReturn.record()
     setOpen(!open)
   }
 
-  /** A 28px control in the desktop row (40×44 on a phone, see editor.css). */
-  const tool = (id: CommandId) => {
-    const { label, icon: Icon, run, isActive } = command(id)
-    const active = !!isActive?.(editor)
-    return <button
-      key={id}
-      type="button"
-      className={'tb-btn' + (active ? ' is-active' : '')}
-      title={label}
-      aria-label={label}
-      {...(isActive ? { 'aria-pressed': active } : {})}
-      disabled={blocked(id)}
-      onMouseDown={(event) => { event.preventDefault(); onInteract?.() }}
-      onClick={() => run(editor, actions)}
-    >{Icon ? <Icon size={16} /> : label}</button>
-  }
+  /**
+   * A 28px control in the desktop row (40×44 on a phone, see editor.css). The
+   * button itself is the exported `EditorCommandButton`, shared with the draft
+   * toolbar; this wrapper only supplies the row's key and the shell callbacks.
+   */
+  const tool = (id: CommandId) => <EditorCommandButton
+    key={id}
+    id={id}
+    editor={editor}
+    actions={actions}
+    onInteract={onInteract}
+  />
 
   /**
    * One menu row. The desktop popovers and the phone menu share it on purpose:
    * two renderers is how the phone list fell behind the desktop row before.
    */
   const menuRow = (id: CommandId, onDone: () => void) => {
-    const { label, icon: Icon, run, isActive } = command(id)
+    const { label, icon: Icon, art, run, isActive } = command(id)
     const active = !!isActive?.(editor)
     return <button
       key={id}
@@ -301,7 +402,7 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
       {...(isActive ? { 'aria-pressed': active } : {})}
       disabled={blocked(id)}
       onClick={() => { run(editor, actions); onDone() }}
-    >{Icon && <Icon size={15} />}<span>{label}</span></button>
+    >{art ?? (Icon && <Icon size={15} />)}<span>{label}</span></button>
   }
 
   /**
@@ -415,11 +516,11 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
         </Popover>
       </div>
 
-      <div className="tb-anchor">
+      <div className="tb-anchor" onMouseEnter={hoverOpenIntent(alignTimerRef, setAlignOpen)} onMouseLeave={hoverCloseSoon(alignTimerRef, setAlignOpen)}>
         <button type="button" className="tb-btn" title="对齐" aria-label="对齐方式" aria-haspopup="menu" aria-expanded={alignOpen} onClick={toggle(alignOpen, setAlignOpen)}>
           {editor?.isActive({ textAlign: 'center' }) ? <AlignCenter size={16} /> : editor?.isActive({ textAlign: 'right' }) ? <AlignRight size={16} /> : editor?.isActive({ textAlign: 'justify' }) ? <AlignJustify size={16} /> : <AlignLeft size={16} />}
         </button>
-        <Popover open={alignOpen} onClose={closeAlign} label="对齐方式" align="left" className="tb-menu tb-align-menu">
+        <Popover open={alignOpen} onClose={closeAlign} label="对齐方式" align="left" className="tb-menu tb-align-menu" onMouseEnter={keepHoverOpen(alignTimerRef)} onMouseLeave={hoverCloseSoon(alignTimerRef, setAlignOpen)}>
           {ALIGN_IDS.map((id) => menuRow(id, closeAlign))}
         </Popover>
       </div>
@@ -435,9 +536,9 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
 
     <div className="tb-group tb-group-insert">
       {INSERT_IDS.map(tool)}
-      <div className="tb-anchor">
+      <div className="tb-anchor" onMouseEnter={hoverOpenIntent(insertTimerRef, setInsertOpen)} onMouseLeave={hoverCloseSoon(insertTimerRef, setInsertOpen)}>
         <button type="button" className="tb-btn" title="更多插入" aria-label="更多插入" aria-haspopup="menu" aria-expanded={insertOpen} onClick={toggle(insertOpen, setInsertOpen)}><ChevronDown size={15} /></button>
-        <Popover open={insertOpen} onClose={closeInsert} label="插入" align="right" className="tb-menu">
+        <Popover open={insertOpen} onClose={closeInsert} label="插入" align="right" className="tb-menu" onMouseEnter={keepHoverOpen(insertTimerRef)} onMouseLeave={hoverCloseSoon(insertTimerRef, setInsertOpen)}>
           {INSERT_MENU_IDS.map((id) => menuRow(id, closeInsert))}
           {NAV_IDS.map((id) => menuRow(id, closeInsert))}
         </Popover>
@@ -445,6 +546,18 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
     </div>
 
     <div className="tb-spacer" />
+    {/*
+     * 文档助手 is deliberately outside the formatting groups, so it reads as a
+     * document-level action rather than another mark. On a phone it is the sixth
+     * control on the row: 40+52+40+40+40+44 plus gaps and padding is 278px, which
+     * still fits a 320px viewport, so the existing five controls keep their order
+     * and nothing is pushed into the scroll or the fade. The same command is also
+     * listed under 导航 in 更多, like 加粗, so the phone menu stays a complete
+     * vocabulary instead of a list of only what the row lacks.
+     */}
+    <div className="tb-group tb-group-assistant">
+      {tool('assistant')}
+    </div>
     <div className="tb-group tb-group-extra">
       {EXTRA_IDS.map(tool)}
     </div>
@@ -501,7 +614,7 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
         {moreSection('列表与块', (['bullet', 'ordered', 'task', 'quote', 'codeBlock'] as CommandId[]).map((id) => menuRow(id, closeMore)))}
         {moreSection('缩进', (['outdent', 'indent'] as CommandId[]).map((id) => menuRow(id, closeMore)))}
         {moreSection('插入', (['image', 'link', 'table', 'divider', 'hardBreak'] as CommandId[]).map((id) => menuRow(id, closeMore)))}
-        {moreSection('导航', (['find', 'outline'] as CommandId[]).map((id) => menuRow(id, closeMore)))}
+        {moreSection('导航', (['find', 'outline', 'assistant'] as CommandId[]).map((id) => menuRow(id, closeMore)))}
         {/*
          * Only 重做. 撤销 is still on the phone row, and a second button for a
          * control already under the thumb is noise; 重做 is gone from the row from

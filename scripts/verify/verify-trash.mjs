@@ -190,7 +190,7 @@ if (!subtitle.includes('30 天')) failures.push('the retention window is not sta
 if (!subtitle.includes('自动永久删除')) failures.push('the hero does not say the bin empties itself')
 
 /* ---- 2. every row shows a countdown, in the right band ---- */
-const rows = await evaluate(`Array.from(document.querySelectorAll('.home-card')).map((card) => ({
+const rows = await evaluate(`Array.from(document.querySelectorAll('.home-row')).map((card) => ({
   title: card.querySelector('b').textContent,
   meta: card.querySelector('small').textContent,
   expired: card.querySelector('small').classList.contains('is-expired'),
@@ -215,12 +215,12 @@ for (const [title, fragment, expired] of expect) {
 for (const row of rows) if (!row.meta.includes('已移入回收站')) failures.push(row.title + ' lost the "in the bin" line')
 
 /* ---- 3. the card is still one line: text, then both buttons, no overlap ---- */
-const boxes = await evaluate(`Array.from(document.querySelectorAll('.home-card')).map((card) => {
-  const icon = card.querySelector('.home-card-icon').getBoundingClientRect()
-  const main = card.querySelector('.home-card-main').getBoundingClientRect()
+const boxes = await evaluate(`Array.from(document.querySelectorAll('.home-row')).map((card) => {
+  const icon = card.querySelector('.home-row-icon').getBoundingClientRect()
+  const main = card.querySelector('.home-row-main').getBoundingClientRect()
   const title = card.querySelector('b').getBoundingClientRect()
   const meta = card.querySelector('small').getBoundingClientRect()
-  const actions = card.querySelector('.home-card-actions').getBoundingClientRect()
+  const actions = card.querySelector('.home-row-actions').getBoundingClientRect()
   const cardBox = card.getBoundingClientRect()
   return {
     title: card.querySelector('b').textContent,
@@ -244,8 +244,8 @@ for (const box of boxes) {
 }
 
 /* ---- 4. nothing is clipped: the meta line is fully visible ---- */
-const clipped = await evaluate(`Array.from(document.querySelectorAll('.home-card small')).filter((node) => {
-  const card = node.closest('.home-card').getBoundingClientRect()
+const clipped = await evaluate(`Array.from(document.querySelectorAll('.home-row small')).filter((node) => {
+  const card = node.closest('.home-row').getBoundingClientRect()
   const rect = node.getBoundingClientRect()
   return rect.right > card.right - 8 || rect.bottom > card.bottom
 }).map((node) => node.textContent)`)
@@ -271,7 +271,7 @@ else {
 await send('Page.navigate', { url: `http://127.0.0.1:${port}/?view=empty` }, sessionId)
 await new Promise((done) => setTimeout(done, 900))
 const empty = await evaluate(`(() => ({
-  cards: document.querySelectorAll('.home-card').length,
+  cards: document.querySelectorAll('.home-row').length,
   hasButton: Array.from(document.querySelectorAll('.home-hero .secondary-btn')).some((button) => button.textContent.includes('清空回收站')),
   message: document.querySelector('.home-empty')?.textContent || '',
 }))()`)
@@ -314,12 +314,12 @@ if (scroll.docWidth > scroll.inner + 1) failures.push('the document scrolls hori
 await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 900, deviceScaleFactor: 1, mobile: true }, sessionId)
 await new Promise((done) => setTimeout(done, 600))
 const narrow = await evaluate(`(() => {
-  const cards = Array.from(document.querySelectorAll('.home-card'))
+  const cards = Array.from(document.querySelectorAll('.home-row'))
   let overflow = 0
   for (const card of cards) {
     const cardBox = card.getBoundingClientRect()
-    const actions = card.querySelector('.home-card-actions').getBoundingClientRect()
-    const main = card.querySelector('.home-card-main').getBoundingClientRect()
+    const actions = card.querySelector('.home-row-actions').getBoundingClientRect()
+    const main = card.querySelector('.home-row-main').getBoundingClientRect()
     if (actions.right > cardBox.right + 1) overflow += 1
     if (main.right > actions.left + 1) overflow += 1
   }

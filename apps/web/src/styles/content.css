@@ -1,6 +1,9 @@
 /* Code block and public share page styles. Geometry is shared in layout.css. */
 
-.tiptap-content pre{
+/* A code fence and the shared Card shell own the same box. Scoping the common
+   rules to either ancestor lets the editor NodeView and the assistant's
+   read-only CodeBlockCard paint identically without duplicating declarations. */
+:is(.tiptap-content,.code-block-card) pre{
   position:relative;
   margin:16px 0;
   padding:0;
@@ -10,7 +13,7 @@
   overflow:hidden;
   font-family:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
 }
-.tiptap-content pre code{
+:is(.tiptap-content,.code-block-card) pre code{
   display:block;
   padding:16px 16px 14px;
   color:var(--text);
@@ -24,10 +27,10 @@
   scrollbar-width:thin;
 }
 /* Slim, unobtrusive horizontal scrollbar inside code blocks. */
-.tiptap-content pre code::-webkit-scrollbar{height:8px}
-.tiptap-content pre code::-webkit-scrollbar-track{background:transparent}
-.tiptap-content pre code::-webkit-scrollbar-thumb{background:var(--surface-sunken-scroll);border-radius:4px}
-.tiptap-content pre code::-webkit-scrollbar-thumb:hover{background:var(--surface-scroll-hover)}
+:is(.tiptap-content,.code-block-card) pre code::-webkit-scrollbar{height:8px}
+:is(.tiptap-content,.code-block-card) pre code::-webkit-scrollbar-track{background:transparent}
+:is(.tiptap-content,.code-block-card) pre code::-webkit-scrollbar-thumb{background:var(--surface-sunken-scroll);border-radius:4px}
+:is(.tiptap-content,.code-block-card) pre code::-webkit-scrollbar-thumb:hover{background:var(--surface-scroll-hover)}
 
 /* ===== 27. Share link section ===== */
 .share-link-section{
@@ -58,6 +61,9 @@
 .danger-btn:active{transform:var(--press-transform)}
 
 /* ===== 28. Public share page ===== */
+/* The reader reflows instead of inheriting the workspace's 320px minimum.
+   A classic scrollbar can otherwise create a second, horizontal page scroll. */
+body:has(.shared-page:not(.shared-ai-page)){min-width:0}
 .shared-page{
   max-width:820px;margin:0 auto;padding:60px 24px;
 }
@@ -118,6 +124,9 @@
    ignores border images on its internal cells, even when computed URLs exist.
    Both appearances use the same zero-spacing table geometry. */
 .shared-page .shared-readonly table{table-layout:fixed;border-collapse:separate;border-spacing:0}
+.shared-readonly .shared-table-scroll{max-width:100%;overflow:auto;overscroll-behavior-x:contain;margin:14px 0}
+.shared-page .shared-readonly .shared-table-scroll>table{table-layout:auto;margin:0}
+.shared-table-scroll :is(th,td){min-width:7.25em}
 .shared-readonly :is(th,td){vertical-align:top;overflow-wrap:anywhere}
 .shared-readonly :is(th,td)>:last-child{margin-bottom:0}
 .shared-readonly ul.task-list{list-style:none;padding-left:0}
@@ -129,7 +138,54 @@
 .shared-readonly .task-item-content>ul.task-list{margin-top:9px}
 .shared-readonly .task-item[data-checked='true']>.task-item-content>:is(p,h1,h2,h3){color:var(--text-muted);text-decoration:line-through}
 
+/* Public document image preview.
+   renderDocPresentation wraps a live-reader image in an ordinary button; the
+   static renderDocHTML path keeps a bare <img>, whose safe width/alignment
+   attributes are styled here too. The button is reset back to a transparent
+   image surface so the only visible geometry is the author's image. */
+.shared-readonly .document-image-preview{
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  margin:18px 0;
+  padding:0;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  line-height:0;
+  text-align:inherit;
+  cursor:zoom-in;
+  touch-action:manipulation;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.shared-readonly .document-image-preview[data-width="35"]{width:35%}
+.shared-readonly .document-image-preview[data-width="60"]{width:60%}
+.shared-readonly .document-image-preview[data-width="100"]{width:100%}
+.shared-readonly .document-image-preview[data-align="left"]{margin-left:0;margin-right:auto}
+.shared-readonly .document-image-preview[data-align="center"]{margin-left:auto;margin-right:auto}
+.shared-readonly .document-image-preview[data-align="right"]{margin-left:auto;margin-right:0}
+.shared-readonly .document-image-preview:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.shared-readonly .document-image-preview img{
+  display:block;
+  max-width:100%;
+  height:auto;
+  margin:0;
+  border-radius:8px;
+}
+/* A sized wrapper makes the image fill the author's chosen width; an intrinsic
+   image keeps its own dimensions because the wrapper shrinks to fit it. */
+.shared-readonly .document-image-preview:is([data-width],[data-width-px]) img{width:100%}
+/* Static output never gets the button: only its safe width and alignment. */
+.shared-readonly img[width]{height:auto;max-width:100%}
+.shared-readonly img[data-align="left"]{display:block;margin-left:0;margin-right:auto}
+.shared-readonly img[data-align="center"]{display:block;margin-left:auto;margin-right:auto}
+.shared-readonly img[data-align="right"]{display:block;margin-left:auto;margin-right:0}
+
 @media(max-width:600px){
+  .shared-page:not(.shared-ai-page){padding:clamp(26px,7vw,42px) clamp(12px,3.5vw,22px)}
   .shared-readonly{font-size:15px;line-height:1.85}
   .shared-readonly h1{font-size:26px}
   .shared-readonly h2{font-size:23px}
@@ -156,6 +212,28 @@
   pointer-events:none;
   z-index:2;
 }
+/* Read-only language label used by the assistant's shared code card. It sits
+   where the editor's LanguagePicker trigger sits, but it is metadata: no
+   border, hover face or pointer target, so it never reads as editable. */
+.code-block-language,
+.code-overlay-language{
+  display:inline-flex;
+  align-items:center;
+  min-width:0;
+  max-width:96px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--text-soft);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;
+  font-weight:600;
+  line-height:29px;
+  letter-spacing:.02em;
+  pointer-events:none;
+  user-select:none;
+}
+.code-block-language:empty,.code-overlay-language:empty{display:none}
 .code-overlay-actions{
   display:inline-flex;
   align-items:center;
@@ -212,12 +290,13 @@
  * The ring is a box-shadow, not a layout box, so the reserved 30px strip never
  * measures differently mid-animation.
  */
-.code-overlay-copy.copied,
-.code-overlay-copy.is-acknowledged{
+.code-overlay-copy:is(.copied,.is-acknowledged),
+.code-overlay-copy[data-state='copied']{
   color:var(--code-success);border-color:var(--code-success-line);background:var(--code-success-soft);
   animation:motion-acknowledge var(--duration-slow) var(--ease-decelerate);
 }
-.code-overlay-copy.failed{color:var(--danger);border-color:var(--danger-line);background:var(--danger-soft)}
+.code-overlay-copy.failed,
+.code-overlay-copy[data-state='failed']{color:var(--danger);border-color:var(--danger-line);background:var(--danger-soft)}
 
 /* ===== 30. Block-anchored toolbars ===== */
 /* A toolbar that rides on a block's own rect instead of the canvas corner. */
@@ -383,7 +462,7 @@
 /* motion.css collapses .motion-rise to a fade and switches .is-acknowledged off
    under reduced motion; .copied mirrors the utility, so it opts out as well. */
 @media (prefers-reduced-motion:reduce){
-  .code-overlay-copy.copied{animation:none}
+  .code-overlay-copy:is(.copied,[data-state='copied']){animation:none}
 }
 /* The trigger now wraps its label in a span so the text can be truncated
    independently of the flag and the chevron. */
@@ -400,34 +479,34 @@
    warm-neutral so it reads as part of the document rather than as an IDE: four
    hues for structure, one for literals, one for comments. Contrast against
    --surface-sunken stays above 4.5:1 for body text. */
-.tiptap-content pre code .hljs-comment,
-.tiptap-content pre code .hljs-quote{color:var(--code-comment);font-style:italic}
-.tiptap-content pre code .hljs-keyword,
-.tiptap-content pre code .hljs-selector-tag,
-.tiptap-content pre code .hljs-literal,
-.tiptap-content pre code .hljs-doctag{color:var(--code-keyword)}
-.tiptap-content pre code .hljs-string,
-.tiptap-content pre code .hljs-regexp,
-.tiptap-content pre code .hljs-addition{color:var(--success)}
-.tiptap-content pre code .hljs-number,
-.tiptap-content pre code .hljs-built_in,
-.tiptap-content pre code .hljs-symbol{color:var(--code-number)}
-.tiptap-content pre code .hljs-title,
-.tiptap-content pre code .hljs-section,
-.tiptap-content pre code .hljs-name,
-.tiptap-content pre code .hljs-selector-id,
-.tiptap-content pre code .hljs-selector-class{color:var(--code-name)}
-.tiptap-content pre code .hljs-attr,
-.tiptap-content pre code .hljs-attribute,
-.tiptap-content pre code .hljs-variable,
-.tiptap-content pre code .hljs-template-variable{color:var(--code-attr)}
-.tiptap-content pre code .hljs-type,
-.tiptap-content pre code .hljs-class .hljs-title{color:var(--code-type)}
-.tiptap-content pre code .hljs-meta,
-.tiptap-content pre code .hljs-tag{color:var(--text-soft)}
-.tiptap-content pre code .hljs-deletion{color:var(--danger)}
-.tiptap-content pre code .hljs-emphasis{font-style:italic}
-.tiptap-content pre code .hljs-strong{font-weight:600}
+:is(.tiptap-content,.code-block-card) pre code .hljs-comment,
+:is(.tiptap-content,.code-block-card) pre code .hljs-quote{color:var(--code-comment);font-style:italic}
+:is(.tiptap-content,.code-block-card) pre code .hljs-keyword,
+:is(.tiptap-content,.code-block-card) pre code .hljs-selector-tag,
+:is(.tiptap-content,.code-block-card) pre code .hljs-literal,
+:is(.tiptap-content,.code-block-card) pre code .hljs-doctag{color:var(--code-keyword)}
+:is(.tiptap-content,.code-block-card) pre code .hljs-string,
+:is(.tiptap-content,.code-block-card) pre code .hljs-regexp,
+:is(.tiptap-content,.code-block-card) pre code .hljs-addition{color:var(--success)}
+:is(.tiptap-content,.code-block-card) pre code .hljs-number,
+:is(.tiptap-content,.code-block-card) pre code .hljs-built_in,
+:is(.tiptap-content,.code-block-card) pre code .hljs-symbol{color:var(--code-number)}
+:is(.tiptap-content,.code-block-card) pre code .hljs-title,
+:is(.tiptap-content,.code-block-card) pre code .hljs-section,
+:is(.tiptap-content,.code-block-card) pre code .hljs-name,
+:is(.tiptap-content,.code-block-card) pre code .hljs-selector-id,
+:is(.tiptap-content,.code-block-card) pre code .hljs-selector-class{color:var(--code-name)}
+:is(.tiptap-content,.code-block-card) pre code .hljs-attr,
+:is(.tiptap-content,.code-block-card) pre code .hljs-attribute,
+:is(.tiptap-content,.code-block-card) pre code .hljs-variable,
+:is(.tiptap-content,.code-block-card) pre code .hljs-template-variable{color:var(--code-attr)}
+:is(.tiptap-content,.code-block-card) pre code .hljs-type,
+:is(.tiptap-content,.code-block-card) pre code .hljs-class .hljs-title{color:var(--code-type)}
+:is(.tiptap-content,.code-block-card) pre code .hljs-meta,
+:is(.tiptap-content,.code-block-card) pre code .hljs-tag{color:var(--text-soft)}
+:is(.tiptap-content,.code-block-card) pre code .hljs-deletion{color:var(--danger)}
+:is(.tiptap-content,.code-block-card) pre code .hljs-emphasis{font-style:italic}
+:is(.tiptap-content,.code-block-card) pre code .hljs-strong{font-weight:600}
 
 /* ===== 33. Image toolbar and sizing ===== */
 .block-tool-iconbar{
@@ -463,8 +542,8 @@
    `height:auto` alone collapses to a 2px sliver when the source fails to load
    and the browser has no intrinsic ratio to preserve, so a floor height keeps the
    broken image visible (and selectable, so it can be replaced or removed). */
-.tiptap-content img[width]{height:auto;min-height:60px;max-width:100%}
-.tiptap-content img{min-height:24px}
+.tiptap-content img:not(.art-icon-image)[width]{height:auto;min-height:60px;max-width:100%}
+.tiptap-content img:not(.art-icon-image){min-height:24px}
 .tiptap-content img[data-align="center"]{margin-left:auto;margin-right:auto}
 .tiptap-content img[data-align="right"]{margin-left:auto;margin-right:0}
 .tiptap-content img[data-align="left"]{margin-left:0;margin-right:auto}
@@ -473,7 +552,7 @@
    hint, rather than an invisible 2px sliver the user cannot act on. Browsers do
    not expose a reliable pseudo-element for broken images, so the parent node is
    given a subtle dashed frame and a background, and alt text shows through. */
-.tiptap-content img{
+.tiptap-content img:not(.art-icon-image){
   background:
     repeating-linear-gradient(45deg, var(--surface-muted) 0 8px, var(--surface-sunken) 8px 16px);
   color:var(--text-muted);
@@ -481,7 +560,7 @@
   font-style:italic;
   padding:0;
 }
-.tiptap-content img:not([src]),.tiptap-content img[src=""]{
+.tiptap-content img:not(.art-icon-image):not([src]),.tiptap-content img:not(.art-icon-image)[src=""]{
   border:1px dashed var(--border-strong);
 }
 

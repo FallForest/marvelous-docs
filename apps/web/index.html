@@ -6,7 +6,7 @@
      phone; without it iOS letterboxes the page and the drawn paper stops short
      of the screen. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#fffef9" />
+    <meta name="theme-color" content="#fffdf6" />
     <!--
       The web fonts (DM Sans for Latin, Noto Sans SC for CJK) arrive through the
       @import at the top of styles/index.css. That import cannot start until the
@@ -41,7 +41,7 @@
       (function () {
         // id → [color-scheme, page colour]. The only thing here that has to stay
         // in step with THEMES in lib/theme.ts; test/theme.test.ts checks both.
-        var themes = { paper: ['light', '#ffffff'], handdrawn: ['light', '#fffef9'] };
+        var themes = { paper: ['light', '#ffffff'], handdrawn: ['light', '#fffdf6'] };
         var id = null;
         try { id = localStorage.getItem('mdocs-theme') } catch (error) { id = null }
         if (!Object.prototype.hasOwnProperty.call(themes, id)) id = 'handdrawn';

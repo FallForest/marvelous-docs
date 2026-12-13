@@ -59,22 +59,24 @@
 
 /* Keep the table and each cell as real table layout boxes. border-image adds
  * pencil grain without occupying the ::after selected-cell overlay. */
-[data-theme='handdrawn'] .tiptap-content :is(th,td){
+[data-theme='handdrawn'] :is(.tiptap-content,.ai-answer-table-scroll) :is(th,td){
   border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
   border-image-slice:64;
   border-image-width:5px;
   border-image-repeat:stretch;
   background-clip:padding-box;
 }
-[data-theme='handdrawn'] .tiptap-content th{
+[data-theme='handdrawn'] :is(.tiptap-content,.ai-answer-table-scroll) th{
   background-color:var(--tint-sage-softer);
   background-image:url('/art/handdrawn-v1/textures/paper-ivory.webp');
   background-size:768px;
   background-blend-mode:multiply;
 }
 
-/* The code toolbar and editable text share one clipped paper card. */
-[data-theme='handdrawn'] .tiptap-content pre,
+/* The code toolbar and editable text share one clipped paper card. A plain
+   document `pre` keeps the same frame, while the assistant's shared
+   CodeBlockCard outside Tiptap is painted by the card rule itself. */
+[data-theme='handdrawn'] .tiptap-content pre:not(.code-block-card pre),
 [data-theme='handdrawn'] .code-block-card{
   border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
   border-image-slice:64;
@@ -87,10 +89,14 @@
   background-blend-mode:multiply;
   box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.07);
 }
-[data-theme='handdrawn'] .tiptap-content pre code{
+[data-theme='handdrawn'] :is(.tiptap-content,.code-block-card) pre code{
   background:none;
   color:var(--text);
 }
+/* The reading column's skin still has a generic `.ai-markdown pre`; the shared
+   card owns that frame, so its inner pre and code stay flat inside it. */
+:root[data-theme='handdrawn'] .code-block-card pre{border-radius:0;box-shadow:none;background:none}
+:root[data-theme='handdrawn'] .code-block-card pre code{border-radius:0}
 [data-theme='handdrawn'] .code-overlay{
   border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
   border-image-slice:64;
@@ -115,6 +121,9 @@
   color:var(--text);
 }
 [data-theme='handdrawn'] .code-overlay .lang-picker-button:is(:hover,.is-open){background:var(--surface-selected)}
+/* The read-only label borrows the picker's handwritten type but none of its
+   button face, so nothing suggests the language can be changed here. */
+[data-theme='handdrawn'] .code-overlay :is(.code-block-language,.code-overlay-language){color:var(--text)}
 [data-theme='handdrawn'] .code-overlay-icon{
   border-radius:6px 8px 5px 7px;
   color:var(--text-secondary);
@@ -125,8 +134,51 @@
   background:var(--surface);
   box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.07);
 }
-[data-theme='handdrawn'] .code-overlay-copy.copied{color:var(--success);background:var(--success-soft)}
-[data-theme='handdrawn'] .code-overlay-copy.failed{color:var(--danger);background:var(--danger-soft)}
+[data-theme='handdrawn'] .code-overlay-copy.copied,
+[data-theme='handdrawn'] .code-overlay-copy[data-state='copied']{color:var(--success);background:var(--success-soft)}
+[data-theme='handdrawn'] .code-overlay-copy.failed,
+[data-theme='handdrawn'] .code-overlay-copy[data-state='failed']{color:var(--danger);background:var(--danger-soft)}
+/* The document-figure toggle is one more pencil-framed control in the code
+   strip. Paper and accent only; the icon and label keep their own ink. */
+:root[data-theme='handdrawn'] .document-visual-actions>button{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:5px;
+  border-image-repeat:stretch;
+  border-radius:5px 8px 4px 7px;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.82),rgba(var(--surface-rgb),.82)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,420px;
+  background-blend-mode:multiply;
+  box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.08);
+  color:var(--text);
+}
+:root[data-theme='handdrawn'] .document-visual-actions>button:hover{
+  border-color:transparent;
+  background-color:var(--accent-soft);
+  background-image:none;
+  color:var(--accent-strong);
+}
+/* Press depth is geometry, so it comes from the base action in assistant.css
+   (which also owns the reduced-motion opt-out); this skin only drops the
+   pencil shadow that would otherwise double the pressed face. */
+:root[data-theme='handdrawn'] .document-visual-actions>button:active{
+  box-shadow:none;
+}
+:root[data-theme='handdrawn'] .document-visual-actions>button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* A chart's data table is a hairline grid, not a prose cell: keep the pencil
+   frame on real document tables only, in the editor and on a shared page. */
+:root[data-theme='handdrawn'] :is(.document-visual-block,.shared-readonly .ai-visual) .ai-line-table :is(th,td){
+  border-image:none;
+  background-color:transparent;
+  background-image:none;
+}
+:root[data-theme='handdrawn'] :is(.document-visual-block,.shared-readonly .ai-visual) .ai-line-table th{
+  background-color:transparent;
+  background-image:none;
+}
+:root[data-theme='handdrawn'] :is(.document-visual-block,.shared-readonly .ai-visual) .ai-line-table .ai-line-table-row-active>*{background-color:var(--accent-soft)}
 
 /* The composer is a small writable note with a genuine graphite edge. */
 [data-theme='handdrawn'] .comment-compose{
@@ -156,5 +208,5 @@
   [data-theme='handdrawn'] .tiptap-content ul[data-type='taskList'] li[data-checked]>label input[type='checkbox']{
     appearance:auto;-webkit-appearance:auto;background:none;accent-color:auto;
   }
-  [data-theme='handdrawn'] :is(.paper,.code-block-card,.tiptap-content pre,.tiptap-content th,.tiptap-content td,.comment-compose textarea){border-image:none}
+  [data-theme='handdrawn'] :is(.paper,.code-block-card,.tiptap-content pre,.tiptap-content th,.tiptap-content td,.ai-answer-table-scroll th,.ai-answer-table-scroll td,.comment-compose textarea){border-image:none}
 }

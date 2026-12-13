@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type * as Y from 'yjs'
 import type { FastifyInstance } from 'fastify'
 import { pool } from '../core/db.js'
+import { withTransaction } from '../core/transaction.js'
 import { fail, parse } from '../core/http.js'
 import { documentJson, recordActivity } from '../domain/access.js'
 import { assertFolderParent, insertDocument } from '../domain/documents.js'
@@ -9,6 +10,7 @@ import { createYDoc, yState } from '../collaboration/ydoc.js'
 import { applyPreparedRoomContent, prepareRoomContent, scheduleDocumentHistory, withRoomMutation } from '../collaboration/rooms.js'
 import { noteHistoryEdit } from '../domain/history.js'
 import { requireNode } from '../domain/guards.js'
+import { readLiveDocument } from '../domain/live-document-read.js'
 import { firstHeadingTitle, markdownToTiptap } from '../lib/markdown/index.js'
 import { getTemplate } from '../lib/templates.js'
 import { automaticDocumentTitle, savedDocumentTitle, UNTITLED_DOCUMENT } from '../lib/document-title.js'
@@ -58,7 +60,7 @@ export function registerDocumentWriteRoutes(app: FastifyInstance, deps: RouteDep
 
     let initialDoc: Y.Doc | null = null
     if (kind === 'document') {
-      try { initialDoc = createYDoc((content as { doc: unknown }).doc) }
+      try { initialDoc = createYDoc((content as { doc: unknown }).doc, { validateNative: true }) }
       catch { return fail(reply, 400, 'INVALID_CONTENT', 'Document content does not match the supported Tiptap schema.') }
     }
     if (!await assertFolderParent(auth, input.parentId ?? null, reply)) { initialDoc?.destroy(); return }
@@ -137,7 +139,7 @@ export function registerDocumentWriteRoutes(app: FastifyInstance, deps: RouteDep
     let replacementState: Buffer | null = null
     if (input.content) {
       try {
-        const replacement = createYDoc(input.content.doc)
+        const replacement = createYDoc(input.content.doc, { validateNative: true })
         replacementState = yState(replacement)
         replacement.destroy()
       } catch {
@@ -161,16 +163,13 @@ export function registerDocumentWriteRoutes(app: FastifyInstance, deps: RouteDep
       }
     }
 
-    const client = await pool.connect()
-    try {
-      await client.query('BEGIN')
+    const result = await withTransaction(async (client) => {
       const current = await client.query<DocumentRow>('SELECT * FROM documents WHERE id=$1 AND workspace_id=$2 FOR UPDATE', [params.id, auth.user.workspaceId])
-      if (!current.rowCount) { await client.query('ROLLBACK'); return fail(reply, 404, 'NOT_FOUND', 'Document was not found.') }
+      if (!current.rowCount) return { failure: 'missing' as const }
       const old = current.rows[0]!
       // Re-check inside the row lock: another writer may have won the race.
       if (old.version !== input.expectedVersion) {
-        await client.query('ROLLBACK')
-        return fail(reply, 409, 'VERSION_CONFLICT', `Document is at version ${old.version}; reload and retry.`)
+        return { failure: 'version' as const, version: old.version }
       }
       const naming = savedDocumentTitle(old.title, old.title_mode, input.content ?? old.content, input.title)
       const prepared = room && input.content ? prepareRoomContent(room, input.content.doc) : undefined
@@ -178,18 +177,20 @@ export function registerDocumentWriteRoutes(app: FastifyInstance, deps: RouteDep
         content=COALESCE($5,content), yjs_state=COALESCE($7,yjs_state), title_mode=$8, version=version+1, updated_by=$6, updated_at=now() WHERE id=$1 RETURNING *`,
         [params.id, naming.title, input.parentId !== undefined, input.parentId ?? null, input.content ?? null, auth.user.sub, prepared?.state ?? replacementState, naming.titleMode])
       const changed = await noteHistoryEdit(client, old, updated.rows[0]!)
-      await client.query('COMMIT')
+      return { failure: null, old, updated: updated.rows[0]!, changed, prepared }
+    })
 
-      if (room && prepared) applyPreparedRoomContent(room, prepared)
-      void scheduleDocumentHistory(params.id)
-      if (input.title !== undefined && old.title !== updated.rows[0]!.title) await recordActivity(params.id, auth.user.sub, 'rename', app.log, { beforeTitle: old.title, afterTitle: updated.rows[0]!.title })
-      if (old.parent_id !== updated.rows[0]!.parent_id) await recordActivity(params.id, auth.user.sub, 'move', app.log, { fromParentId: old.parent_id, toParentId: updated.rows[0]!.parent_id })
-      if (input.content && changed) await recordActivity(params.id, auth.user.sub, 'edit', app.log)
-      return { document: documentJson(updated.rows[0]!) }
-    } catch (error) {
-      await client.query('ROLLBACK')
-      throw error
-    } finally { client.release() }
+    if (result.failure === 'missing') return fail(reply, 404, 'NOT_FOUND', 'Document was not found.')
+    if (result.failure === 'version') return fail(reply, 409, 'VERSION_CONFLICT', `Document is at version ${result.version}; reload and retry.`)
+
+    // withTransaction releases its client after COMMIT; post-commit work below
+    // may use pool.query and must remain possible when the pool has one client.
+    if (room && result.prepared) applyPreparedRoomContent(room, result.prepared)
+    void scheduleDocumentHistory(params.id)
+    if (input.title !== undefined && result.old.title !== result.updated.title) await recordActivity(params.id, auth.user.sub, 'rename', app.log, { beforeTitle: result.old.title, afterTitle: result.updated.title })
+    if (result.old.parent_id !== result.updated.parent_id) await recordActivity(params.id, auth.user.sub, 'move', app.log, { fromParentId: result.old.parent_id, toParentId: result.updated.parent_id })
+    if (input.content && result.changed) await recordActivity(params.id, auth.user.sub, 'edit', app.log)
+    return { document: documentJson(result.updated) }
     })
   })
 
@@ -206,7 +207,7 @@ export function registerDocumentWriteRoutes(app: FastifyInstance, deps: RouteDep
     // Editing rights, not viewing: the copy is created with the caller as owner,
     // so letting a viewer duplicate a restricted document would let them grant
     // themselves access and re-share it.
-    const access = await requireNode(auth, reply, params.id, 'editor')
+    const access = await readLiveDocument(params.id, () => requireNode(auth, reply, params.id, 'editor'))
     if (!access) return
     if (access.role === 'none') return fail(reply, 403, 'FORBIDDEN', 'You do not have permission for this operation.')
     if (access.row.kind !== 'document') return fail(reply, 400, 'NOT_A_DOCUMENT', 'Folders cannot be duplicated.')

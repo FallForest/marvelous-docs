@@ -1,10 +1,24 @@
 import type { Node as PMNode } from '@tiptap/pm/model'
 import type { EditorState, Transaction } from '@tiptap/pm/state'
 import type { Editor } from '@tiptap/core'
-import { closeHistory } from '@tiptap/pm/history'
-import { yUndoPluginKey } from 'y-prosemirror'
+import { dispatchIsolatedEdit } from './history'
+import { isComposingEvent } from './ime'
 
 export type TextMatch = { from: number; to: number }
+
+/** Only the document body and its own panel claim browser Find. */
+export function isFindShortcut(event: KeyboardEvent): boolean {
+  return !event.defaultPrevented && !isComposingEvent(event) && !event.altKey && !event.shiftKey &&
+    (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f'
+}
+
+/** Never turn a multi-block selection, an atom, or a whole long paragraph into a search query. */
+export function selectedSearchText(state: EditorState): string {
+  const { from, to, empty, $from, $to } = state.selection
+  if (empty || to - from > 256 || !$from.sameParent($to) || !$from.parent.isTextblock) return ''
+  const text = state.doc.textBetween(from, to, '\n', '\n')
+  return text.trim() && !/[\r\n]/.test(text) ? text : ''
+}
 
 /**
  * Search text blocks in document coordinates. Formatting can split a word into
@@ -40,8 +54,14 @@ export function findTextMatches(doc: PMNode, query: string, caseSensitive = fals
 
 /** One transaction, plain text, applied backwards to keep every range valid. */
 export function replaceTextMatches(state: EditorState, matches: TextMatch[], replacement: string): Transaction {
-  const tr = state.tr
+  // Stored marks describe future typing at the cursor, not the last result
+  // in the document. Let each range supply its own formatting instead.
+  const tr = state.tr.setStoredMarks(null)
   for (const match of matches.slice().sort((a, b) => b.from - a.from)) {
+    // A case-insensitive Replace All may include already-correct occurrences.
+    // Re-inserting those would flatten mixed formatting and pollute undo.
+    if (match.to - match.from === replacement.length &&
+        state.doc.textBetween(match.from, match.to, '', '\n') === replacement) continue
     tr.insertText(replacement, match.from, match.to)
   }
   return tr
@@ -50,10 +70,5 @@ export function replaceTextMatches(state: EditorState, matches: TextMatch[], rep
 /** Keep Replace All separate from adjacent typing in both history engines. */
 export function applyTextReplacement(editor: Editor, matches: TextMatch[], replacement: string): boolean {
   if (!editor.isEditable || !matches.length) return false
-  const undoManager = yUndoPluginKey.getState(editor.state)?.undoManager
-  undoManager?.stopCapturing()
-  editor.view.dispatch(closeHistory(replaceTextMatches(editor.state, matches, replacement)))
-  editor.view.dispatch(closeHistory(editor.state.tr).setMeta('addToHistory', false))
-  undoManager?.stopCapturing()
-  return true
+  return dispatchIsolatedEdit(editor, replaceTextMatches(editor.state, matches, replacement))
 }

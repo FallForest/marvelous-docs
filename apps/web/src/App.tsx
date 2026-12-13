@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { AlertCircle, X } from 'lucide-react'
 import { api } from './lib/endpoints'
@@ -11,9 +11,14 @@ import { useSharing } from './hooks/useSharing'
 import { useInvite } from './hooks/useInvite'
 import { useDocumentExport } from './hooks/useDocumentExport'
 import { useTheme } from './hooks/useTheme'
+import { useAiAssistant } from './hooks/useAiAssistant'
+import { useSettingsPreferences } from './hooks/useSettingsPreferences'
+import type { AssistantPresentation, SettingsSection } from './lib/settings-preferences'
 import { emptyContent } from './lib/types'
 import { DocumentSaveQueue } from './lib/document-saves'
 import { clearSavedDraft, isBlankDraft, readDraft, writeDraft } from './lib/local-drafts'
+import { sanitizeWritingContent, type AiAssistantDocumentContent, type AiDocumentSave } from './lib/ai/writing-draft'
+import { appendDocumentSourceLinks, appendWebSourceLinks, loadAiDocumentImageFile, loadDocumentImageReferenceFile, newAiId, type AiImage } from './lib/ai'
 import { syncDocumentUrl } from './lib/url'
 import { openTarget, viewForTarget } from './lib/open-target'
 import { docText, wordCount } from './lib/format'
@@ -43,7 +48,19 @@ import { DocumentInfoPanel } from './components/layout/DocumentMenu'
 import DocumentPanel from './components/panels/DocumentPanel'
 import Sidebar from './components/layout/Sidebar'
 import TopBar from './components/layout/TopBar'
+import MobileTabBar from './components/layout/MobileTabBar'
 import VersionPreview from './components/panels/VersionPreview'
+
+import type { AssistantDocumentImage } from './components/ai/AiAssistantDialog'
+const AiAssistantDialog = lazy(() => import('./components/ai/AiAssistantDialog'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const SharedAiChatPage = lazy(() => import('./pages/SharedAiChatPage'))
+/**
+ * The visual renderer is a component, and a hook may not import one, so the
+ * shell owns the lazy import and injects it into the export hook. Module scope
+ * keeps the function identity stable across renders.
+ */
+const loadVisualExport = () => import('./components/editor/document-visual-html')
 
 /**
  * The name each dashboard-family view carries in the top bar.
@@ -71,9 +88,63 @@ const VIEW_TITLES: Record<HomeView, string> = {
  * because none of it is needed to paint the shell.
  */
 export function AppRoot() {
+  // The AI snapshot route is a literal extension of the document share route,
+  // so it must be checked first: /shared/ai/:token is not a document token.
+  const sharedAiMatch = window.location.pathname.match(/^\/shared\/ai\/([A-Za-z0-9_-]+)$/)
+  if (sharedAiMatch) return <Suspense fallback={null}>
+    <SharedAiChatPage token={sharedAiMatch[1]!} />
+  </Suspense>
   const sharedMatch = window.location.pathname.match(/^\/shared\/(.+)$/)
   if (sharedMatch) return <SharedDocumentPage token={sharedMatch[1]!} />
   return <App />
+}
+
+/** Alt text is derived from the writer's prompt, never from asset URLs or tokens. */
+const ASSISTANT_IMAGE_ALT_LIMIT = 120
+
+function assistantImageAlt(prompt: string): string {
+  const cleaned = (prompt || '')
+    // Markdown image targets, links and inline data never belong in alt text.
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/https?:\/\/\S+|data:[^\s]+/gi, ' ')
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, ASSISTANT_IMAGE_ALT_LIMIT)
+    .trim()
+  return cleaned ? 'AI 插图：' + cleaned : 'AI 生成的插图'
+}
+
+/**
+ * The one conversion from an assistant reply to document content.
+ *
+ * Both "insert at the caret" and "save as a new document" must answer the same
+ * question — what blocks may enter a document — so the Markdown converter, the
+ * sanitizer and the non-empty check live here once instead of diverging at the
+ * two call sites. Markdown is converted server-side; already-structured content
+ * is taken as-is and still sanitized. Callers keep their own staleness checks
+ * around the await, because only they know which live target the result was for.
+ */
+async function assistantContentDoc(token: string, input: AiAssistantDocumentContent): Promise<DocJson> {
+  const attributed = typeof input !== 'string' && 'content' in input ? input : undefined
+  const source = typeof input === 'string' || 'schemaVersion' in input ? input : input.content
+  let content: DocJson
+  if (typeof source === 'string') {
+    if (!source.trim()) throw new Error('这条回复没有可用内容。')
+    try {
+      content = (await api.convertMarkdown(token, source)).content
+    } catch (error) {
+      throw new Error('内容转换失败：' + (error as Error).message)
+    }
+  } else {
+    content = source
+  }
+  if (attributed?.documentSources?.length) content = appendDocumentSourceLinks(content, attributed.documentSources, window.location.href)
+  if (attributed?.webSources?.length) content = appendWebSourceLinks(content, attributed.webSources)
+  const sanitized = sanitizeWritingContent(content)
+  const blocks = sanitized.doc.content
+  if (!Array.isArray(blocks) || blocks.length === 0) throw new Error('转换后的内容为空。')
+  return sanitized
 }
 
 function App() {
@@ -130,7 +201,6 @@ function App() {
    */
   const [documentMenuOpen, setDocumentMenuOpen] = useState(false)
   const [documentInfoOpen, setDocumentInfoOpen] = useState(false)
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false)
   const [moveDoc, setMoveDoc] = useState<Doc | null>(null)
   const [previewVersion, setPreviewVersion] = useState<Version | null>(null)
   const [previewCurrent, setPreviewCurrent] = useState<{ content?: DocJson; title?: string }>({})
@@ -147,6 +217,77 @@ function App() {
   const [emptyTrashBusy, setEmptyTrashBusy] = useState(false)
   const [linkPrompt, setLinkPrompt] = useState<LinkPrompt | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  /**
+   * The assistant conversation lives in `useAiAssistant`, not this boolean.
+   * Closing the native dialog only hides the presentation; reopening it shows
+   * the same messages, while a token/user change clears the hook.
+   */
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  /** One-shot request to reveal archived chats in the already-owned assistant. */
+  const [assistantArchivedChatsRequest, setAssistantArchivedChatsRequest] = useState<number | null>(null)
+  const assistantArchivedChatsRequestId = useRef(0)
+  /** The settings section shown in the native dialog; null while it is closed. */
+  const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(null)
+  /**
+   * Where the assistant is presented for this opening. A requested dock stays
+   * selected if the viewport narrows, while the component guards whether it can
+   * render as a dock. The account's `assistantLayout` decides the next launch;
+   * manual presentation changes affect only this open instance.
+   */
+  const [assistantPresentation, setAssistantPresentation] = useState<AssistantPresentation>('modal')
+  /**
+   * Text selected in the editor and handed to the assistant as a question
+   * context. It is *never* submitted automatically — the writer still writes
+   * and sends the prompt — and it belongs to one document, so navigating away
+   * (and back) must not resurrect it.
+   */
+  const [pendingQuote, setPendingQuote] = useState<{ documentId: string; text: string } | null>(null)
+  /**
+   * One picture picked in the document, waiting for the assistant to stage it.
+   * The source is an immutable snapshot owned by the document it came from; the
+   * assistant consumes it at most once, and navigation/close/sign-out clear it.
+   */
+  const [pendingImage, setPendingImage] = useState<AssistantDocumentImage | null>(null)
+  /** The browser read for that request; clearing aborts a still-running fetch. */
+  const pendingImageRead = useRef<{ requestId: string; controller: AbortController } | null>(null)
+  const clearPendingImage = useCallback(() => {
+    pendingImageRead.current?.controller.abort()
+    pendingImageRead.current = null
+    setPendingImage(null)
+  }, [])
+  /**
+   * Consume exactly the request the assistant accepted. A reply can settle after
+   * a newer picture was picked, and clearing that newer entry would drop the
+   * writer's next question.
+   */
+  const consumeDocumentImage = useCallback((requestId: string) => {
+    if (pendingImageRead.current?.requestId === requestId) {
+      pendingImageRead.current.controller.abort()
+      pendingImageRead.current = null
+    }
+    setPendingImage((current) => current?.requestId === requestId ? null : current)
+  }, [])
+  /** True only where the docked layout can exist (matchMedia is the source). */
+  const [wideDock, setWideDock] = useState(() => typeof window === 'undefined'
+    ? false
+    : window.matchMedia('(min-width: 1180px)').matches)
+  const pendingQuoteRef = useRef(pendingQuote)
+  pendingQuoteRef.current = pendingQuote
+  const tokenRef = useRef(token)
+  tokenRef.current = token
+  /** Identifies the assistant presentation session that a save began in. */
+  const assistantSessionGeneration = useRef(0)
+  /**
+   * The presentation context a direct save started from, read after an await.
+   *
+   * A ref rather than the render's state: the check happens after the dialog
+   * may already have been closed or navigated away from, and only "is it still
+   * open, in the same folder" at that moment may be trusted.
+   */
+  const assistantSaveContext = useRef({ open: assistantOpen, folderId: selectedFolderId })
+  assistantSaveContext.current = { open: assistantOpen, folderId: selectedFolderId }
+  /** One direct save at a time, even if the dialog is closed and reopened. */
+  const assistantSaveInFlight = useRef(false)
   const saveTimer = useRef<number | undefined>(undefined)
   const pendingSave = useRef<{ id: string; run: () => Promise<void> } | null>(null)
   const importInput = useRef<HTMLInputElement | null>(null)
@@ -167,8 +308,11 @@ function App() {
     setTemplateLibraryOpen(false)
     setDocumentMenuOpen(false)
     setDocumentInfoOpen(false)
-    setThemeMenuOpen(false)
-  }, [])
+    assistantSessionGeneration.current += 1
+    setAssistantOpen(false)
+    setPendingQuote(null)
+    clearPendingImage()
+  }, [clearPendingImage])
 
 
 
@@ -273,10 +417,11 @@ function App() {
   })
   const {
     user, setUser,
+    bootstrapped,
     documents, setDocuments,
     active, setActive, activeRef,
     comments, setComments,
-    favoriteIds, favoriteSet, setFavorites,
+    favoriteSet, setFavorites,
     templates,
     stats, refreshStats, refreshDocuments,
     trashDocuments, setTrashDocuments,
@@ -286,6 +431,33 @@ function App() {
     adminMembers, adminMembersBusy,
     updateInfo, setUpdateInfo,
   } = workspaceData
+
+  const { preferences, updatePreferences } = useSettingsPreferences(user?.id ?? null)
+
+  /*
+   * The assistant is mounted with the shell, not with its dialog, so closing
+   * and reopening preserves the conversation. The hook resets itself when the
+   * token or user changes, and aborts any in-flight upstream request on logout.
+   */
+  const aiAssistant = useAiAssistant({
+    token,
+    userId: user?.id ?? null,
+    defaultMode: preferences.defaultMode,
+    defaultModel: preferences.defaultModel,
+  })
+
+  /** A folder is not editable, so it can neither be quoted nor inserted into. */
+  const activeDocument = active && active.kind !== 'folder' ? active : null
+  const dockAvailable = Boolean(activeDocument) && wideDock
+  const assistantDocked = assistantOpen && assistantPresentation === 'dock' && dockAvailable
+  /** A quote only exists for the document it was taken from. */
+  const documentQuote = pendingQuote && activeDocument && pendingQuote.documentId === activeDocument.id
+    ? pendingQuote
+    : null
+  /** A pending picture is only ever handed to the assistant of its own document. */
+  const documentImageRequest = pendingImage && activeDocument && pendingImage.documentId === activeDocument.id
+    ? pendingImage
+    : null
 
   /*
    * These two sit below `useWorkspaceData`, not above it, because they write its
@@ -332,6 +504,185 @@ function App() {
       setShowRight(false)
     })
   }, [setActive, setSelectedFolderId, setHomeView, setShowRight])
+
+  const closeAssistant = useCallback(() => {
+    assistantSessionGeneration.current += 1
+    setAssistantOpen(false)
+    setAssistantArchivedChatsRequest(null)
+    // Closing ends this ask; a quote or a document picture must not survive into
+    // the next question.
+    setPendingQuote(null)
+    clearPendingImage()
+  }, [clearPendingImage])
+
+  const changeAssistantPresentation = useCallback((next: AssistantPresentation) => {
+    // Manual changes affect the open assistant only. The dock shares the canvas
+    // with the editor, so the side panel yields only when entering dock mode.
+    if (next === 'dock') setShowRight(false)
+    setAssistantPresentation(next)
+  }, [])
+
+  /**
+   * One assistant launch, with the account's layout preference applied.
+   *
+   * `contextual` opens a full page from global entry points and prefers the dock
+   * from an editor action. An explicit `dock` preference retains its old modal
+   * fallback when there is no document or the viewport is too narrow.
+   */
+  const openAssistant = useCallback((origin: 'global' | 'editor') => {
+    const preference = preferences.assistantLayout
+    const next: AssistantPresentation = preference === 'page'
+      || (preference === 'contextual' && origin === 'global')
+      ? 'page'
+      : (preference === 'dock' || (preference === 'contextual' && origin === 'editor'))
+        ? dockAvailable ? 'dock' : 'modal'
+        : 'modal'
+    if (next === 'dock') setShowRight(false)
+    setAssistantPresentation(next)
+    assistantSessionGeneration.current += 1
+    setAssistantOpen(true)
+    void aiAssistant.refreshStatus()
+  }, [aiAssistant, dockAvailable, preferences.assistantLayout])
+
+  /** Global entry points (sidebar, mobile tab bar) follow the preference. */
+  const openAssistantModal = useCallback(() => { openAssistant('global') }, [openAssistant])
+
+  /**
+   * Explicit “ask about this document” from the editor.
+   *
+   * The excerpt is staged, never sent: the writer still writes the prompt.
+   * The presentation follows the layout preference; under `contextual` this
+   * remains the one action that prefers the dock, because it starts from an
+   * open document.
+   */
+  const askAssistantFromEditor = useCallback((excerpt?: string) => {
+    const source = activeRef.current
+    if (!source || source.kind === 'folder') return
+    const text = (excerpt || '').trim().slice(0, 3600)
+    setPendingQuote(text ? { documentId: source.id, text } : null)
+    openAssistant('editor')
+  }, [activeRef, openAssistant])
+
+  /**
+   * "Ask about this picture" from the document viewer.
+   *
+   * The document and the session are captured before the first await. Only one
+   * read may be pending at a time: a second pick aborts the first and takes its
+   * request id, so a slow response can never attach the wrong picture. The dock
+   * opens immediately with an empty composer — the file is staged, not sent —
+   * and chat is the only mode where a visual question makes sense.
+   */
+  const askAssistantAboutImage = useCallback((image: { src: string; alt: string }) => {
+    const source = activeRef.current
+    const tokenAtStart = tokenRef.current
+    if (!source || source.kind === 'folder' || !tokenAtStart) return
+    clearPendingImage()
+    const requestId = newAiId()
+    const controller = new AbortController()
+    pendingImageRead.current = { requestId, controller }
+    askAssistantFromEditor()
+    aiAssistant.setMode('chat')
+    void (async () => {
+      try {
+        const file = await loadDocumentImageReferenceFile(image.src, controller.signal)
+        const current = pendingImageRead.current
+        if (!current || current.requestId !== requestId || controller.signal.aborted) return
+        if (tokenRef.current !== tokenAtStart || activeRef.current?.id !== source.id) return
+        pendingImageRead.current = null
+        setPendingImage({ documentId: source.id, requestId, file })
+      } catch (error) {
+        // An abort is the writer replacing or closing this ask, not a failure.
+        if (controller.signal.aborted) return
+        if (pendingImageRead.current?.requestId !== requestId) return
+        pendingImageRead.current = null
+        setNotice('读取文档图片失败：' + (error as Error).message)
+      }
+    })()
+  }, [activeRef, aiAssistant, askAssistantFromEditor, clearPendingImage])
+
+  /**
+   * The reason a captured insertion target is stale, or null while it is still
+   * the live one.
+   *
+   * Both assistant insertions capture the document/handle/token triple before
+   * awaiting anything (a Markdown conversion, an image fetch) and re-check the
+   * same triple afterwards: output must never land in a document, or an editor
+   * instance, that the writer has since left.
+   */
+  const assistantInsertProblem = useCallback((documentId: string, handle: DocumentEditorHandle, tokenAtStart: string) => {
+    if (tokenRef.current !== tokenAtStart) return '登录状态已变化，插入已取消。'
+    if (activeRef.current?.id !== documentId) return '文档已切换，插入已取消。'
+    /*
+     * Compare the editor *instance*, not the handle object: the handle is
+     * rebuilt on every render, so object identity would call a mere repaint a
+     * reload. A missing live handle is genuinely stale.
+     */
+    if (editorHandle.current?.identity !== handle.identity) return '编辑器已重新加载，请重新插入。'
+    return null
+  }, [activeRef])
+
+  /**
+   * Inserts assistant-authored content at the editor's caret.
+   *
+   * Markdown replies are converted server-side first; content that is already
+   * structured (`DocJson`) is taken as-is. Both go through the same
+   * `assistantContentDoc` conversion, sanitizer and non-empty check that saving
+   * a new document uses, so the two operations cannot diverge on what is
+   * allowed into a document.
+   *
+   * There is deliberately no direct REST save — the editor's ordinary autosave
+   * owns persistence.
+   */
+  const insertAssistantContent = useCallback(async (input: AiAssistantDocumentContent) => {
+    const source = activeRef.current
+    const handle = editorHandle.current
+    const tokenAtStart = token
+    if (!source || source.kind === 'folder' || !handle) throw new Error('请先打开一个文档再插入内容。')
+    const documentId = source.id
+    const initialProblem = assistantInsertProblem(documentId, handle, tokenAtStart)
+    if (initialProblem) throw new Error(initialProblem)
+    const sanitized = await assistantContentDoc(tokenAtStart, input)
+    // The await can outlive navigation, a version restore (editor remount) or a
+    // sign-out. Any of those invalidates the captured target.
+    const problem = assistantInsertProblem(documentId, handle, tokenAtStart)
+    if (problem) throw new Error(problem)
+    if (!handle.insertAssistantContent(sanitized)) {
+      throw new Error('无法插入到当前文档（可能正在恢复版本或协作尚未同步）。')
+    }
+  }, [token, activeRef, assistantInsertProblem])
+
+  /**
+   * Fetches a generated picture and inserts it at the editor's caret.
+   *
+   * The handle is entered synchronously, before the first await, because the
+   * editor reserves the insertion position from the selection at that moment;
+   * fetching first would let the writer's caret move out from under the image.
+   * The loader re-checks the captured target on both sides of the Blob fetch,
+   * and the target is checked once more after the editor's promise settles.
+   * The bytes are handed over as a File — image encoding stays in one place.
+   */
+  const insertAssistantImage = useCallback(async (image: AiImage, prompt: string) => {
+    const source = activeRef.current
+    const handle = editorHandle.current
+    const tokenAtStart = token
+    if (!source || source.kind === 'folder' || !handle) throw new Error('请先打开一个文档再插入图片。')
+    const documentId = source.id
+    const initialProblem = assistantInsertProblem(documentId, handle, tokenAtStart)
+    if (initialProblem) throw new Error(initialProblem)
+    const assertTarget = () => {
+      const problem = assistantInsertProblem(documentId, handle, tokenAtStart)
+      if (problem) throw new Error(problem)
+    }
+    assertTarget()
+    const inserted = handle.insertAssistantImage(async (signal) => {
+      assertTarget()
+      const file = await loadAiDocumentImageFile(tokenAtStart, image, signal)
+      assertTarget()
+      return file
+    }, assistantImageAlt(prompt))
+    await inserted
+    assertTarget()
+  }, [token, activeRef, assistantInsertProblem])
 
   /*
    * Sidebar search: narrowing, not navigating.
@@ -392,6 +743,7 @@ function App() {
     activeRef,
     notify: setNotice,
     closeMenu: () => setDocumentMenuOpen(false),
+    loadVisualExport,
   })
 
   const clearToken = useCallback(() => {
@@ -401,6 +753,8 @@ function App() {
     setActive(null)
     setDocuments([])
     setComments([])
+    assistantSessionGeneration.current += 1
+    setAssistantOpen(false)
     setWorkspaceView('documents')
   }, [setUser, setActive, setDocuments, setComments])
 
@@ -452,13 +806,22 @@ function App() {
    */
   useEffect(() => {
     if (window.location.pathname.startsWith('/shared/')) return
+    if (!token || !bootstrapped) return
     syncDocumentUrl(active?.kind === 'document' ? active.id : null)
-  }, [active])
+  }, [active, bootstrapped, token])
   // Keyboard shortcuts, viewport tracking, document title, and the
   // unsaved-changes guard. These belong to the shell: they describe how the
   // workspace behaves, not what it contains.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // A focused assistant surface may own Ctrl/Cmd+K for chat search.
+      if (event.defaultPrevented) return
+      // A writing dialog owns its input: while it is open, the document-level
+      // chords must not edit, export or save the document behind it.
+      if (document.querySelector('dialog.ai-writing-dialog[open]')) return
+      // The settings dialog owns Escape and its own controls; the shell must not
+      // also close overlays or export the document behind it.
+      if (document.querySelector('dialog.app-settings-dialog[open]')) return
       const modifier = event.metaKey || event.ctrlKey
       /*
        * `Ctrl+K` means "link this text" while text is selected, and "open the palette"
@@ -480,12 +843,12 @@ function App() {
         setCommandIndex(0)
       }
       else if (modifier && event.key.toLowerCase() === 's') { event.preventDefault(); window.dispatchEvent(new Event('mdoc-force-save')) }
-      else if (modifier && event.shiftKey && event.key.toLowerCase() === 'e') { event.preventDefault(); void exportActive('markdown') }
-      if (event.key === 'Escape') closeOverlays()
+      else if (modifier && event.shiftKey && event.key.toLowerCase() === 'e') { event.preventDefault(); void exportActive(preferences.exportFormat) }
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog.ai-dialog[open]')) closeOverlays()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [exportActive, closeOverlays])
+  }, [exportActive, closeOverlays, preferences.exportFormat])
 
   useEffect(() => {
     if (saveStatus === 'saved') return
@@ -502,9 +865,37 @@ function App() {
     return () => media.removeEventListener('change', sync)
   }, [])
 
+  /*
+   * The assistant dock needs room for the editor: below 1180px the dialog stays
+   * a modal. Tracked here rather than in the dialog so the shell decides, and
+   * so the same dialog element simply changes presentation instead of being
+   * remounted (a remount would drop the unsent draft).
+   */
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1180px)')
+    const sync = () => setWideDock(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
+
   useEffect(() => {
     document.title = active ? (active.title || '未命名文档') + ' · Marvelous Docs' : 'Marvelous Docs'
   }, [active?.title])
+
+  // A session change must not carry the assistant's panel, its presentation
+  // or a quote from the previous account into the next sign-in.
+  useEffect(() => {
+    if (!token) {
+      assistantSessionGeneration.current += 1
+      setAssistantOpen(false)
+      // A settings overlay belongs to the account that opened it.
+      setSettingsSection(null)
+    }
+    setPendingQuote(null)
+    setAssistantPresentation('modal')
+    clearPendingImage()
+  }, [token, clearPendingImage])
 
   useEffect(() => {
     if (!notice) return
@@ -594,7 +985,13 @@ function App() {
     setCommentText('')
     setCommentLocations({})
     setComments([])
-  }, [active?.id])
+    // A picture belongs to the document it was picked from. Switching documents
+    // (or leaving the editor) aborts a still-running read.
+    clearPendingImage()
+    // A quote names a range in one body. Switching documents invalidates it;
+    // returning to the old document must not bring a stale quote back.
+    setPendingQuote((quote) => (quote && quote.documentId === activeRef.current?.id ? quote : null))
+  }, [active?.id, activeRef, clearPendingImage])
 
   async function login(email: string, password: string) {
     setLoginError('')
@@ -633,6 +1030,73 @@ function App() {
       void refreshStats()
     } catch (error) {
       setNotice('创建失败：' + (error as Error).message)
+    }
+  }
+
+  /**
+   * 把 AI 助手的回复存成一篇新文档：文字经 `assistantContentDoc` 转换清洗，
+   * 图片先上传再写成原生 image 节点，两者汇入同一次创建调用。
+   *
+   * 会话、文件夹和当前文档在点击那一刻捕获；创建后上下文已变则只入列表不打开。
+   * 错误不 catch，抛回对话框让草稿留在原处供用户重试。
+   */
+  async function saveAssistantDocument(input: AiDocumentSave) {
+    if (assistantSaveInFlight.current) throw new Error('正在保存，请稍候。')
+    if (!token) throw new Error('请先登录后再保存。')
+    const tokenAtStart = token
+    const activeAtStart = activeRef.current
+    const folderIdAtStart = selectedFolderId ?? activeAtStart?.parentId ?? null
+    const documentIdAtStart = activeAtStart?.id ?? null
+    const assistantGenerationAtStart = assistantSessionGeneration.current
+    assistantSaveInFlight.current = true
+    try {
+      let title: string
+      let content: DocJson
+      if ('image' in input) {
+        const controller = new AbortController()
+        const file = await loadAiDocumentImageFile(tokenAtStart, input.image, controller.signal)
+        // 上传前后各确认一次会话。
+        if (tokenRef.current !== tokenAtStart) throw new Error('登录状态已变化，保存已取消。')
+        const url = await api.uploadDocumentImage(tokenAtStart, file, controller.signal)
+        if (tokenRef.current !== tokenAtStart) throw new Error('登录状态已变化，保存已取消。')
+        const alt = assistantImageAlt(input.prompt)
+        title = alt
+        content = {
+          schemaVersion: 1,
+          doc: { type: 'doc', content: [{ type: 'image', attrs: { src: url, alt, title: alt } }] },
+        }
+      } else {
+        title = input.title
+        content = await assistantContentDoc(tokenAtStart, input.content)
+        if (tokenRef.current !== tokenAtStart) throw new Error('登录状态已变化，保存已取消。')
+      }
+      // 文字和图片在这里汇成同一个创建调用。
+      const { document: created } = await api.createDocument(tokenAtStart, {
+        kind: 'document',
+        title,
+        titleMode: 'manual',
+        parentId: folderIdAtStart || undefined,
+        content,
+      })
+      // 创建已经发生，但会话如果换了，这个结果就不能再落到当前界面上。
+      if (tokenRef.current !== tokenAtStart) return
+      setDocuments((items) => [created, ...items])
+      void refreshStats()
+      const context = assistantSaveContext.current
+      const currentActive = activeRef.current
+      const currentFolderId = context.folderId ?? currentActive?.parentId ?? null
+      const stillInContext = context.open
+        && assistantSessionGeneration.current === assistantGenerationAtStart
+        && currentFolderId === folderIdAtStart
+        && (currentActive?.id ?? null) === documentIdAtStart
+      if (!stillInContext) return
+      setQuery('')
+      // 保存即打开：关掉助手（同时清掉引用和待用文档图片），再走同一个解析器。
+      closeAssistant()
+      openDocTarget(created)
+      if (narrow) setSidebarOpen(false)
+    } finally {
+      assistantSaveInFlight.current = false
     }
   }
 
@@ -684,7 +1148,7 @@ function App() {
       const favorite = !favoriteSet.has(doc.id)
       try {
         await api.favorite(token, doc.id, favorite)
-        setFavorites(favorite ? [...favoriteIds, doc.id] : favoriteIds.filter((id) => id !== doc.id))
+        setFavorites((current) => favorite ? Array.from(new Set([...current, doc.id])) : current.filter((id) => id !== doc.id))
       } catch (error) {
         setNotice('收藏失败：' + (error as Error).message)
       }
@@ -717,7 +1181,7 @@ function App() {
   }
 
   async function batchDelete() {
-    if (!checkedIds || checkedIds.size === 0) return
+    if (batchBusy || !checkedIds || checkedIds.size === 0) return
     const ids = [...checkedIds]
     setBatchBusy(true)
     let failed = 0
@@ -737,16 +1201,32 @@ function App() {
   }
 
   async function batchFavorite() {
-    if (!checkedIds || checkedIds.size === 0) return
+    if (batchBusy || !checkedIds || checkedIds.size === 0) return
     const ids = [...checkedIds]
+    const confirmed = new Set<string>()
     setBatchBusy(true)
-    let failed = 0
-    for (const id of ids) {
-      try { await api.favorite(token, id, true) } catch { failed += 1 }
+    try {
+      for (const id of ids) {
+        try {
+          const result = await api.favorite(token, id, true)
+          if (result.favorite) confirmed.add(id)
+        } catch {
+          // Keep processing the rest; this document has no confirmed result.
+        }
+      }
+      if (confirmed.size > 0) {
+        setFavorites((current) => Array.from(new Set([...current, ...confirmed])))
+      }
+      const unconfirmed = ids.length - confirmed.size
+      if (unconfirmed > 0) {
+        // Preserve selection changes made while waiting, including exiting
+        // multi-select. A retry must not send the acknowledged rows again.
+        setCheckedIds((current) => current && new Set([...current].filter((id) => !confirmed.has(id))))
+      }
+      setNotice(unconfirmed ? `${confirmed.size} 项已收藏，${unconfirmed} 项未确认` : `已收藏 ${confirmed.size} 项`)
+    } finally {
+      setBatchBusy(false)
     }
-    setBatchBusy(false)
-    setFavorites(Array.from(new Set([...favoriteIds, ...ids])))
-    setNotice(failed ? `${ids.length - failed} 项已收藏，${failed} 项失败` : `已收藏 ${ids.length} 项`)
   }
 
   async function moveDocument(doc: Doc, parentId: string | null) {
@@ -892,6 +1372,12 @@ function App() {
   if (token && !user) return <BootScreen />
   if (!token || !user) return <LoginPage onLogin={login} onAccepted={({ token: acceptedToken, user: acceptedUser }) => { setToken(acceptedToken); setUser(acceptedUser) }} error={loginError} busy={busy} />
   if (workspaceView === 'admin' && user.role === 'admin') return <AdminWorkspace
+    /*
+     * The admin page runs its own calls (AI connection checks), so it needs the
+     * same bearer the shell holds. Passing it down keeps every request on one
+     * token; the page never reads localStorage itself.
+     */
+    token={token}
     user={user}
     members={adminMembers}
     membersBusy={adminMembersBusy}
@@ -935,11 +1421,9 @@ function App() {
       onSearchSubmit={openSearchPage}
       onSearchCancel={cancelSidebarSearch}
       searchPageOpen={showingSearch}
-      themeId={themeId}
-      themeOpen={themeMenuOpen}
-      onThemeMenu={setThemeMenuOpen}
-      onTheme={setTheme}
+      onSettings={() => setSettingsSection('general')}
       onHome={() => { withViewTransition(() => { setHomeView('home'); setActive(null); setSelectedFolderId(null); setQuery(''); setShowRight(false) }); if (narrow) setSidebarOpen(false) }}
+      onAssistant={openAssistantModal}
       onAllDocuments={() => { withViewTransition(() => { setHomeView('all'); setActive(null); setSelectedFolderId(null); setShowRight(false) }); if (narrow) setSidebarOpen(false) }}
       onAdmin={() => { withViewTransition(() => setWorkspaceView('admin')); if (narrow) setSidebarOpen(false) }}
       onRecent={() => { withViewTransition(() => { setHomeView('recent'); setActive(null); setSelectedFolderId(null); setQuery('') }); if (narrow) setSidebarOpen(false) }}
@@ -1035,6 +1519,17 @@ function App() {
              * outline that belongs to a panel nobody has opened.
              */
             commentDraft={commentDraft}
+            /* Explicit editor action: stages the selection and prefers the dock. */
+            onAskAssistant={askAssistantFromEditor}
+            /* Ask about a picture picked in the document body. */
+            onAskImage={askAssistantAboutImage}
+            /*
+             * The rewrite request the editor sends upstream. Only the shell
+             * knows the session and the model the assistant is configured
+             * with, so it is handed down whole; when the service is not
+             * available the editor falls back to asking the writer instead.
+             */
+            rewriteSettings={aiAssistant.service.available ? { token, model: aiAssistant.chatModel ?? undefined, messageLimit: aiAssistant.service.limits.messageChars } : undefined}
           />
         </section>
         {active && <DocumentPanel
@@ -1180,6 +1675,22 @@ function App() {
         <button aria-label="关闭提示" title="关闭提示" onClick={() => setNotice('')}><X size={13} /></button>
       </div>}
     </main>
+    {narrow && !sidebarOpen && workspaceView === 'documents' && <MobileTabBar
+      active={!active && !selectedFolder && !showingSearch && !showRight
+        ? (homeView === 'home' ? 'home' : homeView === 'all' ? 'all' : null)
+        : null}
+      onHome={() => {
+        withViewTransition(() => { setHomeView('home'); setActive(null); setSelectedFolderId(null); setQuery(''); setShowRight(false) })
+        setSidebarOpen(false)
+      }}
+      onAll={() => {
+        withViewTransition(() => { setHomeView('all'); setActive(null); setSelectedFolderId(null); setShowRight(false) })
+        setSidebarOpen(false)
+      }}
+      onCreate={() => { setSidebarOpen(false); void createDocument('document') }}
+      onAssistant={() => { setSidebarOpen(false); openAssistantModal() }}
+      onMore={() => setSidebarOpen(true)}
+    />}
     {conflictDoc && <Dialog
       title="文档已在别处更新"
       description="另一个人或另一个标签页保存了更新的版本。选择要保留的内容，两个版本都不会因此丢失。"
@@ -1280,6 +1791,77 @@ function App() {
         void refreshStats()
       }}
     />}
+    {assistantOpen && <Suspense fallback={null}>
+      <AiAssistantDialog
+        compactViewport={narrow}
+        wideViewport={wideDock}
+        assistant={aiAssistant}
+        token={token}
+        userName={user.name?.trim() || user.email.split('@')[0] || '你'}
+        onSaveAssistantDocument={saveAssistantDocument}
+        onClose={closeAssistant}
+        /*
+         * One element, one tree position: toggling dock/modal changes a prop,
+         * never the mount, so the unsent draft and the queued quote survive.
+         */
+        docked={assistantDocked}
+        presentation={assistantPresentation}
+        dockAvailable={dockAvailable}
+        onPresentationChange={changeAssistantPresentation}
+        documentTitle={activeDocument ? activeDocument.title?.trim() || '未命名文档' : undefined}
+        activeDocumentId={activeDocument?.id ?? null}
+        documentQuote={documentQuote?.text}
+        /*
+         * Clearing closes over the quote object this render showed, so a
+         * reply accepted after the writer quoted something else cannot clear
+         * the newer quote.
+         */
+        onClearDocumentQuote={documentQuote ? () => {
+          if (pendingQuoteRef.current === documentQuote) setPendingQuote(null)
+        } : undefined}
+        onInsertContent={activeDocument ? insertAssistantContent : undefined}
+        onInsertImage={activeDocument ? insertAssistantImage : undefined}
+        /* A picture picked in the document waits here until the composer takes it. */
+        documentImage={documentImageRequest}
+        onConsumeDocumentImage={consumeDocumentImage}
+        defaultImageSize={preferences.defaultImageSize}
+        showWaitingGame={preferences.waitingGame}
+        onOpenPersonalization={() => setSettingsSection('personalization')}
+        onOpenModelSettings={() => setSettingsSection('models')}
+        archivedChatsRequest={assistantArchivedChatsRequest}
+        onConsumeArchivedChatsRequest={(request) => {
+          setAssistantArchivedChatsRequest((current) => current === request ? null : current)
+        }}
+      />
+    </Suspense>}
+    {settingsSection && <Suspense fallback={null}>
+      <SettingsPage
+        initialSection={settingsSection}
+        narrow={narrow}
+        user={user}
+        token={token}
+        themeId={themeId}
+        onThemeChange={setTheme}
+        preferences={preferences}
+        onPreferencesChange={updatePreferences}
+        service={aiAssistant.service}
+        onRefreshService={() => void aiAssistant.refreshStatus()}
+        onClose={() => setSettingsSection(null)}
+        onOpenArchivedChats={() => {
+          setSettingsSection(null)
+          if (!assistantOpen) openAssistant('global')
+          assistantArchivedChatsRequestId.current += 1
+          setAssistantArchivedChatsRequest(assistantArchivedChatsRequestId.current)
+        }}
+        onOpenAdmin={() => {
+          setSettingsSection(null)
+          withViewTransition(() => setWorkspaceView('admin'))
+          if (narrow) setSidebarOpen(false)
+        }}
+        onOpenHelp={() => { setSettingsSection(null); setHelpOpen(true) }}
+        onLogout={() => { setSettingsSection(null); clearToken() }}
+      />
+    </Suspense>}
     <ShellDialogs
       renameDoc={renameDoc}
       deleteDoc={deleteDoc}

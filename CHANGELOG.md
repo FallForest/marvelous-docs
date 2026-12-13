@@ -4,6 +4,31 @@ All notable changes to Marvelous Docs are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.80] - 2026-12-13
+
+Full-stack AI Assistant workspace, ChatGPT-style progressive-disclosure UI redesign,
+and expanded hand-drawn asset coverage.
+
+### Added
+
+- **AI Assistant platform & workspace integration**:
+  - Persistent AI chat history, recency-grouped conversation rail (`今天` / `昨天` / `近 7 天` / `近 30 天` / `更早`), pinning, archiving, search (`Ctrl/⌘+K`), branching/versioning, temporary chats, and public read-only shared AI chats (`SharedAiChatPage`).
+  - File and image attachments, image generation, mask editing, image gallery, realtime voice conversations, read-aloud playback, web search, study mode & interactive quizzes, interactive charts/visuals/math (`packages/document-math`), and document writing assistant.
+  - AI Projects with custom instructions, document/file sources, member sharing, and project memory timeline, plus user personalization and provider settings (`SettingsPage`) backed by server migrations `009`–`025`.
+- **Hand-drawn asset coverage**: generated and packaged `paper-plane`, `web-globe`, and `voice-mic` icons (`apps/web/public/art/handdrawn-v1/`), and wired `ArtIcon` across mobile tab navigation, home dashboard, tree actions, editor slash/bubble/find-replace/block menus, and AI composer/results/search/voice surfaces.
+- **CLI workspace package (`packages/cli`)**: restored `mdocs` package and its 75-test suite.
+
+### Changed
+
+- **ChatGPT-style AI chat & 3-tier progressive disclosure**:
+  - Redesigned `AiAssistantDialog` with a collapsible history rail, top-left model/image-size selector, centered empty state, open assistant reading flow, always-visible actions on the latest reply, inline `+` tool chips, and hover-expanded conversation outline.
+  - Applied progressive disclosure across workspace chrome: hover/click collaborator popover and folded breadcrumb ancestors in `TopBar`, collapsible `团队` navigation group and hover `新建 ▾` menu in `Sidebar`, hover favorite star in `TreeItem`, desktop hover submenus in `EditorToolbar`, and collapsible author filter drawer in `DocumentPanel`.
+- **Docker build alignment**: synced `apps/server/Dockerfile` and `apps/web/Dockerfile` manifest copies with `packages/cli` and `packages/document-math` for `--frozen-lockfile` builds.
+
+### Verified
+
+- `node scripts/release/bump-version.mjs --check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (web 474/474, cli 75/75, server 248 pass / 1 skip), `pnpm build`, and `pnpm verify:browser`.
+
 ## [0.1.79] - 2026-11-17
 
 The hand-drawn skin reaches the surfaces it still missed, and the CLI leaves the

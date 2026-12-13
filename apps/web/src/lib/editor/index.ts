@@ -28,18 +28,26 @@ import { Indent, TabInProse } from './tab-in-prose'
 import { uploadPlaceholderPlugin } from './upload-placeholder'
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
 import { lowlight } from './highlight'
+import { MathBlock, MathInline } from '@marvelous-docs/document-math'
 
 export type EditorExtensionOptions = {
   ydoc?: YDoc | null
   placeholder?: string
   codeBlockNodeView?: NodeViewRenderer
+  /** One node view for both inline and block formulas; the node decides layout. */
+  mathNodeView?: NodeViewRenderer
   /** Called when the writer taps 重试 on a failed in-place image upload. */
   onRetryUpload?: (id: string) => void
 }
 
 export function buildEditorExtensions(options: EditorExtensionOptions = {}) {
-  const { ydoc, placeholder, codeBlockNodeView, onRetryUpload } = options
+  const { ydoc, placeholder, codeBlockNodeView, mathNodeView, onRetryUpload } = options
   const CodeBlock = codeBlockNodeView ? CodeBlockLowlight.extend({ addNodeView() { return codeBlockNodeView } }) : CodeBlockLowlight
+  // The shared nodes own the schema and the latex attribute. The app supplies
+  // the React view so editing can use the native dialog; without one (tests,
+  // server-side schema checks in the browser) the plain DOM spec still works.
+  const InlineMath = mathNodeView ? MathInline.extend({ addNodeView() { return mathNodeView } }) : MathInline
+  const BlockMath = mathNodeView ? MathBlock.extend({ addNodeView() { return mathNodeView } }) : MathBlock
   return [
     // The code block comes from CodeBlockLowlight instead of StarterKit, so the
     // node carries syntax tokens; the node type and `language` attribute are
@@ -89,6 +97,10 @@ export function buildEditorExtensions(options: EditorExtensionOptions = {}) {
     TableHeader,
     TableCell,
     DocumentImage,
+    // Formula atoms share their schema with the server and the assistant
+    // scanner; only the editor appends an interactive node view.
+    InlineMath,
+    BlockMath,
     ...(placeholder ? [Placeholder.configure({ placeholder })] : []),
     // The uploading-image placeholder is a decoration plugin, so it is added by
     // hand rather than as a Tiptap extension: it must not contribute nodes.

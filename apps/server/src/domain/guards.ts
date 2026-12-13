@@ -1,6 +1,7 @@
 import type { FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { ROLE_LEVEL, getDocumentAccess } from './access.js'
+import { pool } from '../core/db.js'
 import { fail, parse } from '../core/http.js'
 import type { AuthRequest } from '../core/types.js'
 
@@ -44,4 +45,14 @@ export async function requireDoc(
     return null
   }
   return access
+}
+
+/** Workspace administrator check shared by every admin-only route. */
+export async function requireWorkspaceAdmin(auth: AuthRequest, reply: FastifyReply) {
+  const result = await pool.query("SELECT 1 FROM memberships WHERE workspace_id=$1 AND user_id=$2 AND role='admin'", [auth.user.workspaceId, auth.user.sub])
+  if (!result.rowCount) {
+    fail(reply, 403, 'ADMIN_REQUIRED', 'Workspace administrator role is required.')
+    return false
+  }
+  return true
 }

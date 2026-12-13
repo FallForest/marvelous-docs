@@ -19,7 +19,7 @@
 
 *{box-sizing:border-box}
 
-body{margin:0;min-width:360px;min-height:100vh}
+body{margin:0;min-width:320px;min-height:100vh}
 
 button,input,textarea{font:inherit}
 
@@ -317,6 +317,8 @@ html,body{-webkit-user-select:none;user-select:none;caret-color:transparent}
 .version-copy *,
 .anchor-preview,
 .preview-body,
+.ai-message-text,
+.ai-message-text *,
 .code-overlay pre,
 .code-overlay code{
   -webkit-user-select:text;user-select:text;
@@ -327,7 +329,7 @@ html,body{-webkit-user-select:none;user-select:none;caret-color:transparent}
 .document-heading textarea,
 .breadcrumbs strong,
 .doc-meta,
-.home-card-main,
+.home-row-main,
 .search-hit-copy,
 .tree-label,
 .profile-copy small,

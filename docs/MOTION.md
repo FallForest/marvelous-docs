@@ -22,7 +22,7 @@ Every other layer — `base.css`, `surfaces.css`, `select.css`, `dialogs.css`,
 `handdrawn-materials.css`, `handdrawn-writing.css`,
 `handdrawn-editor-chrome.css`, `handdrawn-menus.css`,
 `handdrawn-collaboration.css`, `handdrawn-shared.css`,
-`handdrawn-feedback.css` — only *uses* these names. The hand-drawn skin
+`handdrawn-feedback.css`, `assistant.css`, `handdrawn-ai.css` — only *uses* these names. The hand-drawn skin
 replaces material, radius and shadow treatment under its root theme selector;
 durations, easing and interaction timing continue to use the shared motion
 tokens. A rule that hard-codes `220ms` or `ease-in-out` is a bug: it will not
@@ -38,6 +38,22 @@ that is dropped under `prefers-reduced-motion`.
 `handdrawn-feedback.css` paints notifications, PDF progress and error recovery;
 the progress fill keeps its real determinate transform. The updater animates
 the visible `.art-icon` slot in both themes and stops under reduced motion.
+
+`assistant.css` owns the native AI dialog. It uses the shared sheet entrance
+and one breathing status dot while a request is in flight; the optional Snake
+game is a deliberate exception to "animate transform/opacity only" because its
+board updates by discrete cells on a timer, not by layout animation. Closing the
+dialog or finishing/cancelling an image stops that interval with the component,
+and the composer's focus is returned through `lib/focus.ts`.
+
+`handdrawn-ai.css` paints the dialogs the assistant opens — writing, image
+gallery/viewer/mask, CSV and answer tables, charts, sources, the outline and the
+voice panel. Its entrance is a paper settle: a short `translate` and `rotate`
+that always fills `backwards`, so a dialog never keeps its first frame. Header
+rules draw left to right by animating `background-size`, title markers by
+animating `clip-path`, and a hovered starter or gallery tile gets one small
+rotate. All four keyframes are dropped under `prefers-reduced-motion`; nothing
+here animates layout, and the paint-only rules keep the skin free of geometry.
 
 ## Choosing a motion
 

@@ -20,6 +20,7 @@ export default tseslint.config(
       '**/*.tsbuildinfo',
       'backups/**',
       '.tmp/**',
+      '.claude/**',
       'pnpm-lock.yaml',
     ],
   },

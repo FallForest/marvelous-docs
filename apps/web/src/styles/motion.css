@@ -41,6 +41,56 @@
   from{opacity:0;transform:translate3d(0,10px,0) scale(.97)}
   to{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
+/* Phones present modals as bottom sheets: the surface rises from the edge the
+   thumb already rests on instead of scaling from the screen centre. */
+@keyframes modal-sheet-up{
+  from{opacity:.7;transform:translate3d(0,38px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+
+/* Drawn motion: graphite and marker behaviour, not generic fades. They are
+   shared by the hand-drawn skins; reduced motion is handled there. */
+@keyframes handdrawn-settle{
+  from{opacity:0;translate:0 10px;rotate:-.45deg}
+  to{opacity:1;translate:0 0;rotate:0}
+}
+@keyframes handdrawn-rule-draw{
+  from{background-size:0 2px}
+  to{background-size:100% 2px}
+}
+@keyframes handdrawn-marker-draw{
+  from{clip-path:inset(0 100% 0 0)}
+  to{clip-path:inset(0 0 0 0)}
+}
+@keyframes handdrawn-nudge{
+  0%,100%{rotate:0}
+  35%{rotate:-.7deg}
+  70%{rotate:.5deg}
+}
+/* A pencil scribbling: a short, irregular back-and-forth around its tip. */
+@keyframes handdrawn-pencil-write{
+  0%,100%{translate:-2px 1px;rotate:-14deg}
+  25%{translate:1px -1px;rotate:-7deg}
+  50%{translate:3px 1px;rotate:-16deg}
+  75%{translate:0 -1px;rotate:-9deg}
+}
+/* Scenery: the notebook drawing breathes in place. */
+@keyframes handdrawn-hero-float{
+  0%,100%{translate:0 0;rotate:-2.5deg}
+  50%{translate:0 -6px;rotate:-1.4deg}
+}
+@keyframes handdrawn-sparkle-twinkle{
+  0%,100%{opacity:.55;scale:.9;rotate:-4deg}
+  45%{opacity:1;scale:1.06;rotate:3deg}
+}
+@keyframes handdrawn-plane-in{
+  from{opacity:0;translate:-14px 8px;rotate:-14deg}
+  to{opacity:1;translate:0 0;rotate:0}
+}
+@keyframes handdrawn-plane-float{
+  0%,100%{translate:0 0;rotate:-3deg}
+  50%{translate:0 -4px;rotate:2deg}
+}
 @keyframes motion-fade-in{from{opacity:0}to{opacity:1}}
 @keyframes motion-fade-out{from{opacity:1}to{opacity:0}}
 

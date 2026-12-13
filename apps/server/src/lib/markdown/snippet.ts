@@ -25,6 +25,38 @@ export function documentPlainText(docJson: unknown): string {
   return parts.join('').replace(/\s+/g, ' ').trim();
 }
 
+/** Plain text snapshot that keeps block boundaries and heading prose. */
+export function documentPlainTextSnapshot(docJson: unknown): string {
+  const blocks: string[] = [];
+  const inline = (value: unknown): string => {
+    if (Array.isArray(value)) return value.map(inline).join('');
+    if (!value || typeof value !== 'object') return '';
+    const node = value as { type?: unknown; text?: unknown; content?: unknown; doc?: unknown };
+    if (typeof node.text === 'string') return node.text;
+    if (node.type === 'image' || node.type === 'horizontalRule') return '';
+    if (node.doc && typeof node.doc === 'object') return inline(node.doc);
+    return Array.isArray(node.content) ? node.content.map(inline).join('') : '';
+  };
+  const walk = (value: unknown): void => {
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) { value.forEach(walk); return; }
+    const node = value as { type?: unknown; content?: unknown };
+    if (node.type === undefined && 'doc' in (value as object)) {
+      walk((value as { doc?: unknown }).doc);
+      return;
+    }
+    if (node.type === 'paragraph' || node.type === 'heading' || node.type === 'codeBlock') {
+      const text = inline(node.content).trim();
+      if (text) blocks.push(text);
+      return;
+    }
+    if (node.type === 'image' || node.type === 'horizontalRule') return;
+    if (Array.isArray(node.content)) node.content.forEach(walk);
+  };
+  walk(docJson);
+  return blocks.join('\n\n');
+}
+
 /**
  * Builds a compact snippet centred on the first case-insensitive match of
  * `query`. Falls back to the start of the document when the term only matched

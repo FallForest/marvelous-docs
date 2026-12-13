@@ -1,0 +1,418 @@
+/* ==========================================================================
+   AI extra charts — bar, pie, and scatter
+   Palette aliases, category rows, pie layout/disc, scatter grid, table scroll.
+   Colors come from existing tokens (currentColor tinting only for surfaces).
+   No literal palette values and no hard-coded motion durations.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Palette roll-up: eight chart aliases on the extra figure types
+   -------------------------------------------------------------------------- */
+
+.ai-visual-bar,
+.ai-visual-pie,
+.ai-visual-scatter {
+  --ai-chart-color-1: var(--accent-strong);
+  --ai-chart-color-2: var(--info-strong);
+  --ai-chart-color-3: var(--success);
+  --ai-chart-color-4: var(--warning);
+  --ai-chart-color-5: var(--code-keyword);
+  --ai-chart-color-6: var(--code-attr);
+  --ai-chart-color-7: var(--code-number);
+  --ai-chart-color-8: var(--code-name);
+}
+
+/* Modest shared frame for the three extra chart figures. */
+.ai-visual-bar,
+.ai-visual-pie,
+.ai-visual-scatter {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.ai-visual-bar > figcaption,
+.ai-visual-pie > figcaption,
+.ai-visual-scatter > figcaption {
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* --------------------------------------------------------------------------
+   2. Category rows (bar list) — readable from a 320px viewport upward
+   -------------------------------------------------------------------------- */
+
+.ai-chart-categories {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-chart-categories > li {
+  min-inline-size: 0;
+}
+
+/* Cycle the eight aliases through the category rows. */
+.ai-chart-categories > li:nth-child(8n + 1) {
+  --ai-chart-category-color: var(--ai-chart-color-1);
+}
+
+.ai-chart-categories > li:nth-child(8n + 2) {
+  --ai-chart-category-color: var(--ai-chart-color-2);
+}
+
+.ai-chart-categories > li:nth-child(8n + 3) {
+  --ai-chart-category-color: var(--ai-chart-color-3);
+}
+
+.ai-chart-categories > li:nth-child(8n + 4) {
+  --ai-chart-category-color: var(--ai-chart-color-4);
+}
+
+.ai-chart-categories > li:nth-child(8n + 5) {
+  --ai-chart-category-color: var(--ai-chart-color-5);
+}
+
+.ai-chart-categories > li:nth-child(8n + 6) {
+  --ai-chart-category-color: var(--ai-chart-color-6);
+}
+
+.ai-chart-categories > li:nth-child(8n + 7) {
+  --ai-chart-category-color: var(--ai-chart-color-7);
+}
+
+.ai-chart-categories > li:nth-child(8n + 8) {
+  --ai-chart-category-color: var(--ai-chart-color-8);
+}
+
+/* Mobile-first row: swatch + label + value, bar across the second row. */
+button.ai-chart-category {
+  appearance: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "swatch label value"
+    "bar bar bar";
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.3125rem 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Wider rows keep everything on one line with a flexible bar column. */
+@media (min-width: 30rem) {
+  button.ai-chart-category {
+    grid-template-columns: auto minmax(0, 1fr) minmax(4rem, 1.5fr) auto;
+    grid-template-areas: "swatch label bar value";
+  }
+}
+
+.ai-chart-swatch {
+  grid-area: swatch;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 50%;
+  background-color: var(
+    --ai-chart-swatch-color,
+    var(--ai-chart-category-color, var(--ai-chart-color-1, currentColor))
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 28%, transparent);
+  flex: none;
+}
+
+.ai-chart-label {
+  grid-area: label;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.ai-chart-bar {
+  grid-area: bar;
+  position: relative;
+  display: block;
+  block-size: 0.5rem;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, currentColor 12%, transparent);
+}
+
+/* The nested fill keeps the width supplied inline; only cap it here. */
+.ai-chart-bar > * {
+  display: block;
+  block-size: 100%;
+  max-inline-size: 100%;
+  border-radius: inherit;
+  background-color: var(
+    --ai-chart-bar-color,
+    var(--ai-chart-category-color, var(--ai-chart-color-1, currentColor))
+  );
+}
+
+.ai-chart-value {
+  grid-area: value;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  text-align: end;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  button.ai-chart-category:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--ai-chart-category-color, var(--accent-strong)) 8%,
+      transparent
+    );
+  }
+}
+
+button.ai-chart-category[aria-current]:not([aria-current="false"]) {
+  background-color: color-mix(
+    in oklab,
+    var(--ai-chart-category-color, var(--accent-strong)) 14%,
+    transparent
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(
+      in oklab,
+      var(--ai-chart-category-color, var(--accent-strong)) 42%,
+      transparent
+    );
+}
+
+button.ai-chart-category[aria-current]:not([aria-current="false"]) .ai-chart-label {
+  font-weight: 600;
+}
+
+button.ai-chart-category:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Pie layout — two columns when there is room, one column on narrow screens
+   -------------------------------------------------------------------------- */
+
+.ai-chart-pie-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  min-inline-size: 0;
+}
+
+.ai-chart-pie-layout > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 30rem) {
+  .ai-chart-pie-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Square, centered circle; a canvas child paints the slices over this base. */
+.ai-chart-pie-disc {
+  display: block;
+  inline-size: min(100%, 160px);
+  max-inline-size: 160px;
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: var(
+    --ai-chart-pie-base,
+    color-mix(in oklab, currentColor 6%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 16%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   4. Scatter plot — named grid areas, inset points, readable axes
+   -------------------------------------------------------------------------- */
+
+.ai-scatter-y {
+  grid-area: y;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: end;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  text-align: end;
+}
+
+.ai-scatter-x {
+  grid-area: x;
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.ai-scatter-plot {
+  grid-area: plot;
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 12rem;
+  border-radius: 0.5rem;
+  background-color: color-mix(in oklab, currentColor 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 14%, transparent);
+}
+
+.ai-scatter-points {
+  position: absolute;
+  inset: 12px;
+}
+
+/* Buttons are placed inline via left/top; the transform centers them. */
+.ai-scatter-point {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--accent-strong);
+  box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 32%, transparent);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .ai-scatter-point:hover {
+    box-shadow: 0 0 0 2px color-mix(in oklab, currentColor 46%, transparent);
+  }
+}
+
+.ai-scatter-point:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.ai-scatter-ticks {
+  display: flex;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(0.6875rem, 0.66rem + 0.2vw, 0.75rem);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, currentColor 82%, transparent);
+}
+
+.ai-scatter-y .ai-scatter-ticks {
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  block-size: 100%;
+}
+
+.ai-scatter-x .ai-scatter-ticks {
+  justify-content: space-between;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+
+.ai-scatter-axis-name {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: color-mix(in oklab, currentColor 88%, transparent);
+  text-wrap: balance;
+}
+
+.ai-scatter-y .ai-scatter-axis-name {
+  justify-self: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.ai-scatter-x .ai-scatter-axis-name {
+  text-align: center;
+}
+
+/* Horizontal scales stay horizontal: never rotate units to save width. */
+@media (max-width: 30rem) {
+  .ai-scatter-x .ai-scatter-ticks {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.125rem 0.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Shared scroll region for chart tables
+   -------------------------------------------------------------------------- */
+
+.ai-chart-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+}
+
+.ai-chart-table-scroll:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* Scatter tables: both numeric columns stay on one line, labels wrap. */
+.ai-visual-scatter .ai-chart-table-scroll th:not(:first-child),
+.ai-visual-scatter .ai-chart-table-scroll td:not(:first-child) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.ai-visual-scatter .ai-chart-table-scroll th:first-child,
+.ai-visual-scatter .ai-chart-table-scroll td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   6. Pie legend rows — no bar column, so keep swatch/label/value on one line
+   -------------------------------------------------------------------------- */
+
+.ai-visual-pie button.ai-chart-category {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "swatch label value";
+}
+
+/* Active table row: rowspan-safe cell tint that reads as a selection. */
+.ai-line-table-row-active > * {
+  background-color: var(--accent-soft);
+}

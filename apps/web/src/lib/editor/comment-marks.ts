@@ -76,40 +76,61 @@ export function mapDraft(draft: CommentDraft, tr: Pick<Transaction, 'doc' | 'map
   return !(start.deleted && end.deleted) && start.pos < end.pos ? clampDraft({ from: start.pos, to: end.pos }, tr.doc) : null
 }
 
+/**
+ * Encode a document range as Yjs item identities.
+ *
+ * The end is biased backwards so the anchor does not swallow text inserted
+ * directly after the quote. Returns `undefined` when the editor has no live
+ * sync binding yet, or when encoding fails; callers keep the snapshot range.
+ */
+export function captureRelativeRange(state: EditorState, range: CommentDraft): CommentAnchor['relative'] {
+  const sync = ySyncPluginKey.getState(state)
+  if (!sync?.binding?.mapping.size) return undefined
+  try {
+    const end = absolutePositionToRelativePosition(range.to, sync.type, sync.binding.mapping)
+    const absoluteEnd = createAbsolutePositionFromRelativePosition(end, sync.doc)
+    return {
+      from: relativePositionToJSON(absolutePositionToRelativePosition(range.from, sync.type, sync.binding.mapping)),
+      to: relativePositionToJSON(absoluteEnd ? createRelativePositionFromTypeIndex(absoluteEnd.type, absoluteEnd.index, -1) : end),
+    }
+  } catch { return undefined }
+}
+
 /** Store item identities with the quote, never as marks in the document body. */
 export function captureCommentAnchor(state: EditorState, range: CommentDraft): CommentAnchor {
   const anchor: CommentAnchor = { from: range.from, to: range.to, text: state.doc.textBetween(range.from, range.to, ' ').slice(0, 500) }
-  const sync = ySyncPluginKey.getState(state)
-  if (sync?.binding?.mapping.size) {
-    try {
-      const end = absolutePositionToRelativePosition(range.to, sync.type, sync.binding.mapping)
-      const absoluteEnd = createAbsolutePositionFromRelativePosition(end, sync.doc)
-      anchor.relative = {
-        from: relativePositionToJSON(absolutePositionToRelativePosition(range.from, sync.type, sync.binding.mapping)),
-        to: relativePositionToJSON(absoluteEnd ? createRelativePositionFromTypeIndex(absoluteEnd.type, absoluteEnd.index, -1) : end),
-      }
-    } catch { /* A not-yet-synced editor still has the verified snapshot range. */ }
-  }
+  const relative = captureRelativeRange(state, range)
+  if (relative) anchor.relative = relative
   return anchor
+}
+
+/**
+ * Resolve Yjs item identities back to absolute document offsets.
+ *
+ * Returns `null` when there is no live sync binding or when resolution fails,
+ * so callers can distinguish "not synced" from a resolved-but-empty range.
+ * No text search is performed here.
+ */
+export function resolveRelativeRange(state: EditorState, anchor: NonNullable<CommentAnchor['relative']>): { from: number; to: number } | null {
+  const sync = ySyncPluginKey.getState(state)
+  if (!sync?.binding?.mapping.size) return null
+  try {
+    const from = relativePositionToAbsolutePosition(sync.doc, sync.type, createRelativePositionFromJSON(anchor.from), sync.binding.mapping)
+    const to = relativePositionToAbsolutePosition(sync.doc, sync.type, createRelativePositionFromJSON(anchor.to), sync.binding.mapping)
+    return from !== null && to !== null ? { from, to } : null
+  } catch { return null }
 }
 
 function initialRange(comment: Comment, state: EditorState, doc: DocLike): TrackedRange {
   const anchor = comment.anchor!
-  const sync = ySyncPluginKey.getState(state)
-  if (anchor.relative && sync?.binding?.mapping.size) {
-    try {
-      const from = relativePositionToAbsolutePosition(sync.doc, sync.type, createRelativePositionFromJSON(anchor.relative.from), sync.binding.mapping)
-      const to = relativePositionToAbsolutePosition(sync.doc, sync.type, createRelativePositionFromJSON(anchor.relative.to), sync.binding.mapping)
-      if (from !== null && to !== null) {
-        const range = from < to ? clampDraft({ from, to }, doc) : null
-        return range ? { ...range, status: 'attached' } : { from, to, status: 'deleted' }
-      }
-      // A replaced Yjs document cannot safely reuse its old absolute offsets.
-      return { from: 0, to: 0, status: 'unavailable' }
-    } catch { return { from: 0, to: 0, status: 'unavailable' } }
-  }
   // Relative anchors wait for the provider instead of attaching to a stale body.
-  if (anchor.relative) return { from: 0, to: 0, status: 'unavailable' }
+  // A replaced Yjs document cannot safely reuse its old absolute offsets.
+  if (anchor.relative) {
+    const resolved = resolveRelativeRange(state, anchor.relative)
+    if (!resolved) return { from: 0, to: 0, status: 'unavailable' }
+    const range = resolved.from < resolved.to ? clampDraft(resolved, doc) : null
+    return range ? { ...range, status: 'attached' } : { from: resolved.from, to: resolved.to, status: 'deleted' }
+  }
   const range = typeof anchor.from === 'number' && typeof anchor.to === 'number' ? clampDraft({ from: anchor.from, to: anchor.to }, doc) : null
   return range && anchorStillMatches(comment, doc, range.from, range.to)
     ? { ...range, status: 'attached' }

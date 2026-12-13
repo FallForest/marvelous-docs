@@ -1,0 +1,359 @@
+/*
+ * Drawn materials for the AI sub-surfaces.
+ *
+ * The assistant dialog owns assistant.css; these are the dialogs and panels it
+ * opens: the writing desk, image gallery/viewer/mask/annotation, CSV and answer
+ * tables, charts, project sources, voice and the conversation outline.
+ *
+ * Paint only: sizes, spacing and type scale stay in each component stylesheet.
+ * Geometry-free rules are also what lets the entry animations below live here
+ * without fighting layout when the preference is reduced motion.
+ */
+
+:root[data-theme='handdrawn'] .ai-dialog-frame,
+:root[data-theme='handdrawn'] .ai-project-dialog,
+:root[data-theme='handdrawn'] .ai-shortcut-panel{
+  animation:handdrawn-settle var(--duration-slow) var(--ease-decelerate) backwards;
+}
+
+:root[data-theme='handdrawn'] .ai-shortcut-panel{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:7px;
+  border-image-repeat:stretch;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.92),rgba(var(--surface-rgb),.92)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:4px 5px 0 rgba(var(--shadow-rgb),.09),0 18px 48px rgba(var(--shadow-rgb),.06);
+}
+
+:root[data-theme='handdrawn'] .ai-empty-emblem{
+  border-radius:12px 16px 11px 14px;
+  background-color:var(--tint-sage-soft);
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.09);
+  rotate:-3deg;
+}
+
+:root[data-theme='handdrawn'] .ai-chat-draft-status{
+  border-color:var(--border-strong);
+  border-radius:4px 6px 4px 5px;
+  background:var(--surface-soft);
+  color:var(--text-secondary);
+  box-shadow:1px 1px 0 rgba(var(--shadow-rgb),.08);
+}
+
+:root[data-theme='handdrawn'] .ai-writing-block{
+  border-color:var(--border-strong);
+  border-radius:7px 10px 6px 9px;
+  background-color:var(--surface-soft);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.82),rgba(var(--surface-rgb),.82)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,520px;
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.07);
+}
+:root[data-theme='handdrawn'] .ai-writing-block-label{
+  color:var(--text-secondary);
+}
+:root[data-theme='handdrawn'] .ai-writing-block-open{
+  border-color:var(--border-strong);
+  border-radius:5px 7px 4px 6px;
+  background:var(--surface);
+  color:var(--text);
+}
+:root[data-theme='handdrawn'] .ai-writing-block-open:hover:not(:disabled){background:var(--surface-hover)}
+:root[data-theme='handdrawn'] .ai-writing-block-title{
+  color:var(--text);
+}
+
+/* ── paper shells ───────────────────────────────────────────────── */
+:root[data-theme='handdrawn'] :is(
+  .ai-writing-dialog,
+  .ai-csv-preview-dialog,
+  .ai-image-gallery,
+  .ai-image-viewer,
+  .ai-image-mask-dialog,
+  .ai-answer-table-dialog
+){
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:7px;
+  border-image-repeat:stretch;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.92),rgba(var(--surface-rgb),.92)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:4px 5px 0 rgba(var(--shadow-rgb),.09),0 18px 48px rgba(var(--shadow-rgb),.06);
+  animation:handdrawn-settle var(--duration-slow) var(--ease-decelerate) backwards;
+}
+
+:root[data-theme='handdrawn'] :is(
+  .ai-writing-header,
+  .ai-writing-toolbar,
+  .ai-csv-preview__header,
+  .ai-gallery-header,
+  .ai-image-viewer-header,
+  .ai-image-mask-header,
+  .ai-answer-table-dialog-header,
+  .ai-project-sources__header
+){
+  border-bottom-color:transparent;
+  background-color:var(--surface-soft);
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-repeat:no-repeat;
+  background-position:left bottom;
+  background-size:100% 2px;
+  animation:handdrawn-rule-draw var(--duration-slow) var(--ease-decelerate) backwards;
+}
+
+:root[data-theme='handdrawn'] :is(.ai-answer-table-dialog-footer,.ai-csv-preview__footer,.ai-image-mask-controls){
+  border-top-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-repeat:no-repeat;
+  background-position:left top;
+  background-size:100% 2px;
+}
+
+/* ── writing desk ───────────────────────────────────────────────── */
+:root[data-theme='handdrawn'] .ai-writing-paper{
+  border-color:var(--border-strong);
+  border-radius:9px 13px 8px 11px;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.85),rgba(var(--surface-rgb),.85)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:3px 4px 0 rgba(var(--shadow-rgb),.08);
+}
+:root[data-theme='handdrawn'] .ai-writing-body blockquote{
+  background-color:var(--tint-sage-softer);
+  background-image:none;
+  border-left-color:var(--accent);
+  border-left-style:dashed;
+  border-radius:0 8px 7px 0;
+}
+:root[data-theme='handdrawn'] .ai-writing-body:focus-visible{border-radius:6px 9px 5px 8px}
+:root[data-theme='handdrawn'] :is(.ai-writing-rewrite,.ai-writing-rewrite-source,.ai-writing-rewrite-preview){
+  border-color:var(--border-strong);
+  border-radius:7px 10px 6px 9px;
+  background-color:var(--surface-soft);
+}
+:root[data-theme='handdrawn'] .ai-writing-rewrite-actions button{border-radius:6px 9px 5px 8px}
+
+/* ── controls shared by the sub-dialogs ─────────────────────────── */
+:root[data-theme='handdrawn'] :is(
+  .ai-writing-header button,
+  .ai-writing-actions button,
+  .ai-csv-preview-dialog button,
+  .ai-gallery-actions button,
+  .ai-gallery-close,
+  .ai-gallery-back,
+  .ai-gallery-open-chat,
+  .ai-gallery-more button,
+  .ai-image-viewer-header button,
+  .ai-image-mask-dialog button,
+  .ai-answer-table-dialog-actions button,
+  .ai-answer-table-toolbar button,
+  .ai-project-sources__button,
+  .ai-project-sources__primary,
+  .ai-project-sources__close,
+  .ai-project-sources__add,
+  .ai-project-sources__text-add,
+  .ai-voice-start,
+  .ai-voice-hangup,
+  .ai-voice-control,
+  .ai-voice-close
+){
+  border-radius:6px 9px 5px 8px;
+  box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.07);
+}
+:root[data-theme='handdrawn'] :is(
+  .ai-project-sources__input,
+  .ai-project-sources__textarea,
+  .ai-csv-preview__field input,
+  .ai-writing-rewrite-textarea,
+  .ai-image-annotation-note textarea,
+  input.ai-writing-title,
+  textarea.ai-writing-title
+){
+  border-radius:6px 9px 5px 8px;
+  background-color:var(--surface-soft);
+}
+
+/* ── tables: CSV preview ──────────────────────────────────────────
+   Answer tables use the shared editor cell skin (handdrawn-content.css), so
+   only the CSV preview is painted here. */
+:root[data-theme='handdrawn'] .ai-csv-preview-dialog :is(th,td){
+  border-color:var(--border);
+}
+:root[data-theme='handdrawn'] .ai-csv-preview-dialog th{
+  background-color:var(--tint-sage-softer);
+}
+:root[data-theme='handdrawn'] .ai-answer-table{border-color:var(--border-strong);border-radius:8px 11px 7px 10px;box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.06)}
+
+/* ── image gallery, viewer, mask, annotation ────────────────────── */
+:root[data-theme='handdrawn'] .ai-gallery-tile,
+:root[data-theme='handdrawn'] .ai-gallery-detail{
+  border-color:var(--border-strong);
+  border-radius:8px 12px 7px 10px;
+  background-color:var(--surface-soft);
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.07);
+}
+:root[data-theme='handdrawn'] .ai-gallery-thumb{border-radius:6px 9px 5px 8px;rotate:-.5deg}
+:root[data-theme='handdrawn'] .ai-gallery-tile:hover .ai-gallery-thumb,
+:root[data-theme='handdrawn'] .ai-gallery-tile:focus-visible .ai-gallery-thumb{rotate:0}
+:root[data-theme='handdrawn'] .ai-image-viewer-stage,
+:root[data-theme='handdrawn'] .ai-image-mask-stage,
+:root[data-theme='handdrawn'] .ai-image-annotation-stage{
+  background-color:var(--surface-sunken);
+  border-radius:8px 12px 7px 10px;
+}
+:root[data-theme='handdrawn'] .ai-image-annotation-pin{
+  border-radius:50%;
+  box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.18);
+}
+:root[data-theme='handdrawn'] .ai-image-annotation-note{
+  border-color:var(--border-strong);
+  border-radius:7px 11px 6px 9px;
+  background-color:var(--surface-soft);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.6),rgba(var(--surface-rgb),.6)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,520px;
+}
+
+/* ── charts, figures and the project tree ───────────────────────── */
+:root[data-theme='handdrawn'] :is(
+  .ai-line-frame,
+  .ai-scatter-frame,
+  .ai-explore-panel,
+  .ai-explore-canvas,
+  .ai-explore-result,
+  .ai-visual-tree,
+  .ai-visual-scatter,
+  .ai-visual-line
+){
+  border-color:var(--border-strong);
+  border-radius:8px 11px 7px 10px;
+}
+:root[data-theme='handdrawn'] :is(.ai-line-frame,.ai-scatter-frame,.ai-explore-canvas){
+  background-color:var(--surface-soft);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.6),rgba(var(--surface-rgb),.6)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,520px;
+}
+:root[data-theme='handdrawn'] .ai-explore-result{
+  background-color:var(--tint-sage-softer);
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.07);
+}
+:root[data-theme='handdrawn'] .ai-chart-bar{border-radius:3px 5px 0 0}
+:root[data-theme='handdrawn'] .ai-chart-pie-disc{box-shadow:inset 0 0 0 1px rgba(var(--shadow-rgb),.16)}
+:root[data-theme='handdrawn'] .ai-visual-tree .ai-tree-node,
+:root[data-theme='handdrawn'] .ai-visual-tree .ai-tree-leaf{
+  border-radius:5px 8px 4px 7px;
+}
+:root[data-theme='handdrawn'] .ai-visual-tree .ai-tree-node:hover{
+  background-color:var(--tint-sage-softer);
+}
+
+/* ── conversation outline + code blocks ─────────────────────────── */
+:root[data-theme='handdrawn'] .ai-outline-list{
+  border-color:var(--border-strong);
+  border-radius:8px 11px 7px 10px;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,640px;
+  box-shadow:3px 4px 0 rgba(var(--shadow-rgb),.1);
+}
+:root[data-theme='handdrawn'] :is(.ai-outline-toggle,.ai-transcript-resume){
+  border-radius:6px 9px 5px 8px;
+  background-color:var(--surface-soft);
+}
+:root[data-theme='handdrawn'] .ai-outline-entry:hover{background-color:var(--tint-sage-softer)}
+
+:root[data-theme='handdrawn'] .ai-markdown .ai-code-block{
+  border-color:var(--border-strong);
+  border-radius:8px 11px 6px 9px;
+  background-color:var(--surface-soft);
+  background-image:url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:768px;
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.07);
+}
+:root[data-theme='handdrawn'] .ai-code-bar{
+  border-bottom-color:var(--border);
+  background-color:var(--surface-muted);
+}
+:root[data-theme='handdrawn'] .ai-code-copy{border-radius:5px 7px 4px 6px}
+
+/* ── project sources ────────────────────────────────────────────── */
+:root[data-theme='handdrawn'] :is(
+  .ai-project-sources__row,
+  .ai-project-sources__meta-panel,
+  .ai-project-sources__preview,
+  .ai-project-sources__notice,
+  .ai-project-sources__text-form
+){
+  border-color:var(--border);
+  border-radius:7px 10px 6px 9px;
+  background-color:var(--surface-soft);
+}
+:root[data-theme='handdrawn'] .ai-project-sources__row:hover{background-color:var(--surface-hover)}
+
+/* ── voice panel ────────────────────────────────────────────────── */
+:root[data-theme='handdrawn'] :is(.ai-voice-status,.ai-voice-captions,.ai-voice-history){
+  border-color:var(--border);
+  border-radius:7px 10px 6px 9px;
+  background-color:var(--surface-soft);
+}
+:root[data-theme='handdrawn'] .ai-voice-caption-user .ai-voice-speaker{
+  border-radius:5px 7px 4px 6px;
+}
+
+/* ── the drawn motion ───────────────────────────────────────────── */
+/* Keyframes live in motion.css so the page skins can share them. */
+:root[data-theme='handdrawn'] .ai-header h2::after{
+  animation:handdrawn-marker-draw var(--duration-slow) var(--ease-decelerate) backwards;
+  animation-delay:var(--duration-fast);
+}
+:root[data-theme='handdrawn'] .shared-document-title>span{
+  animation:handdrawn-marker-draw var(--duration-slow) var(--ease-decelerate) backwards;
+}
+:root[data-theme='handdrawn'] .ai-starter:hover:not(:disabled),
+:root[data-theme='handdrawn'] .ai-gallery-tile:hover{
+  animation:handdrawn-nudge var(--duration-base) var(--ease-standard);
+}
+:root[data-theme='handdrawn'] .ai-message{
+  animation:handdrawn-settle var(--duration-base) var(--ease-decelerate) backwards;
+}
+
+/* Doodles generated for the drawn interface: a pencil that scribbles while the
+   assistant thinks, a sparkle that twinkles on the empty-state label and an
+   arrow that points the starters onward. */
+:root[data-theme='handdrawn'] .ai-thinking i{
+  background:url('/art/handdrawn-v1/anim/pencil.webp') center / contain no-repeat;
+  animation:handdrawn-pencil-write calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+:root[data-theme='handdrawn'] .ai-empty-eyebrow::after{
+  background:url('/art/handdrawn-v1/anim/sparkle.webp') center / contain no-repeat;
+  animation:handdrawn-sparkle-twinkle calc(var(--duration-slow) * 7) var(--ease-standard) infinite;
+}
+:root[data-theme='handdrawn'] .ai-starter-arrow{
+  background:url('/art/handdrawn-v1/anim/arrow.webp') center / contain no-repeat;
+  color:transparent;
+  transition:translate var(--duration-fast) var(--ease-standard);
+}
+:root[data-theme='handdrawn'] .ai-starter:hover .ai-starter-arrow{translate:3px 0}
+
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme='handdrawn'] :is(
+    .ai-dialog-frame,.ai-project-dialog,
+    .ai-writing-dialog,.ai-csv-preview-dialog,.ai-image-gallery,.ai-image-viewer,
+    .ai-image-mask-dialog,.ai-answer-table-dialog,.ai-writing-header,.ai-writing-toolbar,
+    .ai-csv-preview__header,.ai-gallery-header,.ai-image-viewer-header,.ai-image-mask-header,
+    .ai-answer-table-dialog-header,.ai-project-sources__header,.ai-starter:hover:not(:disabled),
+    .ai-gallery-tile:hover,.ai-message,.ai-thinking i,.ai-empty-eyebrow::after,.ai-starter-arrow
+  ){animation:none}
+  :root[data-theme='handdrawn'] :is(.ai-header h2::after,.shared-document-title>span){animation:none}
+}
+
+@media(forced-colors:active){
+  :root[data-theme='handdrawn'] :is(
+    .ai-writing-dialog,.ai-csv-preview-dialog,.ai-image-gallery,.ai-image-viewer,
+    .ai-image-mask-dialog,.ai-answer-table-dialog,.ai-writing-paper,.ai-gallery-tile,
+    .ai-gallery-detail,.ai-image-annotation-note,.ai-outline-list,.ai-markdown .ai-code-block
+  ){border-image:none;background:none;box-shadow:none;border-color:CanvasText;color:CanvasText}
+}

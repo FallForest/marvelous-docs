@@ -16,6 +16,11 @@
 }
 [data-theme='handdrawn'] .notice-toast button{border-radius:5px 8px 4px 7px;color:var(--text-secondary)}
 [data-theme='handdrawn'] .notice-toast button:hover{background:var(--tint-sage-softer);color:var(--text)}
+/* A generated paper plane lands with the notification instead of a generic dot. */
+[data-theme='handdrawn'] .notice-toast::before{
+  background:url('/art/handdrawn-v1/anim/plane.webp') center / contain no-repeat;
+  animation:handdrawn-plane-in var(--duration-base) var(--ease-spring-snappy) backwards;
+}
 [data-theme='handdrawn'] .pdf-progress-card{box-shadow:var(--shadow-modal)}
 [data-theme='handdrawn'] .pdf-progress-title{color:var(--accent-strong)}
 [data-theme='handdrawn'] .pdf-progress-track{
@@ -29,9 +34,8 @@
 }
 [data-theme='handdrawn'] .error-card{box-shadow:var(--shadow-modal)}
 [data-theme='handdrawn'] .error-icon{
-  border-radius:7px 10px 6px 9px;
-  background:var(--danger-soft);color:var(--danger-strong);
-  box-shadow:inset 0 0 0 1px var(--danger-line);
+  background:transparent;color:var(--danger-strong);
+  box-shadow:none;
 }
 [data-theme='handdrawn'] .error-card h1{
   text-decoration-line:underline;text-decoration-color:var(--danger-line);
@@ -48,4 +52,8 @@
   [data-theme='handdrawn'] .pdf-progress-track i{background:Highlight}
   [data-theme='handdrawn'] .error-icon{background:Canvas;color:CanvasText;box-shadow:none;outline:1px solid CanvasText;outline-offset:-1px}
   [data-theme='handdrawn'] .error-card pre{background:Canvas;color:CanvasText;box-shadow:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+  [data-theme='handdrawn'] .notice-toast::before{animation:none}
 }

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import { createPortal } from 'react-dom'
 import {
   ArrowDown, ArrowUp, CheckSquare, Code2, Copy as CopyIcon, GripVertical, Heading1, Heading2, Heading3,
   List, ListOrdered, Plus, Quote, Trash2, Type, X,
 } from 'lucide-react'
+import ArtIcon from '../ui/ArtIcon'
 import {
   blockSpansOf, canMoveBlock, deleteBlock, dropTargetBefore, duplicateBlock,
   insertParagraphBelow, moveBlock, moveBlockBefore, topLevelBlockAt,
@@ -28,6 +29,7 @@ type BlockCommand = {
   id: string
   label: string
   icon: typeof Type
+  art?: 'document' | 'check-filled' | 'code' | 'copy' | 'trash'
   danger?: boolean
   /** False when the command does not apply to the block under the cursor. */
   applies: (anchor: BlockAnchor) => boolean
@@ -40,7 +42,7 @@ const TEXT_BLOCKS = new Set(['paragraph', 'heading'])
 
 const COMMANDS: BlockCommand[] = [
   {
-    id: 'paragraph', label: '正文', icon: Type,
+    id: 'paragraph', label: '正文', icon: Type, art: 'document',
     // Always available: on an existing paragraph it is a no-op, and on a quote,
     // list item or code block it is the way back to body text.
     applies: () => true,
@@ -72,7 +74,7 @@ const COMMANDS: BlockCommand[] = [
     run: (editor, anchor) => editor.chain().focus().setTextSelection(anchor.pos + 1).toggleOrderedList().run(),
   },
   {
-    id: 'task', label: '任务列表', icon: CheckSquare,
+    id: 'task', label: '任务列表', icon: CheckSquare, art: 'check-filled',
     applies: (anchor) => TEXT_BLOCKS.has(anchor.type),
     run: (editor, anchor) => editor.chain().focus().setTextSelection(anchor.pos + 1).toggleTaskList().run(),
   },
@@ -82,7 +84,7 @@ const COMMANDS: BlockCommand[] = [
     run: (editor, anchor) => editor.chain().focus().setTextSelection(anchor.pos + 1).toggleBlockquote().run(),
   },
   {
-    id: 'code', label: '代码块', icon: Code2,
+    id: 'code', label: '代码块', icon: Code2, art: 'code',
     applies: (anchor) => TEXT_BLOCKS.has(anchor.type),
     run: (editor, anchor) => editor.chain().focus().setTextSelection(anchor.pos + 1).toggleCodeBlock().run(),
   },
@@ -99,7 +101,7 @@ const COMMANDS: BlockCommand[] = [
     run: (editor, anchor) => { moveBlock(editor, anchor.pos, 1) },
   },
   {
-    id: 'duplicate', label: '创建副本', icon: CopyIcon,
+    id: 'duplicate', label: '创建副本', icon: CopyIcon, art: 'copy',
     applies: () => true,
     run: (editor, anchor) => { duplicateBlock(editor, anchor.pos) },
   },
@@ -109,7 +111,7 @@ const COMMANDS: BlockCommand[] = [
     run: (editor, anchor) => { insertParagraphBelow(editor, anchor.pos) },
   },
   {
-    id: 'delete', label: '删除块', icon: Trash2, danger: true,
+    id: 'delete', label: '删除块', icon: Trash2, art: 'trash', danger: true,
     applies: () => true,
     run: (editor, anchor) => { deleteBlock(editor, anchor.pos) },
   },
@@ -118,7 +120,16 @@ const COMMANDS: BlockCommand[] = [
 const MENU_WIDTH = 208
 const MENU_MAX_HEIGHT = 420
 
-type MenuState = { left: number; top: number; pos: number } | null
+type MenuState = { left: number; top: number; editor: Editor; anchor: BlockAnchor } | null
+
+/** The same offset after a transaction is not necessarily the same block. */
+function stillOwnsBlock(editor: Editor, anchor: BlockAnchor): boolean {
+  if (editor.isDestroyed || !editor.isEditable) return false
+  const doc = editor.state.doc
+  if (anchor.pos < 0 || anchor.pos >= doc.content.size) return false
+  const origin = doc.resolve(anchor.pos)
+  return origin.depth === 0 && origin.nodeAfter === anchor.node
+}
 
 type Props = {
   editor: Editor | null
@@ -135,34 +146,43 @@ export default function BlockHandle({ editor, anchor, pin, refresh, editable }: 
   const reduced = useReducedMotion()
   const [menu, setMenu] = useState<MenuState>(null)
   const [drag, setDrag] = useState<{ from: number; over: number | null } | null>(null)
-  /** The block the menu is open for; re-measured so it follows layout changes. */
-  const [menuAnchor, setMenuAnchor] = useState<BlockAnchor | null>(null)
+  const stopDrag = useRef<(() => void) | null>(null)
+  const menuAnchor = menu?.anchor ?? null
+
+  useEffect(() => () => { stopDrag.current?.() }, [editor, editable])
 
   const closeMenu = useCallback(() => {
     setMenu(null)
-    setMenuAnchor(null)
     pin(null)
   }, [pin])
 
   useEffect(() => {
     if (!menu) return
+    const closeIfStale = () => {
+      if (menu.editor !== editor || !editable || !stillOwnsBlock(menu.editor, menu.anchor)) closeMenu()
+    }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); closeMenu() }
     }
+    closeIfStale()
+    menu.editor.on('transaction', closeIfStale)
     document.addEventListener('keydown', onKey, true)
-    return () => document.removeEventListener('keydown', onKey, true)
-  }, [menu, closeMenu])
+    return () => {
+      menu.editor.off('transaction', closeIfStale)
+      document.removeEventListener('keydown', onKey, true)
+    }
+  }, [editor, editable, menu, closeMenu])
 
   const openMenu = useCallback((pos: number, left: number, top: number) => {
-    if (!editor || !editable) return
+    if (!editor || !editable || editor.isDestroyed || !editor.isEditable) return
     const owner = topLevelBlockAt(editor.state.doc, pos)
     if (!owner) return
     const box = refresh(owner.pos)
-    if (!box) return
+    if (!box || box.node !== owner.node) return
     pin(owner.pos)
-    setMenuAnchor(box)
     setMenu({
-      pos: owner.pos,
+      editor,
+      anchor: box,
       left: Math.max(8, Math.min(left, window.innerWidth - MENU_WIDTH - 8)),
       top: Math.max(8, Math.min(top, window.innerHeight - MENU_MAX_HEIGHT)),
     })
@@ -206,31 +226,32 @@ export default function BlockHandle({ editor, anchor, pin, refresh, editable }: 
   }, [editor, editable, openMenu])
 
   const startDrag = (event: React.PointerEvent) => {
-    if (!editor || !anchor || event.button !== 0) return
+    if (!editor || !anchor || event.button !== 0 || !stillOwnsBlock(editor, anchor)) return
     event.preventDefault()
+    stopDrag.current?.()
     const from = anchor.pos
+    const pointerId = event.pointerId
     const start = { left: event.clientX, top: event.clientY }
     let dragging = false
     pin(from)
 
     const pointerUp = (upEvent: PointerEvent) => {
-      window.removeEventListener('pointermove', onPointerMove)
-      window.removeEventListener('pointerup', pointerUp)
-      window.removeEventListener('pointercancel', cancel)
-      document.body.classList.remove('is-dragging-block')
-      setDrag(null)
+      if (upEvent.pointerId !== pointerId) return
+      cleanup()
+      if (!stillOwnsBlock(editor, anchor)) return
       if (!dragging) {
         // Keep the grip mounted until movement starts. Hiding it on pointerdown
-        // removed the click target before a normal click could open the menu.
+        // removes the click target for a normal click.
         openMenu(from, anchor.left, anchor.bottom + 6)
         return
       }
       const spans = blockSpansOf(editor.state.doc)
       const coords = editor.view.posAtCoords({ left: upEvent.clientX, top: upEvent.clientY })
       if (coords) moveBlockBefore(editor, from, dropTargetBefore(spans, coords.pos))
-      pin(null)
     }
     const onPointerMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return
+      if (!stillOwnsBlock(editor, anchor)) return cleanup()
       if (!dragging) {
         if (Math.hypot(moveEvent.clientX - start.left, moveEvent.clientY - start.top) < 4) return
         dragging = true
@@ -240,17 +261,29 @@ export default function BlockHandle({ editor, anchor, pin, refresh, editable }: 
       const spans = blockSpansOf(editor.state.doc)
       setDrag({ from, over: coords ? dropTargetBefore(spans, coords.pos) : null })
     }
-    const cancel = () => {
+    const cancel = (cancelEvent: PointerEvent) => {
+      if (cancelEvent.pointerId === pointerId) cleanup()
+    }
+    const cancelIfStale = () => {
+      if (!stillOwnsBlock(editor, anchor)) cleanup()
+    }
+    const cleanup = () => {
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', pointerUp)
       window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('blur', cleanup)
+      editor.off('transaction', cancelIfStale)
       document.body.classList.remove('is-dragging-block')
+      stopDrag.current = null
       setDrag(null)
       pin(null)
     }
+    stopDrag.current = cleanup
     window.addEventListener('pointermove', onPointerMove)
     window.addEventListener('pointerup', pointerUp)
     window.addEventListener('pointercancel', cancel)
+    window.addEventListener('blur', cleanup)
+    editor.on('transaction', cancelIfStale)
   }
 
   const items = useMemo(() => {
@@ -284,11 +317,16 @@ export default function BlockHandle({ editor, anchor, pin, refresh, editable }: 
         title="拖动以移动，点击打开块菜单"
         aria-haspopup="menu"
         onPointerDown={startDrag}
-        onClick={(event) => { event.preventDefault(); openMenu(anchor.pos, anchor.left, anchor.bottom + 6) }}
+        onClick={(event) => {
+          event.preventDefault()
+          // Pointer clicks are handled by the captured gesture above. A
+          // keyboard or assistive click has no pointer session.
+          if (event.detail === 0 && stillOwnsBlock(editor, anchor)) openMenu(anchor.pos, anchor.left, anchor.bottom + 6)
+        }}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' && event.key !== ' ') return
           event.preventDefault()
-          openMenu(anchor.pos, anchor.left, anchor.bottom + 6)
+          if (stillOwnsBlock(editor, anchor)) openMenu(anchor.pos, anchor.left, anchor.bottom + 6)
         }}
       ><GripVertical size={15} /></button>
       <button
@@ -296,7 +334,7 @@ export default function BlockHandle({ editor, anchor, pin, refresh, editable }: 
         className="block-add"
         aria-label="在下方插入段落"
         title="插入段落"
-        onClick={() => insertParagraphBelow(editor, anchor.pos)}
+        onClick={() => { if (stillOwnsBlock(editor, anchor)) insertParagraphBelow(editor, anchor.pos) }}
       ><Plus size={14} /></button>
     </div>}
 
@@ -329,8 +367,12 @@ export default function BlockHandle({ editor, anchor, pin, refresh, editable }: 
               role="menuitem"
               className={'block-menu-item' + (command.danger ? ' danger' : '')}
               disabled={command.available ? !command.available(editor, menuAnchor) : false}
-              onClick={() => { command.run(editor, menuAnchor); closeMenu() }}
-            ><Icon size={14} /><span>{command.label}</span></button>
+              onClick={() => {
+                closeMenu()
+                // The old DOM button may run before React applies the closure.
+                if (menu.editor === editor && stillOwnsBlock(editor, menuAnchor)) command.run(editor, menuAnchor)
+              }}
+            ><span className="block-menu-icon">{command.art ? <ArtIcon name={command.art} fallback={<Icon size={14} />} /> : <Icon size={14} />}</span><span>{command.label}</span></button>
           })}
         </div>
       </div>

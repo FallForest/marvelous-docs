@@ -12,7 +12,8 @@ type DialogProps = {
   cancelLabel?: string
   danger?: boolean
   busy?: boolean
-  onConfirm: () => void | Promise<void>
+  /** Omit to render a shell whose child supplies its own actions and footer. */
+  onConfirm?: () => void | Promise<void>
   onClose: () => void
 }
 
@@ -46,6 +47,8 @@ export function Dialog({ title, description, children, confirmLabel = '确定', 
          and without this the dialog would close twice (the second call hit an
          already-unmounting panel). */
       if (event.defaultPrevented) return
+      /* Escape also cancels an IME candidate; the modal must survive that. */
+      if (event.isComposing || event.keyCode === 229) return
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); return }
       if (event.key !== 'Tab') return
       const items = focusables()
@@ -67,7 +70,7 @@ export function Dialog({ title, description, children, confirmLabel = '确定', 
   }, [close])
 
   async function submit() {
-    if (submitting.current || busyRef.current || closing) return
+    if (!onConfirm || submitting.current || busyRef.current || closing) return
     submitting.current = true
     setPending(true)
     setError('')
@@ -88,7 +91,7 @@ export function Dialog({ title, description, children, confirmLabel = '确定', 
       onAnimationEnd={onAnimationEnd}
     >
       <header>
-        <div className={'modal-icon' + (danger ? ' modal-icon-danger' : '')}>{danger ? <AlertTriangle size={18} /> : <ArtIcon name="info" fallback={<Info size={18} />} />}</div>
+        <div className={'modal-icon' + (danger ? ' modal-icon-danger' : '')}>{danger ? <ArtIcon name="alert-note" fallback={<AlertTriangle size={18} />} /> : <ArtIcon name="info" fallback={<Info size={18} />} />}</div>
         <div className="modal-copy">
           <h2 id={titleId}>{title}</h2>
           {description && <p id={descriptionId}>{description}</p>}
@@ -97,10 +100,12 @@ export function Dialog({ title, description, children, confirmLabel = '确定', 
       </header>
       {children}
       {error && <p className="dialog-error" role="alert">{error}</p>}
-      <footer className="modal-actions">
-        <button type="button" className="secondary-btn" onClick={close} disabled={pending || busy}>{cancelLabel}</button>
-        <button type="button" className={'primary-btn' + (danger ? ' btn-danger' : '')} onClick={() => void submit()} disabled={pending || busy}>{pending || busy ? '处理中…' : confirmLabel}</button>
-      </footer>
+      {onConfirm && (
+        <footer className="modal-actions">
+          <button type="button" className="secondary-btn" onClick={close} disabled={pending || busy}>{cancelLabel}</button>
+          <button type="button" className={'primary-btn' + (danger ? ' btn-danger' : '')} onClick={() => void submit()} disabled={pending || busy}>{pending || busy ? '处理中…' : confirmLabel}</button>
+        </footer>
+      )}
     </div>
   </div>
 }

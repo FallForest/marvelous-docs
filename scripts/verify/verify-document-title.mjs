@@ -57,7 +57,7 @@ try {
     ` },
     plugins: [{ name: 'fixture-no-collaboration', setup(builder) { builder.onLoad({ filter: /[/\\]lib[/\\]collab\.ts$/ }, () => ({ contents: 'export const COLLAB_URL = ""', loader: 'ts' })) } }],
     bundle: true, format: 'iife', platform: 'browser', target: 'chrome110', jsx: 'automatic',
-    outfile: join(work, 'app.js'), external: ['/art/*'], logLevel: 'warning',
+    outfile: join(work, 'app.js'), external: ['/art/*'], loader: { '.woff2': 'empty', '.woff': 'empty', '.ttf': 'empty', '.eot': 'empty' }, logLevel: 'warning',
     define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
   })
   const js = await readFile(join(work, 'app.js'))
@@ -233,6 +233,7 @@ try {
   assert.ok(!/[\r\n]/.test(await evaluate(field + '.value')), 'IME settling Enter must not add a stored newline')
   if (await evaluate(field + '.value') !== beforeSettling) evidence.failures.push('IME settling Enter inserted text after composition ended')
   await sleep(90); await key('Enter'); await until('document.activeElement?.classList.contains("ProseMirror")')
+  await until('fetch("/fixture").then(r=>r.json()).then(d=>d.writes.length===1)'); await sleep(80)
   evidence.interactions.push('Composition and settling Enter did not save or leave title; deliberate Enter after settling entered body')
   await reset('前缀后缀'); await evaluate(field + '.focus();' + field + '.setSelectionRange(2,2)')
   await input('甲乙'); await key('z', 'KeyZ', 2); await sleep(60)

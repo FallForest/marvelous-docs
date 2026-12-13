@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
-import { once } from 'node:events'
+import { EventEmitter, once } from 'node:events'
 import type { FastifyInstance } from 'fastify'
 import type { Pool, PoolClient } from 'pg'
 import { PGlite } from '@electric-sql/pglite'
@@ -92,6 +92,26 @@ const restore = (document: Document, snapshot: { id: string }, extra = {}) => ap
   payload: { expectedVersion: document.version, ...extra },
 })
 
+test('saved chat history accepts bounded reply quotes only on user text turns', async () => {
+  const excerpt = { messageId: 'reply-turn-1', text: 'Earlier answer excerpt' }
+  const payload = {
+    title: 'Reply excerpt', mode: 'chat', versions: [],
+    messages: [{ id: 'user-turn-2', role: 'user', content: 'Follow up', replyQuote: excerpt }],
+  }
+  const saved = await app.inject({ method: 'POST', url: '/api/v1/ai/chats', payload })
+  assert.equal(saved.statusCode, 201, saved.body)
+  assert.deepEqual(saved.json().chat.messages[0].replyQuote, excerpt)
+
+  for (const invalidMessage of [
+    { ...payload.messages[0]!, role: 'assistant' },
+    { ...payload.messages[0]!, replyQuote: { ...excerpt, text: 'x'.repeat(3601) } },
+    { ...payload.messages[0]!, replyQuote: { ...excerpt, extra: true } },
+  ]) {
+    const response = await app.inject({ method: 'POST', url: '/api/v1/ai/chats', payload: { ...payload, messages: [invalidMessage] } })
+    assert.equal(response.statusCode, 400, response.body)
+  }
+})
+
 test('current-state auto-saves stay immediate while identical and rapid saves share one baseline', async () => {
   let document = await create()
   document = await applyEdit(document, 'First change')
@@ -106,6 +126,22 @@ test('current-state auto-saves stay immediate while identical and rapid saves sh
   const detail = await app.inject({ method: 'GET', url: '/api/v1/documents/' + document.id + '/versions/' + history.versions[0].id })
   assert.equal(detail.json().version.content.doc.content[0].content[0].text, 'Original text')
   assert.equal((await pool.query('SELECT count(*) FROM document_history_pending WHERE document_id=$1', [document.id])).rows[0].count, '1')
+})
+
+test('document PUT releases its only pool connection before recording post-commit activity', async () => {
+  const document = await create('Before')
+  const previousMax = pool.options.max
+  pool.options.max = 1
+  try {
+    const response = await Promise.race([
+      app.inject({ method: 'PUT', url: '/api/v1/documents/' + document.id, payload: { expectedVersion: document.version, content: content('After') } }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('document PUT did not finish with a single pool connection')), 2000)),
+    ])
+    assert.equal(response.statusCode, 200, response.body)
+    assert.equal(response.json().document.version, document.version + 1)
+  } finally {
+    pool.options.max = previousMax
+  }
 })
 
 test('two-minute idle and ten-minute continuous checkpoints persist real bodies, with lightweight pagination', async () => {
@@ -298,6 +334,218 @@ test('a save that skips the projection keeps the durable state current and flush
   assert.equal(canonical(projected.doc), canonical(row.rows[0].content.doc))
   assert.ok(JSON.stringify(row.rows[0].content).includes('Written before the projection is due'))
 })
+test('duplicating a live document copies edits that have not reached the save debounce', async () => {
+  const doc = await create('Saved paragraph')
+  const room = await collaboration.getRoom(doc.id)
+  const { contentFromYDoc, roomField } = await import('../src/collaboration/ydoc.js')
+  room.doc.transact(() => {
+    const paragraph = new Y.XmlElement('paragraph')
+    room.doc.getXmlFragment(roomField).push([paragraph])
+    const text = new Y.XmlText()
+    paragraph.push([text])
+    text.insert(0, 'Newest collaborative paragraph')
+  }, 'test-editor-update')
+
+  // Keep the ordinary debounce from racing the route under test. The room
+  // stays dirty; only duplicate can make these edits visible to the copy.
+  if (room.timer) { clearTimeout(room.timer); room.timer = undefined }
+  assert.ok(room.dirty)
+  const before = await pool.query('SELECT content FROM documents WHERE id=$1', [doc.id])
+  assert.deepEqual(before.rows[0].content, content('Saved paragraph'))
+
+  const response = await app.inject({ method: 'POST', url: '/api/v1/documents/' + doc.id + '/duplicate', payload: {} })
+  assert.equal(response.statusCode, 201, response.body)
+  const copy = response.json().document as Document
+  created.push(copy.id)
+  assert.notEqual(copy.id, doc.id)
+  assert.equal(copy.title, doc.title + ' (copy)')
+  const expected = ['Saved paragraph', 'Newest collaborative paragraph']
+  const paragraphText = (body: ReturnType<typeof content>) => body.doc.content.map(node => node.content?.[0]?.text)
+  assert.deepEqual(paragraphText(copy.content), expected)
+  assert.deepEqual(paragraphText((await read(copy.id)).content), expected)
+  assert.deepEqual(paragraphText((await read(doc.id)).content), expected)
+  const copyRoom = await collaboration.getRoom(copy.id)
+  const reopened = contentFromYDoc(copyRoom.doc) as ReturnType<typeof content>
+  assert.deepEqual(paragraphText(reopened), expected, 'the new collaboration room starts from the same copy')
+})
+
+function appendFixtureParagraph(doc: Y.Doc, roomField: string, value: string) {
+  doc.transact(() => {
+    const paragraph = new Y.XmlElement('paragraph')
+    doc.getXmlFragment(roomField).push([paragraph])
+    const text = new Y.XmlText()
+    paragraph.push([text])
+    text.insert(0, value)
+  }, 'test-editor-update')
+}
+
+async function stageDirtyParagraph(id: string, value: string) {
+  const room = await collaboration.getRoom(id)
+  const { roomField } = await import('../src/collaboration/ydoc.js')
+  appendFixtureParagraph(room.doc, roomField, value)
+  // Freeze only the debounce, not the actual Yjs state/dirty notification.
+  if (room.timer) { clearTimeout(room.timer); room.timer = undefined }
+  assert.ok(room.dirty)
+  return room
+}
+
+const toTrash = (id: string) => app.inject({ method: 'DELETE', url: '/api/v1/documents/' + id })
+const fromTrash = (id: string) => app.inject({ method: 'POST', url: '/api/v1/documents/' + id + '/restore' })
+const paragraphText = (body: ReturnType<typeof content>) => body.doc.content.map(node => node.content?.[0]?.text)
+
+test('trash recovery retains collaboration edits received before the save debounce', async () => {
+  const doc = await create('Last saved paragraph')
+  const room = await stageDirtyParagraph(doc.id, 'New text before moving to trash')
+  const { attachCollaborationSocket } = await import('../src/collaboration/socket.js')
+  const socket = Object.assign(new EventEmitter(), {
+    readyState: WebSocket.OPEN as number,
+    send() {},
+    close() { this.readyState = WebSocket.CLOSED; this.emit('close') },
+  })
+  attachCollaborationSocket(socket as unknown as WebSocket, room, { sub: USER, email: 'history@example.test', workspaceId: WORKSPACE }, true)
+  const before = await pool.query('SELECT content FROM documents WHERE id=$1', [doc.id])
+  assert.deepEqual(before.rows[0].content, content('Last saved paragraph'))
+  const { contentFromYDoc, roomField } = await import('../src/collaboration/ydoc.js')
+  const { encodeSyncUpdate } = await import('../src/collaboration/protocol.js')
+
+  const late = new Y.Doc()
+  Y.applyUpdate(late, Y.encodeStateAsUpdate(room.doc))
+  appendFixtureParagraph(late, roomField, 'Frame queued after trash began')
+  const frame = encodeSyncUpdate(Y.encodeStateAsUpdate(late, Y.encodeStateVector(room.doc)))
+  late.destroy()
+  const query = pool.query
+  let delivered = false
+  pool.query = ((sql: unknown, ...args: unknown[]) => {
+    if (typeof sql === 'string' && sql.includes('UPDATE documents SET deleted_at=now()') &&
+        Array.isArray(args[0]) && args[0][0] === doc.id) {
+      // This runs after room persistence and before the trash UPDATE returns.
+      // The actual socket handler must queue behind this document mutation.
+      delivered = true
+      socket.emit('message', Buffer.from(frame))
+    }
+    return Reflect.apply(query, pool, [sql, ...args])
+  }) as Pool['query']
+  try {
+    const trashed = await toTrash(doc.id)
+    assert.equal(trashed.statusCode, 200, trashed.body)
+  } finally { pool.query = query }
+  assert.ok(delivered, 'the fixture sent a frame in the gap after saving')
+  await collaboration.queueDocumentOperation(doc.id, () => undefined)
+  assert.doesNotMatch(room.doc.getXmlFragment(roomField).toString(), /Frame queued after trash began/)
+  assert.equal(collaboration.rooms.has(doc.id), false, 'trash closes the old room')
+  assert.equal(socket.readyState, WebSocket.CLOSED)
+  assert.equal(room.disposeTimer, undefined, 'closing an evicted socket does not schedule disposal of a future room')
+  const hidden = await app.inject({ method: 'GET', url: '/api/v1/documents/' + doc.id })
+  assert.equal(hidden.statusCode, 404, hidden.body)
+  const restored = await fromTrash(doc.id)
+  assert.equal(restored.statusCode, 200, restored.body)
+  const expected = ['Last saved paragraph', 'New text before moving to trash']
+  const current = await read(doc.id)
+  assert.equal(current.version, doc.version + 1, 'the pending body is saved before moving to trash')
+  assert.deepEqual(paragraphText(current.content), expected)
+  const reopened = await collaboration.getRoom(doc.id)
+  assert.notEqual(reopened, room)
+  assert.deepEqual(paragraphText(contentFromYDoc(reopened.doc) as ReturnType<typeof content>), expected, 'reopening reads the same durable Yjs body')
+})
+
+test('a document remains live and retryable if its last save fails before trashing', async () => {
+  const doc = await create('Previously saved')
+  const room = await stageDirtyParagraph(doc.id, 'Still waiting to save')
+  const acquire = pool.connect
+  let blocked = 0
+  pool.connect = ((...args: unknown[]) => {
+    if (!args.length) { blocked++; return Promise.reject(new Error('Synthetic unavailable save connection')) }
+    return Reflect.apply(acquire, pool, args)
+  }) as Pool['connect']
+  try {
+    const failed = await toTrash(doc.id)
+    assert.equal(failed.statusCode, 503, failed.body)
+    assert.equal(failed.json().error.code, 'SAVE_NOT_READY')
+  } finally { pool.connect = acquire }
+  assert.equal(blocked, 1, 'only the persistence checkout should fail')
+  const stored = await pool.query('SELECT deleted_at FROM documents WHERE id=$1', [doc.id])
+  assert.equal(stored.rows[0].deleted_at, null)
+  assert.equal(collaboration.rooms.get(doc.id), room)
+  assert.ok(room.dirty)
+  const retried = await toTrash(doc.id)
+  assert.equal(retried.statusCode, 200, retried.body)
+  assert.equal((await fromTrash(doc.id)).statusCode, 200)
+  assert.deepEqual(paragraphText((await read(doc.id)).content), ['Previously saved', 'Still waiting to save'])
+})
+
+test('a timed-out pre-trash save cannot move the document later', { timeout: 9_000 }, async () => {
+  const doc = await create('Saved before wait')
+  await stageDirtyParagraph(doc.id, 'Pending while the connection is busy')
+  const acquire = pool.connect
+  let release: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  pool.connect = ((...args: unknown[]) => {
+    if (!args.length) return gate.then(() => Reflect.apply(acquire, pool, args))
+    return Reflect.apply(acquire, pool, args)
+  }) as Pool['connect']
+  try {
+    const failed = await toTrash(doc.id)
+    assert.equal(failed.statusCode, 503, failed.body)
+    assert.equal(failed.json().error.code, 'SAVE_NOT_READY')
+  } finally { pool.connect = acquire; release!() }
+  // Let the deferred save and original callback finish. The callback must have
+  // expired, so a background save is allowed but a late trash is not.
+  await collaboration.queueDocumentOperation(doc.id, () => undefined)
+  assert.deepEqual(paragraphText((await read(doc.id)).content), ['Saved before wait', 'Pending while the connection is busy'])
+  assert.equal((await toTrash(doc.id)).statusCode, 200, 'a new explicit retry succeeds')
+  assert.equal((await fromTrash(doc.id)).statusCode, 200)
+})
+
+test('native create and update reject a table shape that cannot be previewed without writing', async () => {
+  const saved = await create('Existing body must remain')
+  const invalid = { schemaVersion: 1, doc: { type: 'doc', content: [{
+    type: 'table', content: [{ type: 'tableRow', content: content('Missing cell container').doc.content }],
+  }] } }
+  const preview = await app.inject({ method: 'POST', url: '/api/v1/markdown/render-html', payload: { title: 'Invalid', content: invalid } })
+  assert.equal(preview.statusCode, 400, preview.body)
+
+  const rejectedTitle = 'Malformed native fixture must not exist'
+  const inserted = await app.inject({ method: 'POST', url: '/api/v1/documents', payload: { title: rejectedTitle, content: invalid } })
+  assert.equal(inserted.statusCode, 400, inserted.body)
+  assert.equal(inserted.json().error.code, 'INVALID_CONTENT')
+  assert.equal((await pool.query('SELECT id FROM documents WHERE title=$1', [rejectedTitle])).rowCount, 0)
+
+  await collaboration.getRoom(saved.id)
+  const replaced = await app.inject({ method: 'PUT', url: '/api/v1/documents/' + saved.id, payload: {
+    expectedVersion: saved.version, title: 'Do not rename on invalid content', content: invalid,
+  } })
+  assert.equal(replaced.statusCode, 400, replaced.body)
+  assert.equal(replaced.json().error.code, 'INVALID_CONTENT')
+  const reread = await read(saved.id)
+  assert.equal(reread.version, saved.version)
+  assert.equal(reread.title, saved.title)
+  assert.deepEqual(reread.content, saved.content)
+  assert.deepEqual((await versions(saved.id)).versions, [], 'a rejected write creates no history')
+})
+
+test('native validation keeps merged table cells and accepts an empty document in writes and previews', async () => {
+  const native = { schemaVersion: 1, doc: { type: 'doc', content: [{ type: 'table', content: [
+    { type: 'tableRow', content: [{ type: 'tableHeader', attrs: { colspan: 2, rowspan: 1, colwidth: [120, 80] }, content: content('Both columns').doc.content }] },
+    { type: 'tableRow', content: ['Left', 'Right'].map(value => ({ type: 'tableCell', content: content(value).doc.content })) },
+  ] }] } }
+  const inserted = await app.inject({ method: 'POST', url: '/api/v1/documents', payload: { title: 'Valid merged table', content: native } })
+  assert.equal(inserted.statusCode, 201, inserted.body)
+  const document = inserted.json().document as Document
+  created.push(document.id)
+  assert.deepEqual((await read(document.id)).content, native)
+  const preview = await app.inject({ method: 'POST', url: '/api/v1/markdown/render-html', payload: { title: document.title, content: native } })
+  assert.equal(preview.statusCode, 200, preview.body)
+  assert.match(preview.json().html, /<th colspan="2"><p>Both columns<\/p><\/th>/)
+
+  const blank = { schemaVersion: 1, doc: { type: 'doc', content: [] } }
+  const clear = await app.inject({ method: 'PUT', url: '/api/v1/documents/' + document.id, payload: { expectedVersion: document.version, content: blank } })
+  assert.equal(clear.statusCode, 200, clear.body)
+  assert.deepEqual((await read(document.id)).content, blank)
+  const empty = await app.inject({ method: 'POST', url: '/api/v1/markdown/render-html', payload: { title: 'Empty', content: blank } })
+  assert.equal(empty.statusCode, 200, empty.body)
+  assert.match(empty.json().html, /<h1 class="document-title">Empty<\/h1>/)
+})
+
 test('summary counts separated edits accurately and bounds work for large rewrites', async () => {
   const { summarizeHistory, historyFingerprint } = await import('../src/domain/history.js')
   const summary = summarizeHistory({ title: 'Same', content: content('a111b222c') }, { title: 'Same', content: content('aX111b222Yc') }, 'idle')

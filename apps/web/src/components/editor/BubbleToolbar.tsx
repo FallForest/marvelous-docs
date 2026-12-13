@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bold, Code, Italic, Link2, Strikethrough, Underline } from 'lucide-react'
+import { Bold, Code, Italic, Link2, MessageCircle, PenLine, Sparkles, Strikethrough, Underline } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
+import ArtIcon from '../ui/ArtIcon'
 import { DURATION } from '../../lib/motion'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 
@@ -9,6 +10,14 @@ type Props = {
   anchor: { left: number; top: number } | null
   onLink: () => void
   onComment: () => void
+  /** Opens the assistant with the current selection quoted, if there is one. */
+  onAskAssistant: () => void
+  /**
+   * Rewrites the current selection with the assistant. Absent when the shell
+   * has no usable AI service, in which case the button is not offered at all
+   * rather than offered and then refused.
+   */
+  onRewrite?: () => void
 }
 
 /**
@@ -25,7 +34,7 @@ function originFor(anchor: { top: number }): 'top' | 'bottom' {
 }
 
 /** Floating formatting menu shown when text is selected, mirroring Feishu's bubble toolbar. */
-export default function BubbleToolbar({ editor, anchor, onLink, onComment }: Props) {
+export default function BubbleToolbar({ editor, anchor, onLink, onComment, onAskAssistant, onRewrite }: Props) {
   const reduced = useReducedMotion()
   /*
    * DocumentEditor clears the anchor on the same tick the selection collapses,
@@ -85,6 +94,39 @@ export default function BubbleToolbar({ editor, anchor, onLink, onComment }: Pro
     {button('行内代码', editor.isActive('code'), () => editor.chain().focus().toggleCode().run(), <Code size={15} />)}
     <span className="bubble-divider" />
     {button('链接', editor.isActive('link'), onLink, <Link2 size={15} />)}
-    <button type="button" className="bubble-btn bubble-comment" title="评论" aria-label="评论选中文本" onMouseDown={(event) => event.preventDefault()} onClick={onComment}><span>评论</span></button>
+    {/*
+     * The excerpt is read from the editor's selection when the click fires, so
+     * the selection has to survive the press that precedes it. Pointer down is
+     * the earliest event a phone sends, and cancelling it is what keeps the
+     * contenteditable from taking focus (and collapsing the range) before this
+     * handler runs; mouse down covers the desktop path for the same reason the
+     * format buttons above do it.
+     */}
+    <button
+      type="button"
+      className="bubble-btn bubble-ask"
+      title="问 AI"
+      aria-label="问 AI：把选中的文字交给文档助手"
+      onPointerDown={(event) => event.preventDefault()}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onAskAssistant}
+    ><span><ArtIcon name="document-assistant" fallback={<Sparkles size={13} />} />问 AI</span></button>
+    {/*
+     * 改写 is icon-only so the bar keeps its width on a narrow screen, where a
+     * third labelled button would push the selection it belongs to off-screen.
+     * It is offered only when the shell passed a rewrite handler, and it is
+     * dropped during the exit beat: clicking it would otherwise restart a
+     * request from a bar that is already disappearing.
+     */}
+    {onRewrite && !leaving && <button
+      type="button"
+      className="bubble-btn"
+      title="AI 改写"
+      aria-label="AI 改写"
+      onPointerDown={(event) => event.preventDefault()}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onRewrite}
+    ><PenLine size={15} /></button>}
+    <button type="button" className="bubble-btn bubble-comment" title="评论" aria-label="评论选中文本" onMouseDown={(event) => event.preventDefault()} onClick={onComment}><span><ArtIcon name="comment" fallback={<MessageCircle size={13} />} />评论</span></button>
   </div>
 }

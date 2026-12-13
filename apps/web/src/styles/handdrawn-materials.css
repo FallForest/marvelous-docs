@@ -1,21 +1,60 @@
 /* Material coverage for real search/admin/dialog/command components. */
 
-/* The newer flat document list uses quiet paper rows rather than dashboard
-   cards. Rounded pencil-like outlines only appear on the row being read. */
-[data-theme='handdrawn'] .document-list-main{border-radius:7px 11px 6px 9px}
-[data-theme='handdrawn'] .document-list-main:hover{
-  background-color:var(--surface-soft);
-  border-color:var(--border-strong);
-  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
-  border-image-slice:64;
-  border-image-width:6px;
-  border-image-repeat:stretch;
+/* All documents share one sheet. The ruled lines stay with the sheet while
+   the sage pencil edge follows either the pointer or keyboard focus. */
+[data-theme='handdrawn'] .document-list-rows{
+  border-image:url('/art/handdrawn-v1/decor/pencil-frame.webp') 64 / 7px stretch;
+  border-radius:12px 8px 13px 9px;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.88),rgba(var(--surface-rgb),.88)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:var(--shadow-card);
 }
-[data-theme='handdrawn'] .document-list-head h1{
-  text-decoration-line:underline;
-  text-decoration-color:var(--tint-sage-line);
-  text-decoration-thickness:3px;
-  text-underline-offset:7px;
+[data-theme='handdrawn'] .document-list-main{border-radius:7px 11px 6px 9px}
+[data-theme='handdrawn'] .document-list-row:not(:last-child) .document-list-main{
+  border-bottom-style:dashed;
+  border-bottom-color:var(--border);
+}
+[data-theme='handdrawn'] .document-list-main .home-card-icon{background:transparent}
+[data-theme='handdrawn'] .document-list-main:has(.document-list-star) .home-card-icon{
+  background:url('/art/handdrawn-v1/decor/marker-yellow.webp') center 85% / 100% 38% no-repeat;
+}
+[data-theme='handdrawn'] .document-list-star{
+  border-radius:45% 52% 47% 55%;
+  background-color:var(--tint-gold-soft);
+  box-shadow:0 0 0 3px var(--tint-gold-soft);
+}
+[data-theme='handdrawn'] .document-list-main:is(:hover,:focus-visible){
+  background-color:var(--tint-sage-softer);
+  border-image:url('/art/handdrawn-v1/decor/pencil-frame.webp') 64 / 6px stretch;
+  box-shadow:inset 3px 0 0 var(--tint-sage-line);
+}
+[data-theme='handdrawn'] .document-list-main:focus-visible{outline-offset:-2px}
+/* One written title per sheet: a marker stroke behind the page name, and the
+   eyebrow above it set like a margin label rather than a web badge. The type
+   scale and pseudo-element boxes live in layout.css; only the ink is painted. */
+[data-theme='handdrawn'] :is(.document-list-head,.search-hero,.admin-topbar,.folder-overview-head) h1{
+  color:var(--text);
+  text-decoration:none;
+}
+[data-theme='handdrawn'] :is(.document-list-head,.search-hero,.admin-topbar,.folder-overview-head) h1::after{
+  background:url('/art/handdrawn-v1/decor/marker-yellow.webp') center / 100% 100% no-repeat;
+  opacity:.8;
+  animation:handdrawn-marker-draw var(--duration-slow) var(--ease-decelerate) backwards;
+}
+[data-theme='handdrawn'] .eyebrow{color:var(--accent-strong)}
+[data-theme='handdrawn'] .eyebrow::before{background:var(--accent)}
+[data-theme='handdrawn'] .admin-member-row{border-bottom-style:dashed}
+[data-theme='handdrawn'] .admin-topbar{
+  background-color:var(--surface);
+  background-image:
+    url('/art/handdrawn-v1/decor/pencil-rule.webp'),
+    linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),
+    url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-position:center bottom,center,center;
+  background-size:100% 2px,auto,768px;
+  background-repeat:no-repeat,no-repeat,repeat;
+  border-bottom-color:transparent;
 }
 
 /* A transparent AI graphite perimeter, sliced into corners and edges so it
@@ -35,8 +74,22 @@
 [data-theme='handdrawn'] .search-page{background-color:var(--surface-muted);background-image:none}
 [data-theme='handdrawn'] :is(.search-scope,.command-scope) button{border-color:var(--border-strong);border-radius:7px 10px 6px 9px;background:var(--surface);color:var(--text-secondary)}
 [data-theme='handdrawn'] :is(.search-scope,.command-scope) button.active{background:var(--tint-sage-soft);color:var(--text);border-color:var(--accent);box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.09)}
-[data-theme='handdrawn'] .search-hit{border-color:var(--border-strong);border-radius:9px 13px 8px 11px;box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.06)}
-[data-theme='handdrawn'] .search-hit:hover{background:var(--surface-soft);border-color:var(--accent)}
+[data-theme='handdrawn'] .search-hit{
+  border-color:var(--border-strong);
+  border-radius:9px 13px 8px 11px;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.92),rgba(var(--surface-rgb),.92)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.06);
+}
+[data-theme='handdrawn'] .search-hit:hover{
+  background-color:var(--surface-soft);
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:6px;
+  border-image-repeat:stretch;
+}
 [data-theme='handdrawn'] .search-hit:active{background:var(--surface-selected)}
 [data-theme='handdrawn'] .search-hit .home-card-icon{background:transparent}
 [data-theme='handdrawn'] .search-hit-copy b{color:var(--text)}
@@ -46,9 +99,31 @@
 [data-theme='handdrawn'] .admin-sidebar .brand-mark{background:transparent;box-shadow:none}
 [data-theme='handdrawn'] .admin-sidebar-title b{color:var(--text)}
 [data-theme='handdrawn'] .admin-back{border-color:var(--border-strong);border-radius:8px 11px 7px 10px;box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.08)}
-[data-theme='handdrawn'] .admin-topbar{background:var(--surface);border-bottom-color:var(--border-strong)}
-[data-theme='handdrawn'] .admin-section{border-color:var(--border-strong);border-radius:10px 14px 8px 12px;box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.07)}
-[data-theme='handdrawn'] .admin-section-head{border-bottom-color:var(--border)}
+[data-theme='handdrawn'] .admin-section{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:7px;
+  border-image-repeat:stretch;
+  border-radius:10px 14px 8px 12px;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.07);
+}
+[data-theme='handdrawn'] .admin-section-head{
+  border-bottom-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-position:center bottom;
+  background-size:100% 2px;
+  background-repeat:no-repeat;
+}
+[data-theme='handdrawn'] .admin-member-row .avatar,
+[data-theme='handdrawn'] .admin-sidebar-footer .avatar{
+  border-color:transparent;
+  background:transparent url('/art/handdrawn-v1/decor/avatar-badge.webp') center / contain no-repeat;
+  color:var(--text);
+}
 [data-theme='handdrawn'] .admin-member-row{border-radius:0}
 [data-theme='handdrawn'] .admin-sidebar-footer{border-top-color:var(--border-strong);background:transparent}
 [data-theme='handdrawn'] .admin-sidebar-footer .profile-row{background:transparent}
@@ -56,17 +131,40 @@
 [data-theme='handdrawn'] .role-badge{border-radius:6px 8px 5px 7px}
 
 /* Commands, popover rows and keyboard caps share the stationery language. */
-[data-theme='handdrawn'] .command-palette{border-color:var(--border-strong);background:var(--surface);border-radius:12px 16px 10px 14px;backdrop-filter:none;-webkit-backdrop-filter:none}
-[data-theme='handdrawn'] .command-input{border-bottom-color:var(--border-strong)}
+[data-theme='handdrawn'] .command-palette{
+  border-color:transparent;
+  border-image-source:url('/art/handdrawn-v1/decor/pencil-frame.webp');
+  border-image-slice:64;
+  border-image-width:8px;
+  border-image-repeat:stretch;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.9),rgba(var(--surface-rgb),.9)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  border-radius:12px 16px 10px 14px;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+[data-theme='handdrawn'] .command-input{
+  border-bottom-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-position:center bottom;
+  background-size:100% 2px;
+  background-repeat:no-repeat;
+}
 [data-theme='handdrawn'] .command-scope{background:var(--surface-muted)}
 [data-theme='handdrawn'] .command-list>button{border-radius:8px 12px 7px 10px}
 [data-theme='handdrawn'] .command-list>button.active{color:var(--text);background:var(--accent-soft);box-shadow:none;background-image:url('/art/handdrawn-v1/decor/marker-sage.webp');background-repeat:no-repeat;background-size:100% 100%}
-[data-theme='handdrawn'] .command-footer{background:var(--surface-muted);border-top-color:var(--border-strong)}
+[data-theme='handdrawn'] .command-footer{
+  background-color:var(--surface-muted);
+  border-top-color:transparent;
+  background-image:url('/art/handdrawn-v1/decor/pencil-rule.webp');
+  background-position:center top;
+  background-size:100% 2px;
+  background-repeat:no-repeat;
+}
 [data-theme='handdrawn'] :is(.command-palette,.modal-panel,.sidebar) kbd{background:var(--surface-soft);border-radius:4px 6px 3px 5px;box-shadow:0 1px 0 rgba(var(--shadow-rgb),.1)}
 [data-theme='handdrawn'] .popover .menu-item{border-radius:7px 10px 6px 8px}
 [data-theme='handdrawn'] .popover .menu-item:hover{background:var(--tint-sage-softer)}
 [data-theme='handdrawn'] .popover .menu-heading{color:var(--text)}
-[data-theme='handdrawn'] .theme-menu .theme-dot{border-radius:4px 6px 3px 5px}
 
 /* Dialog internals are part of the skin, including native role selectors. */
 [data-theme='handdrawn'] :is(.modal-icon,.invite-icon,.version-modal-icon,.move-icon){border-radius:8px 12px 6px 10px;background:var(--tint-sage-soft);color:var(--accent-strong)}
@@ -79,7 +177,7 @@
 [data-theme='handdrawn'] .shortcut-list kbd{border-color:var(--border-strong);background:var(--surface-muted);border-radius:4px 6px 3px 5px;box-shadow:0 1px 0 rgba(var(--shadow-rgb),.1)}
 
 /* Optional template catalogue and split creation control: material only. */
-[data-theme='handdrawn'] .sidebar .creation-split{background:var(--tint-sage-soft);border-radius:5px 8px 6px 7px;box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.055)}
+[data-theme='handdrawn'] .sidebar .creation-split{background:var(--tint-sage-soft);border-radius:8px 11px 9px 7px;box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.055)}
 [data-theme='handdrawn'] .template-library{background:var(--surface) url('/art/handdrawn-v1/textures/paper-ivory.webp') center / 768px;border-radius:10px 15px 9px 13px;box-shadow:3px 5px 0 rgba(var(--shadow-rgb),.1)}
 [data-theme='handdrawn'] .template-library-card{background:var(--tint-sage-softer);border-radius:7px 11px 6px 9px;box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.04)}
 [data-theme='handdrawn'] .template-library-card:hover{background:var(--surface-selected)}
@@ -91,20 +189,6 @@
 [data-theme='handdrawn'] .document-info-list dt{color:var(--text-muted)}
 [data-theme='handdrawn'] .document-info-list dd{color:var(--text)}
 
-/* The flat list stays scannable, with a warm index-card tint for the actual
-   favourites and a pencil edge under the pointer. */
-[data-theme='handdrawn'] .document-list-main{
-  background-color:rgba(var(--surface-rgb),.55);
-  border-color:var(--border-subtle);
-  box-shadow:0 1px 0 rgba(var(--shadow-rgb),.025);
-}
-[data-theme='handdrawn'] .document-list-main:has(.document-list-star){
-  background:linear-gradient(100deg,var(--tint-gold-soft),rgba(var(--surface-rgb),.65) 70%);
-  border-color:var(--warning-line);
-}
-[data-theme='handdrawn'] .document-list-main:has(.document-list-star) .document-list-copy b{color:var(--tint-gold-ink)}
-[data-theme='handdrawn'] .document-list-main:hover{background-color:var(--surface-selected);box-shadow:inset 3px 0 0 var(--tint-sage-line),1px 2px 0 rgba(var(--shadow-rgb),.05)}
-[data-theme='handdrawn'] .document-list-star{border-radius:45% 52% 47% 55%;background-color:var(--tint-gold-soft);box-shadow:0 0 0 3px var(--tint-gold-soft)}
 [data-theme='handdrawn'] .document-info-head{
   border-bottom-color:transparent;
   background:url('/art/handdrawn-v1/decor/pencil-rule.webp') center bottom / 100% 2px no-repeat;
@@ -112,3 +196,15 @@
 [data-theme='handdrawn'] .document-info-list>div:nth-child(even){background-color:rgba(var(--sage-rgb),.035)}
 [data-theme='handdrawn'] .document-info-list>div{border-bottom-style:dashed}
 [data-theme='handdrawn'] .document-info-id{background-color:var(--surface-muted);border-radius:3px 6px 2px 5px;color:var(--accent-strong)}
+
+@media(prefers-reduced-motion:reduce){
+  [data-theme='handdrawn'] :is(.document-list-head,.search-hero,.admin-topbar,.folder-overview-head) h1::after{animation:none}
+}
+@media(forced-colors:active){
+  [data-theme='handdrawn'] :is(.admin-section,.command-palette,.search-hit,.search-hit:hover,.document-list-rows,.document-list-main:is(:hover,:focus-visible)){border-image:none;border-color:CanvasText;box-shadow:none}
+  [data-theme='handdrawn'] .document-list-rows,
+  [data-theme='handdrawn'] .document-list-main:has(.document-list-star) .home-card-icon{background-image:none}
+  [data-theme='handdrawn'] .document-list-star .art-icon-image{display:none}
+  [data-theme='handdrawn'] .document-list-star .art-icon-fallback{display:inline-flex;color:ButtonText}
+  [data-theme='handdrawn'] :is(.admin-member-row .avatar,.admin-sidebar-footer .avatar){background:Canvas;color:CanvasText;border-color:CanvasText}
+}

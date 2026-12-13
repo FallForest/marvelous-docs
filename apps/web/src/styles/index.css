@@ -18,8 +18,13 @@
  *   pages       home, folder, search, palette, login, admin
  *   layout      both appearances share this geometry; the skins below only paint
  *   handdrawn*  the drawn skin: navigation, content, controls, materials,
- *               writing, editor chrome - each paints one earlier layer
+ *               writing, editor chrome, AI sub-surfaces - each paints one
+ *               earlier layer
  *   history     version timeline, day grouping and diff geometry
+ *   assistant   native AI dialog, conversation reading column, image/game and
+ *               validated inline visual figures (last: it owns a modal surface)
+ *   handdrawn-ai  paper, pencil and entry motion for the dialogs the assistant
+ *               opens (after assistant so it may paint its surfaces)
  *
  * A new file belongs in an existing layer; if it needs a new layer, add it
  * here and to docs/STRUCTURE.md in the same change.
@@ -63,3 +68,5 @@
 @import './handdrawn-collaboration.css';
 @import './handdrawn-shared.css';
 @import './handdrawn-feedback.css';
+@import './assistant.css';
+@import './handdrawn-ai.css';

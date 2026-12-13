@@ -1,0 +1,379 @@
+/* AI image annotation picker — rendered inside the AI image mask dialog.
+   Markup contract:
+     .ai-image-annotation
+       .ai-image-annotation-hint
+       .ai-image-annotation-content
+         button.ai-image-annotation-stage > img + .ai-image-annotation-pin[style*="left/top"]
+         .ai-image-annotation-notes > .ai-image-annotation-note > textarea + controls
+       .ai-image-annotation-actions > button.primary
+   All colours/spacing come from theme variables. */
+
+.ai-image-annotation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  color: var(--text);
+  font: inherit;
+}
+
+.ai-image-annotation *,
+.ai-image-annotation *::before,
+.ai-image-annotation *::after {
+  box-sizing: border-box;
+}
+
+/* ---- layout: stage + notes -------------------------------------------- */
+
+.ai-image-annotation-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(200px, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ai-image-annotation-content > * {
+  min-width: 0;
+}
+
+/* ---- stage ------------------------------------------------------------ */
+
+/* A native <button> so the image surface is clickable, focusable and
+   keyboard-activatable. It must hug the bitmap exactly: no padding, no
+   intrinsic min-height, no line-box slack. */
+.ai-image-mask-dialog .ai-image-annotation-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: inherit;
+  font: inherit;
+  line-height: 0;
+  cursor: crosshair;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ai-image-mask-dialog .ai-image-annotation-stage:hover {
+  filter: brightness(1.02);
+}
+
+.ai-image-mask-dialog .ai-image-annotation-stage:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.ai-image-mask-dialog .ai-image-annotation-stage:disabled,
+.ai-image-mask-dialog .ai-image-annotation-stage[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.ai-image-mask-dialog .ai-image-annotation-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ---- numbered pins ---------------------------------------------------- */
+
+/* Positioned from inline left/top percentages (raw, unrounded) with the
+   translate centring the anchor on the click point. The anchor carries the
+   stroke-sized ring; pointer-events:none keeps clicks landing on the stage. */
+.ai-image-mask-dialog .ai-image-annotation-pin-anchor {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  margin: 0;
+  border: 1px dashed var(--accent-strong);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ai-image-mask-dialog .ai-image-annotation-pin {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  margin: 0;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--accent-strong);
+  color: var(--text-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: 0 0 0 1px var(--accent-strong);
+}
+
+/* ---- notes list ------------------------------------------------------- */
+
+.ai-image-annotation-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-height: 480px;
+  margin: 0;
+  padding: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overscroll-behavior: contain;
+}
+
+.ai-image-annotation-notes:empty {
+  display: none;
+}
+
+.ai-image-annotation-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ai-image-annotation-empty small {
+  font-size: inherit;
+  color: inherit;
+}
+
+.ai-image-annotation-note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ai-image-annotation-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---- one note --------------------------------------------------------- */
+
+.ai-image-annotation-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.ai-image-annotation-note > label,
+.ai-image-annotation-note-label,
+.ai-image-annotation-note > span {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ai-image-annotation-note textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 10px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ai-image-annotation-note textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.ai-image-annotation-note textarea:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 1px;
+  border-color: var(--accent-strong);
+}
+
+.ai-image-annotation-note textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* controls: the per-note remove / reset buttons */
+.ai-image-annotation-note button {
+  align-self: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.ai-image-annotation-note button:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
+}
+
+.ai-image-annotation-note button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 1px;
+}
+
+.ai-image-annotation-note button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---- footer actions --------------------------------------------------- */
+
+.ai-image-annotation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ai-image-annotation-actions button {
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ai-image-annotation-actions button:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+}
+
+.ai-image-annotation-actions button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.ai-image-annotation-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* primary / confirm */
+.ai-image-annotation-actions .primary,
+.ai-image-annotation-actions [data-variant='primary'],
+.ai-image-annotation-actions button:last-child {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: var(--text-on-accent);
+}
+
+.ai-image-annotation-actions .primary:hover:not(:disabled),
+.ai-image-annotation-actions [data-variant='primary']:hover:not(:disabled),
+.ai-image-annotation-actions button:last-child:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+/* ---- hint ------------------------------------------------------------- */
+
+.ai-image-annotation-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ---- responsive ------------------------------------------------------- */
+
+@media (max-width: 680px) {
+  .ai-image-annotation {
+    padding: 12px;
+  }
+
+  .ai-image-annotation-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ai-image-annotation-notes {
+    max-height: 240px;
+  }
+
+  .ai-image-annotation-actions {
+    justify-content: stretch;
+  }
+
+  .ai-image-annotation-actions button {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .ai-image-mask-dialog .ai-image-annotation-pin {
+    min-width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-image-mask-dialog .ai-image-annotation-stage,
+  .ai-image-annotation-actions button {
+    transition: none;
+  }
+}

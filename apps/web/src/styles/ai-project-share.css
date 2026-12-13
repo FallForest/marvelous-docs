@@ -1,0 +1,151 @@
+/*
+ * AI project share ("分享项目"): extra styles for the .ai-project-dialog shell.
+ * Theme tokens only; native 36px controls; labels truncate or wrap.
+ */
+
+.ai-project-share__members {
+  max-height: min(48vh, 380px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ai-project-share__member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ai-project-share__identity {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-project-share__identity > :is(strong, span) {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ai-project-share__identity > :is(strong, .ai-project-share__name) {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.ai-project-share__identity > span:not(.ai-project-share__name) {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.ai-project-share__role {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ai-project-share__actions,
+.ai-project-share__invite {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-project-share__actions :is(button, select),
+.ai-project-share__invite :is(button, select) {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Close / leave buttons have no dialog class of their own: give them the
+ * shared token surface instead of the native gray control. */
+.ai-project-share .ai-project-dialog__header > button,
+.ai-project-share .ai-project-dialog__footer > button,
+.ai-project-share .ai-project-dialog__footer-actions > button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.ai-project-share .ai-project-dialog__header > button:hover,
+.ai-project-share .ai-project-dialog__footer > button:hover,
+.ai-project-share .ai-project-dialog__footer-actions > button:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.ai-project-share .ai-project-dialog__header > button:focus-visible,
+.ai-project-share .ai-project-dialog__footer > button:focus-visible,
+.ai-project-share .ai-project-dialog__footer-actions > button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ai-project-share__member :focus-visible,
+.ai-project-share__invite :focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.ai-project-share__error,
+.ai-project-share__empty {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+.ai-project-share__error { border-color: var(--danger); color: var(--danger); }
+.ai-project-share__empty { padding: 20px 12px; text-align: center; color: var(--text-muted); }
+
+@media (max-width: 560px) {
+  .ai-project-share__member { flex-wrap: wrap; align-items: flex-start; }
+  .ai-project-share__identity { flex-basis: 100%; }
+  .ai-project-share__identity > :is(strong, .ai-project-share__name) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ai-project-share__role { align-self: flex-start; }
+  .ai-project-share__actions { width: 100%; }
+  .ai-project-share .ai-project-dialog__footer-actions { width: 100%; }
+  .ai-project-share .ai-project-dialog__footer-actions > button { width: 100%; }
+}

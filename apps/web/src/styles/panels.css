@@ -66,6 +66,22 @@
 }
 
 /* ── 2. panel chrome ───────────────────────────────────────────── */
+.panel-intro>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.comment-filter-toggle{
+  display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 8px;
+  border:1px solid var(--border);border-radius:var(--radius-pill);
+  background:var(--surface);color:var(--text-secondary);font-size:11px;font-weight:500;
+  cursor:pointer;flex:0 0 auto;transition:var(--transition-colors);
+}
+.comment-filter-toggle:hover{background:var(--surface-muted);color:var(--text)}
+.comment-filter-toggle.is-active{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+.comment-filter-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.comment-filters-drawer{
+  display:flex;flex-direction:column;gap:6px;padding:0 15px 10px;
+  border-bottom:1px solid var(--border-subtle);
+  animation:motion-disclose var(--duration-fast) var(--ease-standard) backwards;
+}
+.comment-filters-drawer .comment-filter{padding:0}
 .panel-intro-actions{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted)}
 .panel-intro-actions .icon-btn{width:22px;height:22px}
 /* the tab strip is chrome that sits over the scrolling body */

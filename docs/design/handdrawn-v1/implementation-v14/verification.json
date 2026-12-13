@@ -11,16 +11,16 @@
         ".home-empty": {
           "tag": "DIV",
           "box": [
-            92.5,
-            309,
-            1080,
+            212.5,
+            341,
+            840,
             94
           ],
           "background": "none",
           "backgroundColor": "rgb(252, 252, 253)",
           "border": "1px dashed rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "7px",
+          "borderRadius": "10px",
           "shadow": "none",
           "backdrop": "none",
           "color": "rgb(95, 102, 115)",
@@ -32,8 +32,8 @@
         ".home-empty .art-icon": {
           "tag": "SPAN",
           "box": [
-            552.5,
-            342,
+            548.5,
+            374,
             28,
             28
           ],
@@ -63,19 +63,19 @@
         ".home-empty": {
           "tag": "DIV",
           "box": [
-            92.5,
-            309,
-            1080,
+            212.5,
+            341,
+            840,
             94
           ],
-          "background": "none",
-          "backgroundColor": "rgb(252, 250, 243)",
-          "border": "1px dashed rgb(170, 165, 143)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(251, 246, 232)",
+          "border": "1px dashed rgb(140, 134, 104)",
           "borderImage": "none",
-          "borderRadius": "10px 8px 11px 7px",
-          "shadow": "none",
+          "borderRadius": "11px 8px 12px 7px",
+          "shadow": "rgba(43, 45, 36, 0.1) 2px 3px 0px 0px, rgba(43, 45, 36, 0.06) 0px 2px 8px 0px",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -84,19 +84,19 @@
         ".home-empty .art-icon": {
           "tag": "SPAN",
           "box": [
-            552.5,
-            342,
+            548.5,
+            374,
             28,
             28
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(106, 107, 92)",
+          "border": "0px none rgb(95, 98, 79)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -121,7 +121,7 @@
             900
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 248, 250)",
+          "backgroundColor": "rgb(247, 249, 251)",
           "border": "",
           "borderImage": "none",
           "borderRadius": "0px",
@@ -163,7 +163,7 @@
             40
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
+          "backgroundColor": "rgb(254, 240, 237)",
           "border": "1px solid rgba(0, 0, 0, 0)",
           "borderImage": "none",
           "borderRadius": "7px",
@@ -193,14 +193,14 @@
             278,
             900
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(248, 245, 236)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(243, 237, 220)",
           "border": "",
           "borderImage": "none",
           "borderRadius": "0px",
-          "shadow": "rgba(53, 54, 48, 0.024) -3px 0px 0px 0px inset",
+          "shadow": "rgba(43, 45, 36, 0.024) -3px 0px 0px 0px inset",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -214,14 +214,14 @@
             14,
             14
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/icons/check-filled.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-filled.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "0px none rgba(0, 0, 0, 0)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -236,13 +236,13 @@
             40
           ],
           "background": "none",
-          "backgroundColor": "rgb(230, 234, 219)",
-          "border": "1px solid rgba(82, 100, 66, 0.2)",
+          "backgroundColor": "rgb(228, 234, 210)",
+          "border": "1px solid rgba(75, 102, 54, 0.22)",
           "borderImage": "none",
           "borderRadius": "8px 11px 9px 7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -267,11 +267,11 @@
             360
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.72)",
+          "backgroundColor": "rgba(255, 255, 255, 0.85)",
           "border": "1px solid rgb(213, 217, 224)",
           "borderImage": "none",
           "borderRadius": "10px",
-          "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+          "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
           "backdrop": "blur(20px) saturate(1.8)",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -288,7 +288,7 @@
             34
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
+          "backgroundColor": "rgb(254, 240, 237)",
           "border": "0px none rgb(31, 41, 55)",
           "borderImage": "none",
           "borderRadius": "6px",
@@ -340,13 +340,13 @@
             360
           ],
           "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/menu-paper.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/menu-paper.webp\")",
           "borderRadius": "9px 12px 8px 10px",
-          "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+          "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "flex",
@@ -360,14 +360,14 @@
             253,
             34
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "6px 9px 5px 8px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -381,7 +381,7 @@
             850,
             1
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-rule.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-rule.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "",
           "borderImage": "none",
@@ -410,14 +410,14 @@
             410,
             110,
             460,
-            136.25
+            138.25
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "13px",
-          "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+          "borderRadius": "14px",
+          "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
           "backdrop": "none",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -430,11 +430,11 @@
           "box": [
             435,
             185.25,
-            76,
-            36
+            78,
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "5px",
@@ -449,13 +449,13 @@
         ".secondary-btn:disabled": {
           "tag": "BUTTON",
           "box": [
-            521,
+            523,
             185.25,
-            70,
-            36
+            76,
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "5px",
@@ -470,16 +470,16 @@
         ".btn-danger:disabled": {
           "tag": "BUTTON",
           "box": [
-            601,
+            609,
             185.25,
             52,
-            36
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "0px none rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "6px",
+          "borderRadius": "7px",
           "shadow": "none",
           "backdrop": "none",
           "color": "rgb(75, 85, 99)",
@@ -504,16 +504,16 @@
             410,
             110,
             460,
-            136.25
+            138.25
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
-          "borderRadius": "12px 16px 10px 14px",
-          "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgb(140, 134, 104)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderRadius": "13px 17px 11px 15px",
+          "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-sheet-in",
           "display": "flex",
@@ -524,17 +524,17 @@
           "box": [
             435,
             185.25,
-            76,
-            36
+            78,
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "1px solid rgb(216, 211, 194)",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "1px solid rgb(203, 195, 168)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "9px 12px 8px 11px / 10px 8px 12px 9px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -543,19 +543,19 @@
         ".secondary-btn:disabled": {
           "tag": "BUTTON",
           "box": [
-            521,
+            523,
             185.25,
-            70,
-            36
+            76,
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "1px solid rgb(216, 211, 194)",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "1px solid rgb(203, 195, 168)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "9px 12px 8px 11px / 10px 8px 12px 9px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -564,19 +564,19 @@
         ".btn-danger:disabled": {
           "tag": "BUTTON",
           "box": [
-            601,
+            609,
             185.25,
             52,
-            36
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "0px none rgb(216, 211, 194)",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "0px none rgb(203, 195, 168)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "8px 11px 7px 10px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -596,9 +596,9 @@
           "tag": "SECTION",
           "box": [
             330.796875,
-            201.28125,
-            872.40625,
-            259.390625
+            204.1875,
+            857.40625,
+            257.390625
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -617,8 +617,8 @@
           "tag": "DIV",
           "box": [
             331.796875,
-            586.0625,
-            870.40625,
+            824.25,
+            855.40625,
             88
           ],
           "background": "none",
@@ -638,18 +638,18 @@
           "tag": "DIV",
           "box": [
             353.796875,
-            606.0625,
+            844.25,
             48,
             48
           ],
           "background": "none",
           "backgroundColor": "rgb(251, 237, 233)",
-          "border": "0px none rgb(192, 83, 63)",
+          "border": "0px none rgb(220, 95, 70)",
           "borderImage": "none",
           "borderRadius": "7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(192, 83, 63)",
+          "color": "rgb(220, 95, 70)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -659,8 +659,8 @@
           "tag": "B",
           "box": [
             414.796875,
-            607.359375,
-            704.40625,
+            845.546875,
+            686.40625,
             20
           ],
           "background": "none",
@@ -679,8 +679,8 @@
         ".role-badge": {
           "tag": "SPAN",
           "box": [
-            1126.203125,
-            327.671875,
+            1111.203125,
+            328.578125,
             54,
             29
           ],
@@ -700,7 +700,7 @@
         ".admin-status": {
           "tag": "SPAN",
           "box": [
-            1135.203125,
+            1120.203125,
             34,
             68,
             24
@@ -721,17 +721,17 @@
         ".notice-toast": {
           "tag": "DIV",
           "box": [
-            1028,
+            1013,
             836.609375,
             230,
             41.390625
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.72)",
+          "backgroundColor": "rgba(255, 255, 255, 0.85)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "13px",
-          "shadow": "rgba(17, 24, 39, 0.16) 0px 10px 26px 0px",
+          "borderRadius": "14px",
+          "shadow": "rgba(17, 24, 39, 0.18) 0px 12px 28px 0px",
           "backdrop": "blur(20px) saturate(1.8)",
           "color": "rgb(75, 85, 99)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -753,18 +753,18 @@
           "tag": "SECTION",
           "box": [
             330.796875,
-            201.28125,
-            872.40625,
-            259.390625
+            204.1875,
+            857.40625,
+            257.390625
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "none",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgba(0, 0, 0, 0)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "10px 14px 8px 12px",
-          "shadow": "rgba(53, 54, 48, 0.07) 2px 3px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.07) 2px 3px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "block",
@@ -774,18 +774,18 @@
           "tag": "DIV",
           "box": [
             331.796875,
-            586.0625,
-            870.40625,
+            824.25,
+            855.40625,
             88
           ],
-          "background": "linear-gradient(100deg, rgb(250, 234, 226), rgba(0, 0, 0, 0))",
+          "background": "linear-gradient(100deg, rgb(248, 229, 218), rgba(0, 0, 0, 0))",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
-          "shadow": "rgb(231, 197, 182) 3px 0px 0px 0px inset",
+          "shadow": "rgb(227, 189, 169) 3px 0px 0px 0px inset",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -795,18 +795,18 @@
           "tag": "DIV",
           "box": [
             353.796875,
-            606.0625,
+            844.25,
             48,
             48
           ],
           "background": "none",
-          "backgroundColor": "rgb(250, 234, 226)",
-          "border": "0px none rgb(166, 66, 53)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(163, 59, 44)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(166, 66, 53)",
+          "color": "rgb(163, 59, 44)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -816,18 +816,18 @@
           "tag": "B",
           "box": [
             414.796875,
-            607.359375,
-            704.40625,
+            845.546875,
+            686.40625,
             20
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(139, 53, 43)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(139, 53, 43)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -836,19 +836,19 @@
         ".role-badge": {
           "tag": "SPAN",
           "box": [
-            1126.203125,
-            327.671875,
+            1111.203125,
+            328.578125,
             54,
             29
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 239, 215)",
-          "border": "1px solid rgb(170, 165, 143)",
+          "backgroundColor": "rgb(247, 236, 208)",
+          "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
           "borderRadius": "6px 8px 5px 7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(107, 85, 37)",
+          "color": "rgb(93, 74, 31)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -857,19 +857,19 @@
         ".admin-status": {
           "tag": "SPAN",
           "box": [
-            1135.203125,
+            1120.203125,
             34,
             68,
             24
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(101, 105, 88)",
+          "border": "0px none rgb(82, 86, 63)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(101, 105, 88)",
+          "color": "rgb(82, 86, 63)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -878,19 +878,19 @@
         ".notice-toast": {
           "tag": "DIV",
           "box": [
-            1028,
+            1013,
             836.609375,
             230,
             41.390625
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.88), rgba(255, 254, 249, 0.88)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.13) 2px 3px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.15) 3px 4px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "flex",
@@ -916,12 +916,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(192, 83, 63)",
+          "border": "0px none rgb(220, 95, 70)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(192, 83, 63)",
+          "color": "rgb(220, 95, 70)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "none",
@@ -930,19 +930,19 @@
         ".admin-update-icon svg": {
           "tag": "svg",
           "box": [
-            354.8990478515625,
-            607.1646728515625,
-            45.795654296875,
-            45.795654296875
+            354.9920654296875,
+            845.4451904296875,
+            45.609619140625,
+            45.609619140625
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(192, 83, 63)",
+          "border": "0px none rgb(220, 95, 70)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(192, 83, 63)",
+          "color": "rgb(220, 95, 70)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -952,8 +952,8 @@
           "tag": "B",
           "box": [
             414.796875,
-            607.359375,
-            765.40625,
+            845.546875,
+            750.40625,
             20
           ],
           "background": "none",
@@ -982,19 +982,19 @@
         ".admin-update-icon img": {
           "tag": "IMG",
           "box": [
-            354.92462158203125,
-            607.1902465820312,
-            45.7445068359375,
-            45.7445068359375
+            354.99212646484375,
+            845.4452514648438,
+            45.6094970703125,
+            45.6094970703125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(82, 100, 66)",
+          "border": "0px none rgb(75, 102, 54)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(82, 100, 66)",
+          "color": "rgb(75, 102, 54)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1010,12 +1010,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(82, 100, 66)",
+          "border": "0px none rgb(75, 102, 54)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(82, 100, 66)",
+          "color": "rgb(75, 102, 54)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "inline",
@@ -1025,18 +1025,18 @@
           "tag": "B",
           "box": [
             414.796875,
-            607.359375,
-            765.40625,
+            845.546875,
+            750.40625,
             20
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(66, 82, 55)",
+          "border": "0px none rgb(57, 80, 42)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(66, 82, 55)",
+          "color": "rgb(57, 80, 42)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1056,9 +1056,9 @@
           "tag": "DIV",
           "box": [
             641.1875,
-            165.328125,
+            164.328125,
             410,
-            569.328125
+            571.328125
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -1077,7 +1077,7 @@
           "tag": "INPUT",
           "box": [
             679.1875,
-            398.265625,
+            397.265625,
             334,
             44
           ],
@@ -1098,9 +1098,9 @@
           "tag": "DIV",
           "box": [
             679.1875,
-            544.265625,
+            543.265625,
             334,
-            32
+            34
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 242, 239)",
@@ -1119,9 +1119,9 @@
           "tag": "DIV",
           "box": [
             641.1875,
-            165.328125,
+            164.328125,
             410,
-            569.328125
+            571.328125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1150,18 +1150,18 @@
           "tag": "DIV",
           "box": [
             641.1875,
-            165.328125,
+            164.328125,
             410,
-            569.328125
+            571.328125
           ],
           "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "none",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgba(0, 0, 0, 0)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "13px 9px 12px 8px",
-          "shadow": "rgba(53, 54, 48, 0.09) 4px 5px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.1) 5px 6px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "block",
@@ -1171,18 +1171,18 @@
           "tag": "INPUT",
           "box": [
             679.1875,
-            398.265625,
+            397.265625,
             334,
             44
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "none",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgba(0, 0, 0, 0)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "7px 5px 8px 6px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1192,18 +1192,18 @@
           "tag": "DIV",
           "box": [
             679.1875,
-            544.265625,
+            543.265625,
             334,
-            32
+            34
           ],
           "background": "none",
-          "backgroundColor": "rgb(250, 234, 226)",
-          "border": "0px none rgb(139, 53, 43)",
+          "backgroundColor": "rgb(248, 229, 218)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
-          "borderRadius": "4px",
-          "shadow": "none",
+          "borderRadius": "7px 10px 6px 9px",
+          "shadow": "rgb(227, 189, 169) 3px 0px 0px 0px inset",
           "backdrop": "none",
-          "color": "rgb(139, 53, 43)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-disclose",
           "display": "flex",
@@ -1213,18 +1213,18 @@
           "tag": "DIV",
           "box": [
             641.1875,
-            165.328125,
+            164.328125,
             410,
-            569.328125
+            571.328125
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "13px 9px 12px 8px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1243,10 +1243,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            690.7521362304688,
-            587.8302612304688,
-            17.8707275390625,
-            17.8707275390625
+            690.5816040039062,
+            587.6597290039062,
+            18.2117919921875,
+            18.2117919921875
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1270,7 +1270,7 @@
             44
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "5px",
@@ -1295,10 +1295,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            690.5531005859375,
-            587.6312255859375,
-            18.268798828125,
-            18.268798828125
+            690.5817260742188,
+            587.6598510742188,
+            18.2115478515625,
+            18.2115478515625
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1307,7 +1307,7 @@
           "borderRadius": "50%",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-spin",
           "display": "block",
@@ -1322,13 +1322,13 @@
             44
           ],
           "background": "none",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "1px solid rgb(216, 211, 194)",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "1px solid rgb(203, 195, 168)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "9px 12px 8px 11px / 10px 8px 12px 9px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -1369,18 +1369,18 @@
           "tag": "BUTTON",
           "box": [
             92.5,
-            168.484375,
-            56,
+            174.28125,
+            52,
             34
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
+          "backgroundColor": "rgb(254, 240, 237)",
           "border": "1px solid rgb(230, 201, 191)",
           "borderImage": "none",
           "borderRadius": "14px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(168, 71, 58)",
+          "color": "rgb(201, 77, 53)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1390,7 +1390,7 @@
           "tag": "BUTTON",
           "box": [
             92.5,
-            227.484375,
+            233.28125,
             1080,
             84
           ],
@@ -1410,8 +1410,8 @@
         ".search-hit .art-icon": {
           "tag": "SPAN",
           "box": [
-            113.5,
-            249.484375,
+            111.5,
+            255.28125,
             36,
             40
           ],
@@ -1447,13 +1447,13 @@
             900
           ],
           "background": "none",
-          "backgroundColor": "rgb(248, 245, 236)",
-          "border": "0px none rgb(53, 54, 48)",
+          "backgroundColor": "rgb(243, 237, 220)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1463,18 +1463,18 @@
           "tag": "BUTTON",
           "box": [
             92.5,
-            168.484375,
-            56,
+            174.28125,
+            52,
             34
           ],
           "background": "none",
-          "backgroundColor": "rgb(220, 228, 206)",
-          "border": "1px solid rgb(82, 100, 66)",
+          "backgroundColor": "rgb(221, 230, 199)",
+          "border": "1px solid rgb(75, 102, 54)",
           "borderImage": "none",
           "borderRadius": "7px 10px 6px 9px",
-          "shadow": "rgba(53, 54, 48, 0.09) 1px 2px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.09) 1px 2px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1484,18 +1484,18 @@
           "tag": "BUTTON",
           "box": [
             92.5,
-            227.484375,
+            233.28125,
             1080,
             84
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.92), rgba(255, 253, 246, 0.92)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.06) 2px 3px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.06) 2px 3px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -1504,19 +1504,19 @@
         ".search-hit .art-icon": {
           "tag": "SPAN",
           "box": [
-            113.5,
-            249.484375,
+            111.5,
+            255.28125,
             36,
             40
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(101, 117, 105)",
+          "border": "0px none rgb(93, 107, 92)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(101, 117, 105)",
+          "color": "rgb(93, 107, 92)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -1536,7 +1536,7 @@
           "tag": "DIV",
           "box": [
             92.5,
-            227.484375,
+            233.28125,
             1080,
             94
           ],
@@ -1544,7 +1544,7 @@
           "backgroundColor": "rgb(252, 252, 253)",
           "border": "1px dashed rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "7px",
+          "borderRadius": "10px",
           "shadow": "none",
           "backdrop": "none",
           "color": "rgb(95, 102, 115)",
@@ -1558,8 +1558,8 @@
           "box": [
             92.5,
             77,
-            1080,
-            46.390625
+            244.09375,
+            52.1875
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1571,8 +1571,8 @@
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"Docs Hand\", KaiTi, STKaiti, \"Noto Sans SC\", serif",
           "animation": "motion-enter",
-          "display": "block",
-          "overflowX": false
+          "display": "table",
+          "overflowX": true
         }
       },
       "documentOverflowX": false
@@ -1588,18 +1588,18 @@
           "tag": "DIV",
           "box": [
             92.5,
-            227.484375,
+            233.28125,
             1080,
             94
           ],
-          "background": "none",
-          "backgroundColor": "rgb(252, 250, 243)",
-          "border": "1px dashed rgb(170, 165, 143)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(251, 246, 232)",
+          "border": "1px dashed rgb(140, 134, 104)",
           "borderImage": "none",
-          "borderRadius": "10px 8px 11px 7px",
-          "shadow": "none",
+          "borderRadius": "11px 8px 12px 7px",
+          "shadow": "rgba(43, 45, 36, 0.1) 2px 3px 0px 0px, rgba(43, 45, 36, 0.06) 0px 2px 8px 0px",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -1610,21 +1610,21 @@
           "box": [
             92.5,
             77,
-            1080,
-            46.390625
+            244.09375,
+            52.1875
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"Docs Hand\", KaiTi, STKaiti, \"Noto Sans SC\", serif",
           "animation": "motion-enter",
-          "display": "block",
-          "overflowX": false
+          "display": "table",
+          "overflowX": true
         }
       },
       "documentOverflowX": false
@@ -1645,7 +1645,7 @@
             36
           ],
           "background": "none",
-          "backgroundColor": "rgb(192, 83, 63)",
+          "backgroundColor": "rgb(220, 95, 70)",
           "border": "0px none rgb(255, 255, 255)",
           "borderImage": "none",
           "borderRadius": "8px",
@@ -1729,7 +1729,7 @@
             79.5
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 248, 250)",
+          "backgroundColor": "rgb(247, 249, 251)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "8px",
@@ -1792,13 +1792,13 @@
             22
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
-          "border": "0px none rgb(168, 71, 58)",
+          "backgroundColor": "rgb(254, 240, 237)",
+          "border": "0px none rgb(201, 77, 53)",
           "borderImage": "none",
           "borderRadius": "12px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(168, 71, 58)",
+          "color": "rgb(201, 77, 53)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1825,12 +1825,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "8px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -1844,14 +1844,14 @@
             772,
             674.484375
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.9), rgba(255, 254, 249, 0.9)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
-          "borderRadius": "9px 12px 7px 10px",
-          "shadow": "rgba(53, 54, 48, 0.08) 3px 4px 0px 0px",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderRadius": "10px 13px 8px 11px",
+          "shadow": "rgba(43, 45, 36, 0.08) 3px 4px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "block",
@@ -1867,12 +1867,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"Docs Hand\", KaiTi, STKaiti, \"Noto Sans SC\", serif",
           "animation": "none",
           "display": "block",
@@ -1886,14 +1886,14 @@
             642,
             54.390625
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "",
           "borderImage": "none",
           "borderRadius": "3px 8px 2px 6px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1907,14 +1907,14 @@
             642,
             79.5
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(252, 250, 243)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(251, 246, 232)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "7px 10px 6px 9px",
-          "shadow": "rgba(53, 54, 48, 0.06) 1px 2px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "monospace",
           "animation": "none",
           "display": "block",
@@ -1930,12 +1930,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "table",
@@ -1951,12 +1951,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -1970,14 +1970,14 @@
             53,
             22
           ],
-          "background": "none",
-          "backgroundColor": "rgb(233, 239, 236)",
-          "border": "0px none rgb(69, 108, 129)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/index-tab-blue.webp\")",
+          "backgroundColor": "rgb(230, 238, 234)",
+          "border": "0px none rgb(59, 100, 120)",
           "borderImage": "none",
           "borderRadius": "5px 8px 4px 7px",
-          "shadow": "rgba(53, 54, 48, 0.06) 1px 1px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.06) 1px 1px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(69, 108, 129)",
+          "color": "rgb(59, 100, 120)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -2000,7 +2000,7 @@
             254,
             128,
             772,
-            135
+            144
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -2021,7 +2021,7 @@
             319,
             169,
             642,
-            17
+            24
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2040,9 +2040,9 @@
           "tag": "BUTTON",
           "box": [
             319,
-            186,
-            70,
-            36
+            193,
+            76,
+            38
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -2073,16 +2073,16 @@
             254,
             128,
             772,
-            135
+            144
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.9), rgba(255, 254, 249, 0.9)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
-          "borderRadius": "9px 12px 7px 10px",
-          "shadow": "rgba(53, 54, 48, 0.08) 3px 4px 0px 0px",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderRadius": "10px 13px 8px 11px",
+          "shadow": "rgba(43, 45, 36, 0.08) 3px 4px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -2094,16 +2094,16 @@
             319,
             169,
             642,
-            17
+            24
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(106, 107, 92)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -2113,18 +2113,18 @@
           "tag": "BUTTON",
           "box": [
             319,
-            186,
-            70,
-            36
+            193,
+            76,
+            38
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
-          "shadow": "rgba(53, 54, 48, 0.15) 1px 2px 0px 0px",
+          "borderRadius": "9px 12px 8px 11px / 10px 8px 12px 9px",
+          "shadow": "rgba(43, 45, 36, 0.18) 3px 3px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "inline-flex",
@@ -2164,10 +2164,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            584.86572265625,
-            127.36576080322266,
-            18.2685546875,
-            18.26848602294922
+            584.8653564453125,
+            127.36531066894531,
+            18.269287109375,
+            18.269378662109375
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2202,12 +2202,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(106, 107, 92)",
+          "border": "0px none rgb(95, 98, 79)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -2216,10 +2216,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            584.808349609375,
-            127.30833435058594,
-            18.38330078125,
-            18.383331298828125
+            584.8658447265625,
+            127.36583709716797,
+            18.268310546875,
+            18.268333435058594
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2228,7 +2228,7 @@
           "borderRadius": "50%",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-spin",
           "display": "block",
@@ -2253,11 +2253,11 @@
             407.390625
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.72)",
+          "backgroundColor": "rgba(255, 255, 255, 0.85)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "10px",
-          "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+          "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
           "backdrop": "blur(20px) saturate(1.8)",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -2274,7 +2274,7 @@
             900
           ],
           "background": "none",
-          "backgroundColor": "rgba(17, 24, 39, 0.42)",
+          "backgroundColor": "rgba(17, 24, 39, 0.48)",
           "border": "0px none rgb(31, 41, 55)",
           "borderImage": "none",
           "borderRadius": "0px",
@@ -2295,13 +2295,13 @@
             57
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
-          "border": "0px none rgb(168, 71, 58)",
+          "backgroundColor": "rgb(254, 240, 237)",
+          "border": "0px none rgb(201, 77, 53)",
           "borderImage": "none",
           "borderRadius": "5px",
-          "shadow": "rgba(17, 24, 39, 0.06) 0px 0px 0px 1px",
+          "shadow": "rgba(17, 24, 39, 0.07) 0px 0px 0px 1px",
           "backdrop": "none",
-          "color": "rgb(168, 71, 58)",
+          "color": "rgb(201, 77, 53)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -2325,14 +2325,14 @@
             560,
             407.390625
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "none",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgba(0, 0, 0, 0)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "12px 16px 10px 14px",
-          "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+          "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "page-palette-in",
           "display": "flex",
@@ -2347,13 +2347,13 @@
             900
           ],
           "background": "none",
-          "backgroundColor": "rgba(53, 54, 48, 0.42)",
-          "border": "0px none rgb(53, 54, 48)",
+          "backgroundColor": "rgba(43, 45, 36, 0.48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "blur(20px) saturate(1.8)",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-fade-in",
           "display": "flex",
@@ -2367,14 +2367,14 @@
             538,
             57
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/marker-sage.webp\")",
-          "backgroundColor": "rgb(230, 234, 219)",
-          "border": "0px none rgb(53, 54, 48)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "backgroundColor": "rgb(228, 234, 210)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "8px 12px 7px 10px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -2394,9 +2394,9 @@
           "tag": "DIV",
           "box": [
             410,
-            310.609375,
+            309.609375,
             460,
-            278.78125
+            280.78125
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -2415,18 +2415,18 @@
           "tag": "DIV",
           "box": [
             437,
-            337.609375,
+            336.609375,
             36,
             36
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 242, 239)",
-          "border": "0px none rgb(192, 83, 63)",
+          "border": "0px none rgb(220, 95, 70)",
           "borderImage": "none",
           "borderRadius": "8px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(192, 83, 63)",
+          "color": "rgb(220, 95, 70)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -2436,12 +2436,12 @@
           "tag": "PRE",
           "box": [
             437,
-            475.390625,
+            474.390625,
             406,
             33
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 248, 250)",
+          "backgroundColor": "rgb(247, 249, 251)",
           "border": "0px none rgb(148, 58, 48)",
           "borderImage": "none",
           "borderRadius": "5px",
@@ -2467,18 +2467,18 @@
           "tag": "DIV",
           "box": [
             410,
-            310.609375,
+            309.609375,
             460,
-            278.78125
+            280.78125
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.88), rgba(255, 254, 249, 0.88)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+          "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "block",
@@ -2488,18 +2488,18 @@
           "tag": "DIV",
           "box": [
             437,
-            337.609375,
+            336.609375,
             36,
             36
           ],
           "background": "none",
-          "backgroundColor": "rgb(250, 234, 226)",
-          "border": "0px none rgb(139, 53, 43)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
-          "shadow": "rgb(231, 197, 182) 0px 0px 0px 1px inset",
+          "borderRadius": "8px",
+          "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(139, 53, 43)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -2509,18 +2509,18 @@
           "tag": "PRE",
           "box": [
             437,
-            475.390625,
+            474.390625,
             406,
             33
           ],
           "background": "none",
-          "backgroundColor": "rgb(248, 245, 236)",
-          "border": "0px none rgb(139, 53, 43)",
+          "backgroundColor": "rgb(243, 237, 220)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
           "borderRadius": "5px 8px 4px 7px",
-          "shadow": "rgb(231, 197, 182) 2px 0px 0px 0px inset",
+          "shadow": "rgb(227, 189, 169) 2px 0px 0px 0px inset",
           "backdrop": "none",
-          "color": "rgb(139, 53, 43)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "monospace",
           "animation": "none",
           "display": "block",
@@ -2545,11 +2545,11 @@
             46
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.72)",
+          "backgroundColor": "rgba(255, 255, 255, 0.85)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "13px",
-          "shadow": "rgba(17, 24, 39, 0.16) 0px 10px 26px 0px",
+          "borderRadius": "14px",
+          "shadow": "rgba(17, 24, 39, 0.18) 0px 12px 28px 0px",
           "backdrop": "blur(20px) saturate(1.8)",
           "color": "rgb(75, 85, 99)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -2596,14 +2596,14 @@
             142,
             46
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.88), rgba(255, 254, 249, 0.88)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.13) 2px 3px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.15) 3px 4px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "flex",
@@ -2619,12 +2619,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(85, 89, 75)",
+          "border": "0px none rgb(61, 65, 51)",
           "borderImage": "none",
           "borderRadius": "5px 8px 4px 7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -2652,8 +2652,8 @@
           "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "13px",
-          "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+          "borderRadius": "14px",
+          "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
           "backdrop": "none",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -2670,7 +2670,7 @@
             4
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "0px none rgb(31, 41, 55)",
           "borderImage": "none",
           "borderRadius": "999px",
@@ -2691,7 +2691,7 @@
             900
           ],
           "background": "none",
-          "backgroundColor": "rgba(17, 24, 39, 0.42)",
+          "backgroundColor": "rgba(17, 24, 39, 0.48)",
           "border": "0px none rgb(31, 41, 55)",
           "borderImage": "none",
           "borderRadius": "0px",
@@ -2721,14 +2721,14 @@
             320,
             103.5
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.88), rgba(255, 254, 249, 0.88)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+          "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-sheet-in",
           "display": "flex",
@@ -2742,14 +2742,14 @@
             278,
             4
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-rule.webp\")",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "0px none rgb(53, 54, 48)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-rule.webp\")",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "3px 6px 2px 5px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -2764,13 +2764,13 @@
             900
           ],
           "background": "none",
-          "backgroundColor": "rgba(53, 54, 48, 0.42)",
-          "border": "0px none rgb(53, 54, 48)",
+          "backgroundColor": "rgba(43, 45, 36, 0.48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "blur(6px) saturate(1.4)",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-fade-in",
           "display": "grid",
@@ -2790,7 +2790,7 @@
           "tag": "DIV",
           "box": [
             14,
-            266,
+            264,
             347,
             94
           ],
@@ -2798,7 +2798,7 @@
           "backgroundColor": "rgb(252, 252, 253)",
           "border": "1px dashed rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "7px",
+          "borderRadius": "10px",
           "shadow": "none",
           "backdrop": "none",
           "color": "rgb(95, 102, 115)",
@@ -2810,8 +2810,8 @@
         ".home-empty .art-icon": {
           "tag": "SPAN",
           "box": [
-            107.5,
-            299,
+            103.5,
+            297,
             28,
             28
           ],
@@ -2842,18 +2842,18 @@
           "tag": "DIV",
           "box": [
             14,
-            266,
+            264,
             347,
             94
           ],
-          "background": "none",
-          "backgroundColor": "rgb(252, 250, 243)",
-          "border": "1px dashed rgb(170, 165, 143)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(251, 246, 232)",
+          "border": "1px dashed rgb(140, 134, 104)",
           "borderImage": "none",
-          "borderRadius": "10px 8px 11px 7px",
-          "shadow": "none",
+          "borderRadius": "11px 8px 12px 7px",
+          "shadow": "rgba(43, 45, 36, 0.1) 2px 3px 0px 0px, rgba(43, 45, 36, 0.06) 0px 2px 8px 0px",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -2862,19 +2862,19 @@
         ".home-empty .art-icon": {
           "tag": "SPAN",
           "box": [
-            107.5,
-            299,
+            103.5,
+            297,
             28,
             28
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(106, 107, 92)",
+          "border": "0px none rgb(95, 98, 79)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -2899,7 +2899,7 @@
             844
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 248, 250)",
+          "backgroundColor": "rgb(247, 249, 251)",
           "border": "",
           "borderImage": "none",
           "borderRadius": "0px",
@@ -2941,7 +2941,7 @@
             46
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
+          "backgroundColor": "rgb(254, 240, 237)",
           "border": "1px solid rgba(0, 0, 0, 0)",
           "borderImage": "none",
           "borderRadius": "7px",
@@ -2971,14 +2971,14 @@
             258,
             844
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(248, 245, 236)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(243, 237, 220)",
           "border": "",
           "borderImage": "none",
           "borderRadius": "0px",
-          "shadow": "rgba(53, 54, 48, 0.024) -3px 0px 0px 0px inset",
+          "shadow": "rgba(43, 45, 36, 0.024) -3px 0px 0px 0px inset",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -2992,14 +2992,14 @@
             14,
             14
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/icons/check-filled.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-filled.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "0px none rgba(0, 0, 0, 0)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -3014,13 +3014,13 @@
             46
           ],
           "background": "none",
-          "backgroundColor": "rgb(230, 234, 219)",
-          "border": "1px solid rgba(82, 100, 66, 0.2)",
+          "backgroundColor": "rgb(228, 234, 210)",
+          "border": "1px solid rgba(75, 102, 54, 0.22)",
           "borderImage": "none",
           "borderRadius": "8px 11px 9px 7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -3045,11 +3045,11 @@
             360
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.72)",
+          "backgroundColor": "rgba(255, 255, 255, 0.85)",
           "border": "1px solid rgb(213, 217, 224)",
           "borderImage": "none",
           "borderRadius": "10px",
-          "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+          "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
           "backdrop": "blur(20px) saturate(1.8)",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -3066,7 +3066,7 @@
             44
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
+          "backgroundColor": "rgb(254, 240, 237)",
           "border": "0px none rgb(31, 41, 55)",
           "borderImage": "none",
           "borderRadius": "6px",
@@ -3118,13 +3118,13 @@
             360
           ],
           "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/menu-paper.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/menu-paper.webp\")",
           "borderRadius": "9px 12px 8px 10px",
-          "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+          "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "flex",
@@ -3138,14 +3138,14 @@
             253,
             44
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "6px 9px 5px 8px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -3159,7 +3159,7 @@
             308,
             1
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-rule.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-rule.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "",
           "borderImage": "none",
@@ -3188,18 +3188,18 @@
             16,
             148,
             358,
-            236.25
+            230.25
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "13px",
-          "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+          "borderRadius": "20px 20px 0px 0px",
+          "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
           "backdrop": "none",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
-          "animation": "motion-sheet-in",
+          "animation": "modal-sheet-up",
           "display": "flex",
           "overflowX": false
         },
@@ -3208,11 +3208,11 @@
           "box": [
             37,
             219.25,
-            76,
-            36
+            78,
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "5px",
@@ -3227,13 +3227,13 @@
         ".secondary-btn:disabled": {
           "tag": "BUTTON",
           "box": [
-            123,
+            125,
             219.25,
-            70,
-            36
+            76,
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "5px",
@@ -3249,15 +3249,15 @@
           "tag": "BUTTON",
           "box": [
             37,
-            265.25,
+            267.25,
             316,
             44
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "0px none rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "6px",
+          "borderRadius": "7px",
           "shadow": "none",
           "backdrop": "none",
           "color": "rgb(75, 85, 99)",
@@ -3282,18 +3282,18 @@
             16,
             148,
             358,
-            236.25
+            230.25
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
-          "borderRadius": "12px 16px 10px 14px",
-          "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgb(140, 134, 104)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderRadius": "13px 17px 11px 15px",
+          "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
-          "animation": "motion-sheet-in",
+          "animation": "modal-sheet-up",
           "display": "flex",
           "overflowX": false
         },
@@ -3302,17 +3302,17 @@
           "box": [
             37,
             219.25,
-            76,
-            36
+            78,
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "1px solid rgb(216, 211, 194)",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "1px solid rgb(203, 195, 168)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "9px 12px 8px 11px / 10px 8px 12px 9px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -3321,19 +3321,19 @@
         ".secondary-btn:disabled": {
           "tag": "BUTTON",
           "box": [
-            123,
+            125,
             219.25,
-            70,
-            36
+            76,
+            38
           ],
           "background": "none",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "1px solid rgb(216, 211, 194)",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "1px solid rgb(203, 195, 168)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "9px 12px 8px 11px / 10px 8px 12px 9px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -3343,18 +3343,18 @@
           "tag": "BUTTON",
           "box": [
             37,
-            265.25,
+            267.25,
             316,
             44
           ],
           "background": "none",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "0px none rgb(216, 211, 194)",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "0px none rgb(203, 195, 168)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "8px 11px 7px 10px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -3376,7 +3376,7 @@
             18,
             484.59375,
             339,
-            306.390625
+            305.390625
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -3395,9 +3395,9 @@
           "tag": "DIV",
           "box": [
             19,
-            937.375,
+            1164.65625,
             337,
-            183.390625
+            185.390625
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3416,18 +3416,18 @@
           "tag": "DIV",
           "box": [
             36,
-            954.375,
+            1181.65625,
             48,
             48
           ],
           "background": "none",
           "backgroundColor": "rgb(251, 237, 233)",
-          "border": "0px none rgb(192, 83, 63)",
+          "border": "0px none rgb(220, 95, 70)",
           "borderImage": "none",
           "borderRadius": "7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(192, 83, 63)",
+          "color": "rgb(220, 95, 70)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -3437,7 +3437,7 @@
           "tag": "B",
           "box": [
             36,
-            1012.375,
+            1239.65625,
             303,
             20
           ],
@@ -3458,7 +3458,7 @@
           "tag": "SPAN",
           "box": [
             286,
-            657.984375,
+            656.984375,
             54,
             29
           ],
@@ -3500,16 +3500,16 @@
           "tag": "DIV",
           "box": [
             12,
-            790.609375,
-            351,
+            722.609375,
+            349,
             41.390625
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.72)",
+          "backgroundColor": "rgba(255, 255, 255, 0.85)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "13px",
-          "shadow": "rgba(17, 24, 39, 0.16) 0px 10px 26px 0px",
+          "borderRadius": "14px",
+          "shadow": "rgba(17, 24, 39, 0.18) 0px 12px 28px 0px",
           "backdrop": "blur(20px) saturate(1.8)",
           "color": "rgb(75, 85, 99)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -3533,16 +3533,16 @@
             18,
             484.59375,
             339,
-            306.390625
+            305.390625
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "none",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgba(0, 0, 0, 0)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "10px 14px 8px 12px",
-          "shadow": "rgba(53, 54, 48, 0.07) 2px 3px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.07) 2px 3px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "block",
@@ -3552,18 +3552,18 @@
           "tag": "DIV",
           "box": [
             19,
-            937.375,
+            1164.65625,
             337,
-            183.390625
+            185.390625
           ],
-          "background": "linear-gradient(100deg, rgb(250, 234, 226), rgba(0, 0, 0, 0))",
+          "background": "linear-gradient(100deg, rgb(248, 229, 218), rgba(0, 0, 0, 0))",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
-          "shadow": "rgb(231, 197, 182) 3px 0px 0px 0px inset",
+          "shadow": "rgb(227, 189, 169) 3px 0px 0px 0px inset",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -3573,18 +3573,18 @@
           "tag": "DIV",
           "box": [
             36,
-            954.375,
+            1181.65625,
             48,
             48
           ],
           "background": "none",
-          "backgroundColor": "rgb(250, 234, 226)",
-          "border": "0px none rgb(166, 66, 53)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(163, 59, 44)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(166, 66, 53)",
+          "color": "rgb(163, 59, 44)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -3594,18 +3594,18 @@
           "tag": "B",
           "box": [
             36,
-            1012.375,
+            1239.65625,
             303,
             20
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(139, 53, 43)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(139, 53, 43)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -3615,18 +3615,18 @@
           "tag": "SPAN",
           "box": [
             286,
-            657.984375,
+            656.984375,
             54,
             29
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 239, 215)",
-          "border": "1px solid rgb(170, 165, 143)",
+          "backgroundColor": "rgb(247, 236, 208)",
+          "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
           "borderRadius": "6px 8px 5px 7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(107, 85, 37)",
+          "color": "rgb(93, 74, 31)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -3642,12 +3642,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(101, 105, 88)",
+          "border": "0px none rgb(82, 86, 63)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(101, 105, 88)",
+          "color": "rgb(82, 86, 63)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -3657,18 +3657,18 @@
           "tag": "DIV",
           "box": [
             12,
-            790.609375,
-            351,
+            722.609375,
+            349,
             41.390625
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.88), rgba(255, 254, 249, 0.88)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.13) 2px 3px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.15) 3px 4px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "flex",
@@ -3694,12 +3694,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(192, 83, 63)",
+          "border": "0px none rgb(220, 95, 70)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(192, 83, 63)",
+          "color": "rgb(220, 95, 70)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "none",
@@ -3708,19 +3708,19 @@
         ".admin-update-icon svg": {
           "tag": "svg",
           "box": [
-            37.12762451171875,
-            955.5026245117188,
-            45.7447509765625,
-            45.7447509765625
+            37.10212707519531,
+            1182.7584228515625,
+            45.795745849609375,
+            45.795654296875
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(192, 83, 63)",
+          "border": "0px none rgb(220, 95, 70)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(192, 83, 63)",
+          "color": "rgb(220, 95, 70)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -3730,7 +3730,7 @@
           "tag": "B",
           "box": [
             36,
-            1012.375,
+            1239.65625,
             303,
             20
           ],
@@ -3760,19 +3760,19 @@
         ".admin-update-icon img": {
           "tag": "IMG",
           "box": [
-            37.127601623535156,
-            955.5026245117188,
-            45.74479675292969,
-            45.7447509765625
+            37.12773132324219,
+            1182.783935546875,
+            45.744537353515625,
+            45.74462890625
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(82, 100, 66)",
+          "border": "0px none rgb(75, 102, 54)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(82, 100, 66)",
+          "color": "rgb(75, 102, 54)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -3788,12 +3788,12 @@
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(82, 100, 66)",
+          "border": "0px none rgb(75, 102, 54)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(82, 100, 66)",
+          "color": "rgb(75, 102, 54)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "inline",
@@ -3803,18 +3803,18 @@
           "tag": "B",
           "box": [
             36,
-            1012.375,
+            1239.65625,
             303,
             20
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(66, 82, 55)",
+          "border": "0px none rgb(57, 80, 42)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(66, 82, 55)",
+          "color": "rgb(57, 80, 42)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -3834,9 +3834,9 @@
           "tag": "DIV",
           "box": [
             20,
-            142.328125,
+            141.328125,
             350,
-            559.328125
+            561.328125
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -3855,7 +3855,7 @@
           "tag": "INPUT",
           "box": [
             46,
-            369.265625,
+            368.265625,
             298,
             44
           ],
@@ -3876,9 +3876,9 @@
           "tag": "DIV",
           "box": [
             46,
-            515.265625,
+            514.265625,
             298,
-            32
+            34
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 242, 239)",
@@ -3897,9 +3897,9 @@
           "tag": "DIV",
           "box": [
             20,
-            142.328125,
+            141.328125,
             350,
-            559.328125
+            561.328125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3928,18 +3928,18 @@
           "tag": "DIV",
           "box": [
             20,
-            142.328125,
+            141.328125,
             350,
-            559.328125
+            561.328125
           ],
           "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "none",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgba(0, 0, 0, 0)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "13px 9px 12px 8px",
-          "shadow": "rgba(53, 54, 48, 0.09) 4px 5px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.1) 5px 6px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "block",
@@ -3949,18 +3949,18 @@
           "tag": "INPUT",
           "box": [
             46,
-            369.265625,
+            368.265625,
             298,
             44
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "none",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgba(0, 0, 0, 0)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "7px 5px 8px 6px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -3970,18 +3970,18 @@
           "tag": "DIV",
           "box": [
             46,
-            515.265625,
+            514.265625,
             298,
-            32
+            34
           ],
           "background": "none",
-          "backgroundColor": "rgb(250, 234, 226)",
-          "border": "0px none rgb(139, 53, 43)",
+          "backgroundColor": "rgb(248, 229, 218)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
-          "borderRadius": "4px",
-          "shadow": "none",
+          "borderRadius": "7px 10px 6px 9px",
+          "shadow": "rgb(227, 189, 169) 3px 0px 0px 0px inset",
           "backdrop": "none",
-          "color": "rgb(139, 53, 43)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-disclose",
           "display": "flex",
@@ -3991,18 +3991,18 @@
           "tag": "DIV",
           "box": [
             20,
-            142.328125,
+            141.328125,
             350,
-            559.328125
+            561.328125
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "13px 9px 12px 8px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4021,10 +4021,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            57.36536407470703,
-            558.6309814453125,
-            18.269271850585938,
-            18.269287109375
+            57.89977264404297,
+            559.1654052734375,
+            17.200454711914062,
+            17.200439453125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4048,7 +4048,7 @@
             44
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "5px",
@@ -4073,10 +4073,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            57.3651123046875,
-            558.6307373046875,
-            18.269775390625,
-            18.269775390625
+            57.39427185058594,
+            558.659912109375,
+            18.211456298828125,
+            18.21142578125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4085,7 +4085,7 @@
           "borderRadius": "50%",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-spin",
           "display": "block",
@@ -4100,13 +4100,13 @@
             44
           ],
           "background": "none",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "1px solid rgb(216, 211, 194)",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "1px solid rgb(203, 195, 168)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
+          "borderRadius": "9px 12px 8px 11px / 10px 8px 12px 9px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -4128,7 +4128,7 @@
             0,
             0,
             390,
-            844
+            778
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4147,18 +4147,18 @@
           "tag": "BUTTON",
           "box": [
             22,
-            161.234375,
-            54,
-            40
+            165.59375,
+            58,
+            44
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
+          "backgroundColor": "rgb(254, 240, 237)",
           "border": "1px solid rgb(230, 201, 191)",
           "borderImage": "none",
           "borderRadius": "14px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(168, 71, 58)",
+          "color": "rgb(201, 77, 53)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4168,9 +4168,9 @@
           "tag": "BUTTON",
           "box": [
             22,
-            226.234375,
+            234.59375,
             331,
-            93.375
+            95.375
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -4188,8 +4188,8 @@
         ".search-hit .art-icon": {
           "tag": "SPAN",
           "box": [
-            38,
-            252.921875,
+            41,
+            262.28125,
             36,
             40
           ],
@@ -4222,16 +4222,16 @@
             0,
             0,
             390,
-            844
+            778
           ],
           "background": "none",
-          "backgroundColor": "rgb(248, 245, 236)",
-          "border": "0px none rgb(53, 54, 48)",
+          "backgroundColor": "rgb(243, 237, 220)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4241,18 +4241,18 @@
           "tag": "BUTTON",
           "box": [
             22,
-            161.234375,
-            54,
-            40
+            165.59375,
+            58,
+            44
           ],
           "background": "none",
-          "backgroundColor": "rgb(220, 228, 206)",
-          "border": "1px solid rgb(82, 100, 66)",
+          "backgroundColor": "rgb(221, 230, 199)",
+          "border": "1px solid rgb(75, 102, 54)",
           "borderImage": "none",
           "borderRadius": "7px 10px 6px 9px",
-          "shadow": "rgba(53, 54, 48, 0.09) 1px 2px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.09) 1px 2px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4262,18 +4262,18 @@
           "tag": "BUTTON",
           "box": [
             22,
-            226.234375,
+            234.59375,
             331,
-            93.375
+            95.375
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.92), rgba(255, 253, 246, 0.92)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.06) 2px 3px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.06) 2px 3px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -4282,19 +4282,19 @@
         ".search-hit .art-icon": {
           "tag": "SPAN",
           "box": [
-            38,
-            252.921875,
+            41,
+            262.28125,
             36,
             40
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(101, 117, 105)",
+          "border": "0px none rgb(93, 107, 92)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(101, 117, 105)",
+          "color": "rgb(93, 107, 92)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -4314,7 +4314,7 @@
           "tag": "DIV",
           "box": [
             22,
-            226.234375,
+            234.59375,
             331,
             94
           ],
@@ -4322,7 +4322,7 @@
           "backgroundColor": "rgb(252, 252, 253)",
           "border": "1px dashed rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "7px",
+          "borderRadius": "10px",
           "shadow": "none",
           "backdrop": "none",
           "color": "rgb(95, 102, 115)",
@@ -4336,8 +4336,8 @@
           "box": [
             22,
             77,
-            331,
-            39.140625
+            203.40625,
+            43.5
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4349,8 +4349,8 @@
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"Docs Hand\", KaiTi, STKaiti, \"Noto Sans SC\", serif",
           "animation": "motion-enter",
-          "display": "block",
-          "overflowX": false
+          "display": "table",
+          "overflowX": true
         }
       },
       "documentOverflowX": false
@@ -4366,18 +4366,18 @@
           "tag": "DIV",
           "box": [
             22,
-            226.234375,
+            234.59375,
             331,
             94
           ],
-          "background": "none",
-          "backgroundColor": "rgb(252, 250, 243)",
-          "border": "1px dashed rgb(170, 165, 143)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(251, 246, 232)",
+          "border": "1px dashed rgb(140, 134, 104)",
           "borderImage": "none",
-          "borderRadius": "10px 8px 11px 7px",
-          "shadow": "none",
+          "borderRadius": "11px 8px 12px 7px",
+          "shadow": "rgba(43, 45, 36, 0.1) 2px 3px 0px 0px, rgba(43, 45, 36, 0.06) 0px 2px 8px 0px",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -4388,21 +4388,21 @@
           "box": [
             22,
             77,
-            331,
-            39.140625
+            203.40625,
+            43.5
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"Docs Hand\", KaiTi, STKaiti, \"Noto Sans SC\", serif",
           "animation": "motion-enter",
-          "display": "block",
-          "overflowX": false
+          "display": "table",
+          "overflowX": true
         }
       },
       "documentOverflowX": false
@@ -4417,13 +4417,13 @@
         ".shared-logo": {
           "tag": "DIV",
           "box": [
-            24,
-            60,
+            13.640625,
+            27.296875,
             36,
             36
           ],
           "background": "none",
-          "backgroundColor": "rgb(192, 83, 63)",
+          "backgroundColor": "rgb(220, 95, 70)",
           "border": "0px none rgb(255, 255, 255)",
           "borderImage": "none",
           "borderRadius": "8px",
@@ -4438,10 +4438,10 @@
         ".shared-content": {
           "tag": "ARTICLE",
           "box": [
-            24,
-            128,
-            327,
-            643.71875
+            13.640625,
+            95.296875,
+            362.71875,
+            599.328125
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -4459,10 +4459,10 @@
         ".shared-document-title": {
           "tag": "H1",
           "box": [
-            45,
-            155,
-            285,
-            72.78125
+            28.671875,
+            118.296875,
+            332.65625,
+            36.390625
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4480,9 +4480,9 @@
         ".shared-content blockquote": {
           "tag": "BLOCKQUOTE",
           "box": [
-            45,
-            251.78125,
-            285,
+            28.671875,
+            178.6875,
+            332.65625,
             47.75
           ],
           "background": "none",
@@ -4501,13 +4501,13 @@
         ".shared-content pre": {
           "tag": "PRE",
           "box": [
-            45,
-            652.21875,
-            285,
+            28.671875,
+            579.125,
+            332.65625,
             79.5
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 248, 250)",
+          "backgroundColor": "rgb(247, 249, 251)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "8px",
@@ -4522,9 +4522,9 @@
         ".shared-content table": {
           "tag": "TABLE",
           "box": [
-            45,
-            546.71875,
-            285,
+            28.671875,
+            473.625,
+            332.65625,
             91.5
           ],
           "background": "none",
@@ -4543,9 +4543,9 @@
         ".shared-content ul.task-list": {
           "tag": "UL",
           "box": [
-            45,
-            374.46875,
-            285,
+            28.671875,
+            301.375,
+            332.65625,
             117.25
           ],
           "background": "none",
@@ -4564,19 +4564,19 @@
         ".shared-badge": {
           "tag": "SPAN",
           "box": [
-            298,
-            67,
+            323.359375,
+            34.296875,
             53,
             22
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
-          "border": "0px none rgb(168, 71, 58)",
+          "backgroundColor": "rgb(254, 240, 237)",
+          "border": "0px none rgb(201, 77, 53)",
           "borderImage": "none",
           "borderRadius": "12px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(168, 71, 58)",
+          "color": "rgb(201, 77, 53)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4596,19 +4596,19 @@
         ".shared-logo": {
           "tag": "DIV",
           "box": [
-            24,
-            60,
+            13.640625,
+            27.296875,
             36,
             36
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "8px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -4617,19 +4617,19 @@
         ".shared-content": {
           "tag": "ARTICLE",
           "box": [
-            24,
-            128,
-            327,
-            643.71875
+            13.640625,
+            95.296875,
+            362.71875,
+            599.328125
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.9), rgba(255, 254, 249, 0.9)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
-          "borderRadius": "9px 12px 7px 10px",
-          "shadow": "rgba(53, 54, 48, 0.08) 3px 4px 0px 0px",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderRadius": "10px 13px 8px 11px",
+          "shadow": "rgba(43, 45, 36, 0.08) 3px 4px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "block",
@@ -4638,19 +4638,19 @@
         ".shared-document-title": {
           "tag": "H1",
           "box": [
-            45,
-            155,
-            285,
-            72.78125
+            28.671875,
+            118.296875,
+            332.65625,
+            36.390625
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"Docs Hand\", KaiTi, STKaiti, \"Noto Sans SC\", serif",
           "animation": "none",
           "display": "block",
@@ -4659,19 +4659,19 @@
         ".shared-content blockquote": {
           "tag": "BLOCKQUOTE",
           "box": [
-            45,
-            251.78125,
-            285,
+            28.671875,
+            178.6875,
+            332.65625,
             47.75
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "",
           "borderImage": "none",
           "borderRadius": "3px 8px 2px 6px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4680,19 +4680,19 @@
         ".shared-content pre": {
           "tag": "PRE",
           "box": [
-            45,
-            652.21875,
-            285,
+            28.671875,
+            579.125,
+            332.65625,
             79.5
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(252, 250, 243)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(251, 246, 232)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "7px 10px 6px 9px",
-          "shadow": "rgba(53, 54, 48, 0.06) 1px 2px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "monospace",
           "animation": "none",
           "display": "block",
@@ -4701,19 +4701,19 @@
         ".shared-content table": {
           "tag": "TABLE",
           "box": [
-            45,
-            546.71875,
-            285,
+            28.671875,
+            473.625,
+            332.65625,
             91.5
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "table",
@@ -4722,19 +4722,19 @@
         ".shared-content ul.task-list": {
           "tag": "UL",
           "box": [
-            45,
-            374.46875,
-            285,
+            28.671875,
+            301.375,
+            332.65625,
             117.25
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(53, 54, 48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4743,19 +4743,19 @@
         ".shared-badge": {
           "tag": "SPAN",
           "box": [
-            298,
-            67,
+            323.359375,
+            34.296875,
             53,
             22
           ],
-          "background": "none",
-          "backgroundColor": "rgb(233, 239, 236)",
-          "border": "0px none rgb(69, 108, 129)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/index-tab-blue.webp\")",
+          "backgroundColor": "rgb(230, 238, 234)",
+          "border": "0px none rgb(59, 100, 120)",
           "borderImage": "none",
           "borderRadius": "5px 8px 4px 7px",
-          "shadow": "rgba(53, 54, 48, 0.06) 1px 1px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.06) 1px 1px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(69, 108, 129)",
+          "color": "rgb(59, 100, 120)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4775,10 +4775,10 @@
         ".shared-content": {
           "tag": "DIV",
           "box": [
-            24,
-            128,
-            342,
-            107
+            13.640625,
+            95.296875,
+            362.71875,
+            108
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -4796,10 +4796,10 @@
         ".shared-state": {
           "tag": "P",
           "box": [
-            45,
-            155,
-            300,
-            17
+            28.671875,
+            118.296875,
+            332.65625,
+            24
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4817,10 +4817,10 @@
         ".secondary-btn": {
           "tag": "BUTTON",
           "box": [
-            45,
-            172,
-            70,
-            36
+            28.671875,
+            142.296875,
+            76,
+            38
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -4848,19 +4848,19 @@
         ".shared-content": {
           "tag": "DIV",
           "box": [
-            24,
-            128,
-            342,
-            107
+            13.640625,
+            95.296875,
+            362.71875,
+            108
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.9), rgba(255, 254, 249, 0.9)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
-          "borderRadius": "9px 12px 7px 10px",
-          "shadow": "rgba(53, 54, 48, 0.08) 3px 4px 0px 0px",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderRadius": "10px 13px 8px 11px",
+          "shadow": "rgba(43, 45, 36, 0.08) 3px 4px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -4869,19 +4869,19 @@
         ".shared-state": {
           "tag": "P",
           "box": [
-            45,
-            155,
-            300,
-            17
+            28.671875,
+            118.296875,
+            332.65625,
+            24
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(106, 107, 92)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -4890,19 +4890,19 @@
         ".secondary-btn": {
           "tag": "BUTTON",
           "box": [
-            45,
-            172,
-            70,
-            36
+            28.671875,
+            142.296875,
+            76,
+            38
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
-          "shadow": "rgba(53, 54, 48, 0.15) 1px 2px 0px 0px",
+          "borderRadius": "9px 12px 8px 11px / 10px 8px 12px 9px",
+          "shadow": "rgba(43, 45, 36, 0.18) 3px 3px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "inline-flex",
@@ -4921,9 +4921,9 @@
         ".shared-state": {
           "tag": "P",
           "box": [
-            24,
-            128,
-            342,
+            13.640625,
+            95.296875,
+            362.71875,
             17
           ],
           "background": "none",
@@ -4942,10 +4942,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            139.86514282226562,
-            127.3651351928711,
-            18.269729614257812,
-            18.26972198486328
+            139.80831909179688,
+            94.60518646240234,
+            18.38336181640625,
+            18.383377075195312
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4973,19 +4973,19 @@
         ".shared-state": {
           "tag": "P",
           "box": [
-            24,
-            128,
-            342,
+            13.640625,
+            95.296875,
+            362.71875,
             17
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(106, 107, 92)",
+          "border": "0px none rgb(95, 98, 79)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "flex",
@@ -4994,10 +4994,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            139.8652801513672,
-            127.36528015136719,
-            18.269439697265625,
-            18.269439697265625
+            140.06478881835938,
+            94.86166381835938,
+            17.87042236328125,
+            17.87042236328125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5006,7 +5006,7 @@
           "borderRadius": "50%",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(106, 107, 92)",
+          "color": "rgb(95, 98, 79)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-spin",
           "display": "block",
@@ -5031,11 +5031,11 @@
             413.390625
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.72)",
+          "backgroundColor": "rgba(255, 255, 255, 0.85)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "10px",
-          "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+          "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
           "backdrop": "blur(20px) saturate(1.8)",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -5052,7 +5052,7 @@
             844
           ],
           "background": "none",
-          "backgroundColor": "rgba(17, 24, 39, 0.42)",
+          "backgroundColor": "rgba(17, 24, 39, 0.48)",
           "border": "0px none rgb(31, 41, 55)",
           "borderImage": "none",
           "borderRadius": "0px",
@@ -5073,13 +5073,13 @@
             57
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 236, 232)",
-          "border": "0px none rgb(168, 71, 58)",
+          "backgroundColor": "rgb(254, 240, 237)",
+          "border": "0px none rgb(201, 77, 53)",
           "borderImage": "none",
           "borderRadius": "5px",
-          "shadow": "rgba(17, 24, 39, 0.06) 0px 0px 0px 1px",
+          "shadow": "rgba(17, 24, 39, 0.07) 0px 0px 0px 1px",
           "backdrop": "none",
-          "color": "rgb(168, 71, 58)",
+          "color": "rgb(201, 77, 53)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -5103,14 +5103,14 @@
             370,
             413.390625
           ],
-          "background": "none",
-          "backgroundColor": "rgb(255, 254, 249)",
-          "border": "1px solid rgb(170, 165, 143)",
-          "borderImage": "none",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
+          "border": "1px solid rgba(0, 0, 0, 0)",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "12px 16px 10px 14px",
-          "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+          "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "page-palette-in",
           "display": "flex",
@@ -5125,13 +5125,13 @@
             844
           ],
           "background": "none",
-          "backgroundColor": "rgba(53, 54, 48, 0.42)",
-          "border": "0px none rgb(53, 54, 48)",
+          "backgroundColor": "rgba(43, 45, 36, 0.48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "blur(20px) saturate(1.8)",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-fade-in",
           "display": "flex",
@@ -5145,14 +5145,14 @@
             348,
             57
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/marker-sage.webp\")",
-          "backgroundColor": "rgb(230, 234, 219)",
-          "border": "0px none rgb(53, 54, 48)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "backgroundColor": "rgb(228, 234, 210)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "8px 12px 7px 10px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-enter",
           "display": "flex",
@@ -5172,9 +5172,9 @@
           "tag": "DIV",
           "box": [
             24,
-            282.609375,
+            281.609375,
             342,
-            278.78125
+            280.78125
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -5193,18 +5193,18 @@
           "tag": "DIV",
           "box": [
             51,
-            309.609375,
+            308.609375,
             36,
             36
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 242, 239)",
-          "border": "0px none rgb(192, 83, 63)",
+          "border": "0px none rgb(220, 95, 70)",
           "borderImage": "none",
           "borderRadius": "8px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(192, 83, 63)",
+          "color": "rgb(220, 95, 70)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -5214,12 +5214,12 @@
           "tag": "PRE",
           "box": [
             51,
-            447.390625,
+            446.390625,
             288,
             33
           ],
           "background": "none",
-          "backgroundColor": "rgb(247, 248, 250)",
+          "backgroundColor": "rgb(247, 249, 251)",
           "border": "0px none rgb(148, 58, 48)",
           "borderImage": "none",
           "borderRadius": "5px",
@@ -5245,18 +5245,18 @@
           "tag": "DIV",
           "box": [
             24,
-            282.609375,
+            281.609375,
             342,
-            278.78125
+            280.78125
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.88), rgba(255, 254, 249, 0.88)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+          "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "block",
@@ -5266,18 +5266,18 @@
           "tag": "DIV",
           "box": [
             51,
-            309.609375,
+            308.609375,
             36,
             36
           ],
           "background": "none",
-          "backgroundColor": "rgb(250, 234, 226)",
-          "border": "0px none rgb(139, 53, 43)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
-          "borderRadius": "7px 10px 6px 9px",
-          "shadow": "rgb(231, 197, 182) 0px 0px 0px 1px inset",
+          "borderRadius": "8px",
+          "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(139, 53, 43)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -5287,18 +5287,18 @@
           "tag": "PRE",
           "box": [
             51,
-            447.390625,
+            446.390625,
             288,
             33
           ],
           "background": "none",
-          "backgroundColor": "rgb(248, 245, 236)",
-          "border": "0px none rgb(139, 53, 43)",
+          "backgroundColor": "rgb(243, 237, 220)",
+          "border": "0px none rgb(134, 47, 36)",
           "borderImage": "none",
           "borderRadius": "5px 8px 4px 7px",
-          "shadow": "rgb(231, 197, 182) 2px 0px 0px 0px inset",
+          "shadow": "rgb(227, 189, 169) 2px 0px 0px 0px inset",
           "backdrop": "none",
-          "color": "rgb(139, 53, 43)",
+          "color": "rgb(134, 47, 36)",
           "fontFamily": "monospace",
           "animation": "none",
           "display": "block",
@@ -5318,16 +5318,16 @@
           "tag": "DIV",
           "box": [
             12,
-            778,
-            366,
+            710,
+            364,
             54
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.72)",
+          "backgroundColor": "rgba(255, 255, 255, 0.85)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "13px",
-          "shadow": "rgba(17, 24, 39, 0.16) 0px 10px 26px 0px",
+          "borderRadius": "14px",
+          "shadow": "rgba(17, 24, 39, 0.18) 0px 12px 28px 0px",
           "backdrop": "blur(20px) saturate(1.8)",
           "color": "rgb(75, 85, 99)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -5338,8 +5338,8 @@
         ".notice-toast button": {
           "tag": "BUTTON",
           "box": [
-            335,
-            788,
+            333,
+            720,
             32,
             32
           ],
@@ -5370,18 +5370,18 @@
           "tag": "DIV",
           "box": [
             12,
-            778,
-            366,
+            710,
+            364,
             54
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.88), rgba(255, 254, 249, 0.88)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.13) 2px 3px 0px 0px",
+          "shadow": "rgba(43, 45, 36, 0.15) 3px 4px 0px 0px",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
           "display": "flex",
@@ -5390,19 +5390,19 @@
         ".notice-toast button": {
           "tag": "BUTTON",
           "box": [
-            335,
-            788,
+            333,
+            720,
             32,
             32
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
-          "border": "0px none rgb(85, 89, 75)",
+          "border": "0px none rgb(61, 65, 51)",
           "borderImage": "none",
           "borderRadius": "5px 8px 4px 7px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(85, 89, 75)",
+          "color": "rgb(61, 65, 51)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "grid",
@@ -5430,8 +5430,8 @@
           "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
-          "borderRadius": "13px",
-          "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+          "borderRadius": "14px",
+          "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
           "backdrop": "none",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
@@ -5448,7 +5448,7 @@
             4
           ],
           "background": "none",
-          "backgroundColor": "rgb(242, 243, 246)",
+          "backgroundColor": "rgb(242, 244, 247)",
           "border": "0px none rgb(31, 41, 55)",
           "borderImage": "none",
           "borderRadius": "999px",
@@ -5469,7 +5469,7 @@
             844
           ],
           "background": "none",
-          "backgroundColor": "rgba(17, 24, 39, 0.42)",
+          "backgroundColor": "rgba(17, 24, 39, 0.48)",
           "border": "0px none rgb(31, 41, 55)",
           "borderImage": "none",
           "borderRadius": "0px",
@@ -5499,14 +5499,14 @@
             320,
             103.5
           ],
-          "background": "linear-gradient(rgba(255, 254, 249, 0.88), rgba(255, 254, 249, 0.88)), url(\"http://127.0.0.1:60243/art/handdrawn-v1/textures/paper-ivory.webp\")",
-          "backgroundColor": "rgb(255, 254, 249)",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
-          "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+          "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-sheet-in",
           "display": "flex",
@@ -5520,14 +5520,14 @@
             278,
             4
           ],
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/decor/pencil-rule.webp\")",
-          "backgroundColor": "rgb(238, 234, 221)",
-          "border": "0px none rgb(53, 54, 48)",
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-rule.webp\")",
+          "backgroundColor": "rgb(234, 226, 204)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "3px 6px 2px 5px",
           "shadow": "none",
           "backdrop": "none",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "none",
           "display": "block",
@@ -5542,13 +5542,13 @@
             844
           ],
           "background": "none",
-          "backgroundColor": "rgba(53, 54, 48, 0.42)",
-          "border": "0px none rgb(53, 54, 48)",
+          "backgroundColor": "rgba(43, 45, 36, 0.48)",
+          "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
           "backdrop": "blur(6px) saturate(1.4)",
-          "color": "rgb(53, 54, 48)",
+          "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-fade-in",
           "display": "grid",
@@ -5561,6 +5561,22 @@
   "requests": [
     {
       "method": "GET",
+      "path": "/api/v1/ai/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/status"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/shared/shared-readonly"
     },
     {
@@ -5582,6 +5598,22 @@
     {
       "method": "GET",
       "path": "/api/v1/shared/shared-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ai/status"
     },
     {
       "method": "GET",
@@ -5728,13 +5760,13 @@
           "checked": true,
           "width": 14,
           "height": 14,
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/icons/check-filled.webp\")"
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-filled.webp\")"
         },
         {
           "checked": false,
           "width": 14,
           "height": 14,
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/icons/check-empty.webp\")"
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-empty.webp\")"
         }
       ]
     },
@@ -5873,9 +5905,9 @@
         "theme": "paper",
         "width": 1280,
         "label": "共享",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -5886,9 +5918,9 @@
         "theme": "paper",
         "width": 1280,
         "label": "正在保存",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -5899,9 +5931,9 @@
         "theme": "paper",
         "width": 1280,
         "label": "暂不可用",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -5912,9 +5944,9 @@
         "theme": "paper",
         "width": 1280,
         "label": "删除",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -5925,9 +5957,9 @@
         "theme": "paper",
         "width": 1280,
         "label": "确认删除",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -5947,9 +5979,9 @@
         "theme": "handdrawn",
         "width": 1280,
         "label": "共享",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -5960,9 +5992,9 @@
         "theme": "handdrawn",
         "width": 1280,
         "label": "正在保存",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -5973,9 +6005,9 @@
         "theme": "handdrawn",
         "width": 1280,
         "label": "暂不可用",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -5986,9 +6018,9 @@
         "theme": "handdrawn",
         "width": 1280,
         "label": "删除",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -5999,9 +6031,9 @@
         "theme": "handdrawn",
         "width": 1280,
         "label": "确认删除",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -6811,13 +6843,13 @@
           "checked": true,
           "width": 14,
           "height": 14,
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/icons/check-filled.webp\")"
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-filled.webp\")"
         },
         {
           "checked": false,
           "width": 14,
           "height": 14,
-          "background": "url(\"http://127.0.0.1:60243/art/handdrawn-v1/icons/check-empty.webp\")"
+          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-empty.webp\")"
         }
       ]
     },
@@ -6956,9 +6988,9 @@
         "theme": "paper",
         "width": 390,
         "label": "共享",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -6969,9 +7001,9 @@
         "theme": "paper",
         "width": 390,
         "label": "正在保存",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -6982,9 +7014,9 @@
         "theme": "paper",
         "width": 390,
         "label": "暂不可用",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -6995,9 +7027,9 @@
         "theme": "paper",
         "width": 390,
         "label": "删除",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -7008,9 +7040,9 @@
         "theme": "paper",
         "width": 390,
         "label": "确认删除",
-        "ratio": 6.811159060593533,
+        "ratio": 6.858789431525315,
         "color": "rgb(75, 85, 99)",
-        "bg": "rgb(242, 243, 246)",
+        "bg": "rgb(242, 244, 247)",
         "opacity": 1
       }
     },
@@ -7030,9 +7062,9 @@
         "theme": "handdrawn",
         "width": 390,
         "label": "共享",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -7043,9 +7075,9 @@
         "theme": "handdrawn",
         "width": 390,
         "label": "正在保存",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -7056,9 +7088,9 @@
         "theme": "handdrawn",
         "width": 390,
         "label": "暂不可用",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -7069,9 +7101,9 @@
         "theme": "handdrawn",
         "width": 390,
         "label": "删除",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -7082,9 +7114,9 @@
         "theme": "handdrawn",
         "width": 390,
         "label": "确认删除",
-        "ratio": 5.982098784296933,
-        "color": "rgb(85, 89, 75)",
-        "bg": "rgb(238, 234, 221)",
+        "ratio": 8.114974778571215,
+        "color": "rgb(61, 65, 51)",
+        "bg": "rgb(234, 226, 204)",
         "opacity": 1
       }
     },
@@ -7650,13 +7682,13 @@
         "buttonInside": true,
         "box": [
           12,
-          668.875,
-          366,
+          600.875,
+          364,
           163.125
         ],
         "button": [
-          335,
-          678.875,
+          333,
+          610.875,
           32,
           32
         ]
@@ -7692,13 +7724,13 @@
         "buttonInside": true,
         "box": [
           12,
-          668.875,
-          366,
+          600.875,
+          364,
           163.125
         ],
         "button": [
-          335,
-          678.875,
+          333,
+          610.875,
           32,
           32
         ]
@@ -7846,13 +7878,13 @@
         410,
         110,
         460,
-        136.25
+        138.25
       ],
       "handdrawn": [
         410,
         110,
         460,
-        136.25
+        138.25
       ],
       "delta": [
         0,
@@ -7866,14 +7898,14 @@
       "width": 1280,
       "paper": [
         331.796875,
-        586.0625,
-        870.40625,
+        824.25,
+        855.40625,
         88
       ],
       "handdrawn": [
         331.796875,
-        586.0625,
-        870.40625,
+        824.25,
+        855.40625,
         88
       ],
       "delta": [
@@ -7888,14 +7920,14 @@
       "width": 1280,
       "paper": [
         331.796875,
-        586.0625,
-        870.40625,
+        824.25,
+        855.40625,
         88
       ],
       "handdrawn": [
         331.796875,
-        586.0625,
-        870.40625,
+        824.25,
+        855.40625,
         88
       ],
       "delta": [
@@ -7910,15 +7942,15 @@
       "width": 1280,
       "paper": [
         679.1875,
-        544.265625,
+        543.265625,
         334,
-        32
+        34
       ],
       "handdrawn": [
         679.1875,
-        544.265625,
+        543.265625,
         334,
-        32
+        34
       ],
       "delta": [
         0,
@@ -7954,13 +7986,13 @@
       "width": 1280,
       "paper": [
         92.5,
-        227.484375,
+        233.28125,
         1080,
         84
       ],
       "handdrawn": [
         92.5,
-        227.484375,
+        233.28125,
         1080,
         84
       ],
@@ -7976,13 +8008,13 @@
       "width": 1280,
       "paper": [
         92.5,
-        227.484375,
+        233.28125,
         1080,
         94
       ],
       "handdrawn": [
         92.5,
-        227.484375,
+        233.28125,
         1080,
         94
       ],
@@ -8022,13 +8054,13 @@
         319,
         169,
         642,
-        17
+        24
       ],
       "handdrawn": [
         319,
         169,
         642,
-        17
+        24
       ],
       "delta": [
         0,
@@ -8086,15 +8118,15 @@
       "width": 1280,
       "paper": [
         410,
-        310.609375,
+        309.609375,
         460,
-        278.78125
+        280.78125
       ],
       "handdrawn": [
         410,
-        310.609375,
+        309.609375,
         460,
-        278.78125
+        280.78125
       ],
       "delta": [
         0,
@@ -8154,13 +8186,13 @@
         0,
         0,
         390,
-        844
+        778
       ],
       "handdrawn": [
         0,
         0,
         390,
-        844
+        778
       ],
       "delta": [
         0,
@@ -8220,13 +8252,13 @@
         16,
         148,
         358,
-        236.25
+        230.25
       ],
       "handdrawn": [
         16,
         148,
         358,
-        236.25
+        230.25
       ],
       "delta": [
         0,
@@ -8240,15 +8272,15 @@
       "width": 390,
       "paper": [
         19,
-        937.375,
+        1164.65625,
         337,
-        183.390625
+        185.390625
       ],
       "handdrawn": [
         19,
-        937.375,
+        1164.65625,
         337,
-        183.390625
+        185.390625
       ],
       "delta": [
         0,
@@ -8262,13 +8294,13 @@
       "width": 390,
       "paper": [
         19,
-        937.375,
+        1164.65625,
         337,
         137.390625
       ],
       "handdrawn": [
         19,
-        937.375,
+        1164.65625,
         337,
         137.390625
       ],
@@ -8284,15 +8316,15 @@
       "width": 390,
       "paper": [
         46,
-        515.265625,
+        514.265625,
         298,
-        32
+        34
       ],
       "handdrawn": [
         46,
-        515.265625,
+        514.265625,
         298,
-        32
+        34
       ],
       "delta": [
         0,
@@ -8328,15 +8360,15 @@
       "width": 390,
       "paper": [
         22,
-        226.234375,
+        234.59375,
         331,
-        93.375
+        95.375
       ],
       "handdrawn": [
         22,
-        226.234375,
+        234.59375,
         331,
-        93.375
+        95.375
       ],
       "delta": [
         0,
@@ -8350,13 +8382,13 @@
       "width": 390,
       "paper": [
         22,
-        226.234375,
+        234.59375,
         331,
         94
       ],
       "handdrawn": [
         22,
-        226.234375,
+        234.59375,
         331,
         94
       ],
@@ -8371,16 +8403,16 @@
       "scene": "shared-readonly",
       "width": 390,
       "paper": [
-        45,
-        155,
-        285,
-        72.78125
+        28.671875,
+        118.296875,
+        332.65625,
+        36.390625
       ],
       "handdrawn": [
-        45,
-        155,
-        285,
-        72.78125
+        28.671875,
+        118.296875,
+        332.65625,
+        36.390625
       ],
       "delta": [
         0,
@@ -8393,16 +8425,16 @@
       "scene": "shared-error",
       "width": 390,
       "paper": [
-        45,
-        155,
-        300,
-        17
+        28.671875,
+        118.296875,
+        332.65625,
+        24
       ],
       "handdrawn": [
-        45,
-        155,
-        300,
-        17
+        28.671875,
+        118.296875,
+        332.65625,
+        24
       ],
       "delta": [
         0,
@@ -8418,13 +8450,13 @@
         0,
         0,
         390,
-        205
+        139.59375
       ],
       "handdrawn": [
         0,
         0,
         390,
-        205
+        139.59375
       ],
       "delta": [
         0,
@@ -8460,15 +8492,15 @@
       "width": 390,
       "paper": [
         24,
-        282.609375,
+        281.609375,
         342,
-        278.78125
+        280.78125
       ],
       "handdrawn": [
         24,
-        282.609375,
+        281.609375,
         342,
-        278.78125
+        280.78125
       ],
       "delta": [
         0,
@@ -8482,14 +8514,14 @@
       "width": 390,
       "paper": [
         12,
-        778,
-        366,
+        710,
+        364,
         54
       ],
       "handdrawn": [
         12,
-        778,
-        366,
+        710,
+        364,
         54
       ],
       "delta": [
@@ -8528,10 +8560,10 @@
       "width": 1280,
       "label": "共享",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8541,8 +8573,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8551,17 +8583,17 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "paper",
       "width": 1280,
       "label": "正在保存",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8572,8 +8604,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8582,17 +8614,17 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "paper",
       "width": 1280,
       "label": "暂不可用",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8603,8 +8635,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8613,17 +8645,17 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "paper",
       "width": 1280,
       "label": "删除",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8634,8 +8666,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8644,17 +8676,17 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "paper",
       "width": 1280,
       "label": "确认删除",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8665,8 +8697,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8675,171 +8707,171 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "handdrawn",
       "width": 1280,
       "label": "共享",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(252, 250, 243)"
+        "rgb(251, 246, 232)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "handdrawn",
       "width": 1280,
       "label": "正在保存",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(255, 254, 249)",
+        "rgb(255, 253, 246)",
         "rgba(0, 0, 0, 0)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "handdrawn",
       "width": 1280,
       "label": "暂不可用",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(255, 254, 249)",
+        "rgb(255, 253, 246)",
         "rgba(0, 0, 0, 0)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "handdrawn",
       "width": 1280,
       "label": "删除",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(255, 254, 249)",
+        "rgb(255, 253, 246)",
         "rgba(0, 0, 0, 0)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "handdrawn",
       "width": 1280,
       "label": "确认删除",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(255, 254, 249)",
+        "rgb(255, 253, 246)",
         "rgba(0, 0, 0, 0)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "paper",
       "width": 390,
       "label": "共享",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8849,8 +8881,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8859,17 +8891,17 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "paper",
       "width": 390,
       "label": "正在保存",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8880,8 +8912,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8890,17 +8922,17 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "paper",
       "width": 390,
       "label": "暂不可用",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8911,8 +8943,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8921,17 +8953,17 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "paper",
       "width": 390,
       "label": "删除",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8942,8 +8974,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8952,17 +8984,17 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "paper",
       "width": 390,
       "label": "确认删除",
       "color": "rgb(75, 85, 99)",
-      "bg": "rgb(242, 243, 246)",
+      "bg": "rgb(242, 244, 247)",
       "opacity": 1,
       "parents": [
-        "rgb(247, 248, 250)",
+        "rgb(247, 249, 251)",
         "rgba(0, 0, 0, 0)",
         "rgba(0, 0, 0, 0)",
         "rgb(255, 255, 255)",
@@ -8973,8 +9005,8 @@
       "disabled": true,
       "paintBg": [
         242,
-        243,
-        246,
+        244,
+        247,
         1
       ],
       "paintText": [
@@ -8983,161 +9015,161 @@
         99,
         1
       ],
-      "ratio": 6.811159060593533
+      "ratio": 6.858789431525315
     },
     {
       "theme": "handdrawn",
       "width": 390,
       "label": "共享",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(252, 250, 243)"
+        "rgb(251, 246, 232)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "handdrawn",
       "width": 390,
       "label": "正在保存",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(255, 254, 249)",
+        "rgb(255, 253, 246)",
         "rgba(0, 0, 0, 0)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "handdrawn",
       "width": 390,
       "label": "暂不可用",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(255, 254, 249)",
+        "rgb(255, 253, 246)",
         "rgba(0, 0, 0, 0)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "handdrawn",
       "width": 390,
       "label": "删除",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(255, 254, 249)",
+        "rgb(255, 253, 246)",
         "rgba(0, 0, 0, 0)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     },
     {
       "theme": "handdrawn",
       "width": 390,
       "label": "确认删除",
-      "color": "rgb(85, 89, 75)",
-      "bg": "rgb(238, 234, 221)",
+      "color": "rgb(61, 65, 51)",
+      "bg": "rgb(234, 226, 204)",
       "opacity": 1,
       "parents": [
-        "rgb(248, 245, 236)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(248, 245, 236)",
+        "rgb(243, 237, 220)",
         "rgba(0, 0, 0, 0)",
-        "rgb(255, 254, 249)",
+        "rgb(255, 253, 246)",
         "rgba(0, 0, 0, 0)"
       ],
       "disabled": true,
       "paintBg": [
-        238,
         234,
-        221,
+        226,
+        204,
         1
       ],
       "paintText": [
-        85,
-        89,
-        75,
+        61,
+        65,
+        51,
         1
       ],
-      "ratio": 5.982098784296933
+      "ratio": 8.114974778571215
     }
   ]
 }

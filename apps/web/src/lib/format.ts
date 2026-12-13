@@ -48,6 +48,13 @@ export function excerpt(text: string | undefined, max = 160) {
   return clean.slice(0, max).trimEnd() + '…'
 }
 
+export function formatFileSize(size: number): string {
+  if (!Number.isFinite(size) || size <= 0) return '0 B'
+  if (size < 1024) return Math.round(size) + ' B'
+  if (size < 1024 * 1024) return (size / 1024).toFixed(size < 10 * 1024 ? 1 : 0) + ' KB'
+  return (size / (1024 * 1024)).toFixed(1) + ' MB'
+}
+
 export function snippetText(value?: string) {
   return (value || '').replace(/<[^>]*>/g, ' ')
 }

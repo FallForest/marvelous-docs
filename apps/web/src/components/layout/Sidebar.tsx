@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react'
-import { BookOpen, CheckSquare, ChevronDown, ChevronRight, Clock3, Folder, Home, LogOut, PanelLeftClose, Palette, Plus, Search, ShieldCheck, Sparkles, Star, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { BookOpen, CheckSquare, ChevronDown, ChevronRight, Clock3, Folder, Home, LogOut, PanelLeftClose, Plus, Search, Settings2, ShieldCheck, Sparkles, Star, Trash2 } from 'lucide-react'
 import TemplateMenu from '../layout/TemplateMenu'
-import ThemeMenu from '../layout/ThemeMenu'
 import TreeItem from '../tree/TreeItem'
 import ArtIcon from '../ui/ArtIcon'
 import { compositionGuard } from '../../lib/editor/ime'
@@ -37,12 +36,11 @@ type SidebarProps = {
   onSearchCancel: () => void
   /** True while the results page is the mounted screen, so the row can say so. */
   searchPageOpen: boolean
-  /** Appearance lives with the account now: it is a preference, not a document action. */
-  themeId: string
-  themeOpen: boolean
-  onThemeMenu: (open: boolean) => void
-  onTheme: (id: string) => void
+  /** Appearance and preferences live inside the 设置 dialog. */
+  onSettings: () => void
   onHome: () => void
+  /** Opens the signed-in AI assistant without leaving the current document. */
+  onAssistant: () => void
   /** Opens the flat "all documents" list — the tree root row's own destination. */
   onAllDocuments: () => void
   onAdmin: () => void
@@ -87,11 +85,38 @@ export default function Sidebar(props: SidebarProps) {
    * order.
    */
   const [focusId, setFocusId] = useState<string | null>(null)
+  const [teamExpanded, setTeamExpanded] = useState(true)
   const treeRef = useRef<HTMLDivElement | null>(null)
   const creationMoreRef = useRef<HTMLButtonElement | null>(null)
   const searchRef = useRef<HTMLInputElement | null>(null)
+  const newMenuTimer = useRef<number | null>(null)
   /** One composition tracker for the search field, shared by Enter and Escape. */
   const searchIme = useRef(compositionGuard())
+
+  useEffect(() => () => {
+    if (newMenuTimer.current !== null) window.clearTimeout(newMenuTimer.current)
+  }, [])
+
+  const supportsFineHover = () =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+  const openNewMenuOnHover = () => {
+    if (!supportsFineHover()) return
+    if (newMenuTimer.current !== null) {
+      window.clearTimeout(newMenuTimer.current)
+      newMenuTimer.current = null
+    }
+    props.onNewMenu(true)
+  }
+
+  const closeNewMenuSoon = () => {
+    if (!supportsFineHover()) return
+    if (newMenuTimer.current !== null) window.clearTimeout(newMenuTimer.current)
+    newMenuTimer.current = window.setTimeout(() => {
+      props.onNewMenu(false)
+      newMenuTimer.current = null
+    }, 180)
+  }
 
   /** Moves focus to the next or previous focusable row in DOM order. */
   const moveFocus = (from: string, delta: number) => {
@@ -205,6 +230,10 @@ export default function Sidebar(props: SidebarProps) {
         <button type="button" className="nav-row" aria-current={homeView === 'home' && !activeId && !selectedFolderId ? 'page' : undefined} onClick={props.onHome}><ArtIcon name="home" fallback={<Home size={16} />} />首页</button>
         <button type="button" className="nav-row" aria-current={homeView === 'recent' ? 'page' : undefined} onClick={props.onRecent}><ArtIcon name="recent" fallback={<Clock3 size={16} />} />最近</button>
         <button type="button" className="nav-row" aria-current={homeView === 'favorites' ? 'page' : undefined} onClick={props.onFavorites}><ArtIcon name="favorite-star" fallback={<Star size={16} />} />收藏 {favoriteSet.size > 0 && <span className="nav-count">{favoriteSet.size}</span>}</button>
+        <button type="button" className="nav-row ai-nav-entry" onClick={props.onAssistant}>
+          <ArtIcon name="idea-bulb" fallback={<Sparkles size={16} />} />
+          <span>AI 助手</span>
+        </button>
       </nav>
 
       {/*
@@ -217,12 +246,15 @@ export default function Sidebar(props: SidebarProps) {
        * workspace popover, which is why opening that popover to reach it was
        * possible at all.
        */}
-      <div className="nav-label">团队</div>
-      <nav className="nav-list" aria-label="团队">
+      <button type="button" className="nav-label nav-label-toggle" aria-expanded={teamExpanded} onClick={() => setTeamExpanded((open) => !open)}>
+        {teamExpanded ? <ChevronDown size={12} aria-hidden="true" /> : <ChevronRight size={12} aria-hidden="true" />}
+        <span>团队</span>
+      </button>
+      {teamExpanded && <nav className="nav-list" aria-label="团队">
         <button type="button" className="nav-row creation-library-entry" onClick={props.onOpenTemplates}><ArtIcon name="notebook" fallback={<BookOpen size={16} />} />模板库</button>
         {user.role === 'admin' && <button type="button" className="nav-row" onClick={props.onAdmin}><ArtIcon name="shield" fallback={<ShieldCheck size={16} />} />管理中心</button>}
         <button type="button" className="nav-row" aria-current={homeView === 'trash' ? 'page' : undefined} onClick={props.onTrash}><ArtIcon name="trash" fallback={<Trash2 size={16} />} />回收站</button>
-      </nav>
+      </nav>}
 
       <div className="tree-heading">
         <button type="button" className="tree-heading-toggle" aria-expanded={props.treeExpanded} onClick={props.onToggleTree}>
@@ -230,19 +262,21 @@ export default function Sidebar(props: SidebarProps) {
         </button>
         <button
           type="button"
-          className={'tree-select-toggle sketch-frame' + (props.checkedIds ? ' is-active' : '')}
+          className={'tree-select-toggle' + (props.checkedIds ? ' is-active' : '')}
           aria-pressed={Boolean(props.checkedIds)}
           aria-label={props.checkedIds ? '退出多选' : '多选文档'}
           title={props.checkedIds ? '退出多选' : '多选文档'}
           onClick={() => props.checkedIds ? props.onExitSelection() : props.onEnterSelection()}
         ><span className="theme-decoration tree-action-art"><ArtIcon name="selection" fallback={<CheckSquare size={16} />} /></span><span>{props.checkedIds ? '完成' : '多选'}</span></button>
-        <div className="new-menu-anchor creation-split sketch-frame" role="group" aria-label="新建文档及更多方式">
+        <div className="new-menu-anchor creation-split" role="group" aria-label="新建文档及更多方式" onMouseEnter={openNewMenuOnHover} onMouseLeave={closeNewMenuSoon}>
           <button type="button" className="new-doc-btn creation-primary" aria-label="新建空白文档" title="新建空白文档" onClick={() => { props.onNewMenu(false); props.onCreateDocument() }}><ArtIcon name="new-document" fallback={<Plus size={14} />} /><span>新建</span></button>
           <button ref={creationMoreRef} type="button" className="creation-more" aria-label="更多新建方式" title="更多新建方式" aria-haspopup="menu" aria-expanded={props.newMenuOpen} onClick={() => props.onNewMenu(!props.newMenuOpen)}><ChevronDown size={13} /></button>
           <TemplateMenu
             open={props.newMenuOpen}
             onImport={props.onImport}
             onNewFolder={props.onCreateFolder}
+            onMouseEnter={openNewMenuOnHover}
+            onMouseLeave={closeNewMenuSoon}
             onClose={() => { props.onNewMenu(false); creationMoreRef.current?.focus({ preventScroll: true }) }}
           />
         </div>
@@ -327,23 +361,17 @@ export default function Sidebar(props: SidebarProps) {
         <div className="avatar">{initial}</div>
         <div className="profile-copy"><b>{user.name || user.email.split('@')[0]}</b><small>{user.email}</small></div>
         {/*
-         * 外观 belongs here, not on the document top bar: it is one preference for
-         * the whole application and it is stored per browser, so it sits with the
-         * other account-level control. On the top bar it was a document action that
-         * kept working on a page that was not a document.
+         * 设置 is the single entry point for appearance and account/workspace
+         * preferences: one plain button in the profile row's tab order, so Enter
+         * and Space work without a custom key handler.
          */}
-        <div className="menu-anchor profile-appearance">
-          <button
-            type="button"
-            className="icon-btn theme-btn"
-            aria-label="外观"
-            title="外观"
-            aria-haspopup="menu"
-            aria-expanded={props.themeOpen}
-            onClick={() => props.onThemeMenu(!props.themeOpen)}
-          ><ArtIcon name="palette" fallback={<Palette size={16} />} /></button>
-          <ThemeMenu open={props.themeOpen} currentId={props.themeId} onPick={props.onTheme} onClose={() => props.onThemeMenu(false)} />
-        </div>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="设置"
+          title="设置"
+          onClick={props.onSettings}
+        ><ArtIcon name="settings-sliders" fallback={<Settings2 size={16} />} /></button>
         <button type="button" className="icon-btn" aria-label="退出登录" title="退出登录" onClick={props.onLogout}><ArtIcon name="logout" fallback={<LogOut size={16} />} /></button>
       </div>
     </div>

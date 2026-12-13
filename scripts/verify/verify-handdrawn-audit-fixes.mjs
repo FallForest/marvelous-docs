@@ -49,7 +49,7 @@ try {
     function EditorFixture(){
       const [open,setOpen]=useState(true)
       const editor=useEditor({extensions:buildEditorExtensions(),content:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'/'}]},{type:'paragraph',content:[{type:'text',text:'正文中的铅笔分隔线'}]},{type:'horizontalRule'},{type:'paragraph',content:[{type:'text',text:'分隔线后的正文'}]}]},editorProps:{attributes:{class:'tiptap-content'}}})
-      useEffect(()=>{window.__qaEditor=editor},[editor])
+      useEffect(()=>{window.__qaEditor=editor;editor?.commands.focus(2)},[editor])
       return <div className="paper" style={{margin:'50px auto',padding:'35px 24px',width:'min(900px,calc(100vw - 32px))'}}><EditorContent editor={editor}/><SlashMenu editor={editor} anchor={open?{left:Math.min(80,innerWidth-320),top:180}:null} query="" range={{from:1,to:2}} onClose={()=>setOpen(false)} onImage={noop}/></div>
     }
     function Harness(){
@@ -74,7 +74,7 @@ try {
       return <Home/>
     }
     createRoot(document.getElementById('root')).render(<Harness/>);
-  `},bundle:true,format:'iife',platform:'browser',target:'chrome110',jsx:'automatic',outfile:join(work,'app.js'),external:['/art/*'],logLevel:'warning',define:{'process.env.NODE_ENV':'"production"','import.meta.env':'{}'}})
+  `},bundle:true,format:'iife',platform:'browser',target:'chrome110',jsx:'automatic',outfile:join(work,'app.js'),external:['/art/*'],loader:{'.woff2':'empty','.woff':'empty','.ttf':'empty','.eot':'empty'},logLevel:'warning',define:{'process.env.NODE_ENV':'"production"','import.meta.env':'{}'}})
   const js=await readFile(join(work,'app.js')), css=(await readFile(join(work,'app.css'),'utf8')).replace(/^@import[^\n]*\n/gm,'')
   const p=text=>({type:'paragraph',content:[{type:'text',text}]})
   const shared={id:'read-only-fixture',title:'设计协作手册 · 只读分享',permission:'viewer',updatedAt:'2026-11-17T03:00:00Z',content:{schemaVersion:1,doc:{type:'doc',content:[

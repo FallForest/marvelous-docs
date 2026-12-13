@@ -6,6 +6,7 @@
  * deliberately not a full parser — it only has to round-trip what the editor
  * can produce, and it must run without a DOM so the API can import Markdown.
  */
+import { readBlockMath, readInlineMath } from '@marvelous-docs/document-math'
 import { type TiptapDocument, type TiptapMark, type TiptapNode, nodeText } from './nodes.js'
 
 const LINK_ATTRS = { rel: 'noopener noreferrer', target: '_blank' };
@@ -31,6 +32,13 @@ function textNode(text: string, marks: TiptapMark[] | undefined): TiptapNode {
   return marks && marks.length ? { type: 'text', text, marks } : { type: 'text', text };
 }
 
+/** Inline math is an atom; marks such as a surrounding link stay on the node. */
+function mathNode(latex: string, marks: TiptapMark[] | undefined): TiptapNode {
+  return marks && marks.length
+    ? { type: 'mathInline', attrs: { latex }, marks }
+    : { type: 'mathInline', attrs: { latex } };
+}
+
 const ATX_HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
 const SETEXT_UNDERLINE = /^ {0,3}(=+|-+)[ \t]*$/;
 const FENCE_START = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\s`]*)[ \t]*$/;
@@ -38,7 +46,7 @@ const HORIZONTAL_RULE = /^ {0,3}(?:(\*[ \t]*){3,}|(-[ \t]*){3,}|(_[ \t]*){3,})$/
 const BLOCKQUOTE = /^ {0,3}>/;
 const BULLET_ITEM = /^( {0,3})([-+*])([ \t]+)(.*)$/;
 const ORDERED_ITEM = /^( {0,3})(\d{1,9})([.)])([ \t]+)(.*)$/;
-const TASK_MARKER = /^\[([ xX])\][ \t]+/;
+const TASK_MARKER = /^\[([ xX])\](?:[ \t]+|$)/;
 const LIST_MARKER_ANY = /^(?:[-+*]|\d{1,9}[.)])[ \t]+/;
 
 function isBlank(line: string | undefined): boolean {
@@ -118,22 +126,29 @@ function findUnescaped(source: string, from: number, needle: string): number {
   return -1;
 }
 
-type ParsedLink = { label: string; url: string; length: number };
+type ParsedLink = { label: string; rawLabel: string; url: string; length: number };
 
 function matchLinkOrImage(input: string): ParsedLink | null {
   if (input[0] !== '[') return null;
   let depth = 0;
   let label = '';
+  let rawLabel = '';
   let index = 0;
   for (; index < input.length; index += 1) {
     const char = input[index];
-    if (char === '\\' && index + 1 < input.length) { label += input[index + 1]; index += 1; continue; }
+    if (char === '\\' && index + 1 < input.length) {
+      rawLabel += char + input[index + 1];
+      label += input[index + 1];
+      index += 1;
+      continue;
+    }
     if (char === '[') { depth += 1; if (depth === 1) continue; }
     if (char === ']') {
       depth -= 1;
       if (depth === 0) { index += 1; break; }
     }
     label += char;
+    rawLabel += char;
   }
   if (depth !== 0) return null;
   if (input[index] !== '(') return null;
@@ -168,7 +183,7 @@ function matchLinkOrImage(input: string): ParsedLink | null {
     while (index < input.length && /[ \t]/.test(input[index])) index += 1;
   }
   if (input[index] !== ')') return null;
-  return { label, url: url.trim(), length: index + 1 };
+  return { label, rawLabel, url: url.trim(), length: index + 1 };
 }
 
 function findEmphasisClose(source: string, from: number, char: string): number {
@@ -195,7 +210,20 @@ export function parseInline(source: string, inherited: TiptapMark[] = []): Tipta
   while (index < source.length) {
     const char = source[index];
 
-    if (char === '\\' && index + 1 < source.length && /[\\`*_{}\[\]()#+\-.!<>~|]/.test(source[index + 1])) {
+    // Delimiters are checked before the escape rule: `\(` opens math while a
+    // backslash-escaped dollar stays literal text. The reader validates the
+    // span, rejects prices, and bounds its own scan.
+    if (char === '$' || (char === '\\' && (source[index + 1] === '(' || source[index + 1] === '['))) {
+      const math = readInlineMath(source, index);
+      if (math) {
+        flush();
+        nodes.push(mathNode(math.latex, inherited));
+        index = math.end;
+        continue;
+      }
+    }
+
+    if (char === '\\' && index + 1 < source.length && /[\\`*_{}\[\]()#+\-.!<>~|$]/.test(source[index + 1])) {
       buffer += source[index + 1];
       index += 2;
       continue;
@@ -246,7 +274,7 @@ export function parseInline(source: string, inherited: TiptapMark[] = []): Tipta
       if (link) {
         flush();
         const marks = mergeMarks(inherited, linkMark(link.url));
-        const inner = parseInline(link.label, marks);
+        const inner = parseInline(link.rawLabel, marks);
         nodes.push(...(inner.length ? inner : (link.label.trim() ? [textNode(link.label, marks)] : [])));
         index += link.length;
         continue;
@@ -324,7 +352,8 @@ function paragraphNode(content: TiptapNode[]): TiptapNode {
 }
 
 function ensureParagraphFirst(nodes: TiptapNode[]): TiptapNode[] {
-  if (nodes.length && (nodes[0].type === 'paragraph' || nodes[0].type === 'heading')) return nodes;
+  // Both listItem and nested taskItem require a paragraph before other blocks.
+  if (nodes[0]?.type === 'paragraph') return nodes;
   return [{ type: 'paragraph' }, ...nodes];
 }
 
@@ -334,11 +363,29 @@ export class BlockParser {
 
   constructor(private readonly lines: string[]) {}
 
+  /**
+   * Block math starting at `index`, unless four-space indentation makes the
+   * line code. The shared reader accepts up to three spaces before a
+   * delimiter; this gate keeps indented code from being read as a formula and
+   * is shared by the top-level parse loop and paragraph interruption.
+   */
+  private mathAt(index: number) {
+    if (leadingSpaces(this.lines[index] ?? '') >= 4) return null;
+    return readBlockMath(offset => this.lines[offset], index, this.lines.length);
+  }
+
   parse(): TiptapNode[] {
     const nodes: TiptapNode[] = [];
     while (this.index < this.lines.length) {
       const line = this.lines[this.index];
       if (isBlank(line)) { this.index += 1; continue; }
+
+      const math = this.mathAt(this.index);
+      if (math) {
+        this.index = math.endLine;
+        nodes.push({ type: 'mathBlock', attrs: { latex: math.latex } });
+        continue;
+      }
 
       const fence = FENCE_START.exec(line);
       if (fence) { nodes.push(this.parseFence(fence[1], fence[2])); continue; }
@@ -436,7 +483,7 @@ export class BlockParser {
     const bulletMatch = orderedMatch ? null : BULLET_ITEM.exec(firstLine);
     const baseIndent = (orderedMatch ?? bulletMatch)![1].length;
     const ordered = Boolean(orderedMatch);
-    const start = orderedMatch ? Number.parseInt(orderedMatch[2], 10) || 1 : 1;
+    const start = orderedMatch ? Number.parseInt(orderedMatch[2], 10) : 1;
     const items: TiptapNode[] = [];
     let taskList = false;
 
@@ -456,17 +503,23 @@ export class BlockParser {
       }
 
       let checked: boolean | undefined;
+      let legacyContentIndent = contentIndent;
       const task = TASK_MARKER.exec(content);
+      // A taskList cannot contain plain listItem nodes (or vice versa).
+      // Leave this marker for the next list instead of retyping earlier items.
+      if (items.length && Boolean(task) !== taskList) break;
       if (task) {
         checked = task[1].toLowerCase() === 'x';
-        contentIndent += task[0].length;
+        legacyContentIndent += task[0].length;
         content = content.slice(task[0].length);
         taskList = true;
-      } else if (taskList) {
-        break;
       }
 
-      const itemLines: string[] = [content];
+      // Markdown counts only the list marker toward indentation, but our
+      // exporter also aligns wrapped lines under the text after the checkbox.
+      // Decide once per item so a deeper child is not stripped as legacy indent.
+      const continuation: { line: string; indent: number }[] = [];
+      let usesMarkerIndent = false;
       this.index += 1;
       while (this.index < this.lines.length) {
         const next = this.lines[this.index];
@@ -474,26 +527,21 @@ export class BlockParser {
           let look = this.index + 1;
           while (look < this.lines.length && isBlank(this.lines[look])) look += 1;
           if (look < this.lines.length && leadingSpaces(this.lines[look]) >= contentIndent) {
-            itemLines.push('');
+            continuation.push({ line: '', indent: 0 });
             this.index += 1;
             continue;
           }
           break;
         }
         const indent = leadingSpaces(next);
-        if (indent >= contentIndent) {
-          itemLines.push(stripIndent(next, contentIndent));
-          this.index += 1;
-          continue;
-        }
-        if (indent > baseIndent && LIST_MARKER_ANY.test(next.trimStart())) {
-          itemLines.push(stripIndent(next, Math.min(indent, contentIndent)));
-          this.index += 1;
-          continue;
-        }
-        break;
+        if (indent < contentIndent && !(indent > baseIndent && LIST_MARKER_ANY.test(next.trimStart()))) break;
+        continuation.push({ line: next, indent });
+        if (indent < legacyContentIndent) usesMarkerIndent = true;
+        this.index += 1;
       }
 
+      const width = usesMarkerIndent ? contentIndent : legacyContentIndent;
+      const itemLines = [content, ...continuation.map(({ line, indent }) => stripIndent(line, Math.min(indent, width)))];
       const children = new BlockParser(itemLines).parse();
       const itemContent = ensureParagraphFirst(children);
       items.push(checked === undefined
@@ -562,6 +610,7 @@ export class BlockParser {
   private startsBlock(): boolean {
     const line = this.lines[this.index];
     const next = this.lines[this.index + 1];
+    if (this.mathAt(this.index)) return true;
     if (FENCE_START.test(line)) return true;
     if (ATX_HEADING.test(line)) return true;
     if (HORIZONTAL_RULE.test(line)) return true;

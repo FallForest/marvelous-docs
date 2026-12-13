@@ -141,3 +141,16 @@
 @media (prefers-reduced-motion:reduce){
   .move-row:active,.share-restriction{transform:none}
 }
+
+/* iOS presents sheet modals from the bottom edge on phones. The backdrop stops
+   centring, the panel spans the width and the inner surface keeps only its top
+   corners so it reads as a sheet laid over the page, not a floating card. */
+@media(max-width:640px) and (min-height:480px){
+  .modal-backdrop{align-items:end;justify-items:stretch;padding:0}
+  .modal-panel{
+    width:100%;max-width:none;max-height:92dvh;
+    border-radius:20px 20px 0 0;
+    padding-bottom:max(18px,env(safe-area-inset-bottom,0px));
+    animation:modal-sheet-up var(--duration-base) var(--ease-decelerate) backwards;
+  }
+}

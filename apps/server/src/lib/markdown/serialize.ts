@@ -5,14 +5,15 @@
  * written back in the form that importer reads again, so export -> import is
  * stable.
  */
-import { documentNodeFrom, nodeText, type TiptapNode } from './nodes.js'
+import { formatMath } from '@marvelous-docs/document-math'
+import { documentNodeFrom, nodeText, orderedListStart, type TiptapMark, type TiptapNode } from './nodes.js'
 
 /* -------------------------------------------------------------------------- */
 /* Tiptap -> Markdown                                                         */
 /* -------------------------------------------------------------------------- */
 
 function escapeMarkdown(text: string): string {
-  return text.replace(/[\\`*_\[\]~<>|#]/g, char => '\\' + char);
+  return text.replace(/[\\`*_\[\]~<>|#$]/g, char => '\\' + char);
 }
 
 function codeSpan(text: string): string {
@@ -27,12 +28,10 @@ function formatUrl(href: string): string {
   return /[\s()<>]/.test(href) ? '<' + href + '>' : href;
 }
 
-function renderTextNode(node: TiptapNode): string {
-  const text = node.text ?? '';
-  if (!text) return '';
-  const marks = node.marks ?? [];
+/** Wraps an already-serialised value in the marks that surround inline atoms. */
+function wrapMarks(value: string, marks: TiptapMark[] | undefined): string {
+  if (!marks || marks.length === 0) return value;
   const has = (type: string) => marks.find(mark => mark.type === type);
-  let value = has('code') ? codeSpan(text) : escapeMarkdown(text);
   if (has('underline')) value = '<u>' + value + '</u>';
   if (has('strike')) value = '~~' + value + '~~';
   if (has('bold')) value = '**' + value + '**';
@@ -42,19 +41,77 @@ function renderTextNode(node: TiptapNode): string {
   return value;
 }
 
+function renderTextValue(node: TiptapNode): string {
+  const text = node.text ?? '';
+  if (!text) return '';
+  const hasCode = (node.marks ?? []).some(mark => mark.type === 'code');
+  return hasCode ? codeSpan(text) : escapeMarkdown(text);
+}
+
+function marksKey(marks: TiptapMark[] | undefined): string {
+  if (!marks || marks.length === 0) return '';
+  return marks.map(mark => mark.type + ':' + JSON.stringify(mark.attrs ?? {})).sort().join('|');
+}
+
+function renderMathNode(node: TiptapNode): string {
+  const latex = typeof node.attrs?.latex === 'string' ? node.attrs.latex : '';
+  return formatMath(latex, false);
+}
+
 function renderInline(nodes: TiptapNode[] | undefined): string {
   if (!nodes) return '';
   let output = '';
+  let groupMarks: TiptapMark[] = [];
+  let groupKey: string | null = null;
+  let groupValue = '';
+  const flushGroup = () => {
+    if (groupKey !== null) output += wrapMarks(groupValue, groupMarks);
+    groupMarks = [];
+    groupKey = null;
+    groupValue = '';
+  };
+
   for (const node of nodes) {
-    if (node.type === 'hardBreak') { output += '  \n'; continue; }
-    if (node.type === 'text') { output += renderTextNode(node); continue; }
+    if (node.type === 'hardBreak') { flushGroup(); output += '  \n'; continue; }
+    if (node.type === 'text' || node.type === 'mathInline') {
+      const marks = node.marks ?? [];
+      const key = marksKey(marks);
+      const value = node.type === 'text' ? renderTextValue(node) : renderMathNode(node);
+      if (!value) continue;
+      if (groupKey === key) {
+        groupValue += value;
+      } else {
+        flushGroup();
+        groupMarks = marks;
+        groupKey = key;
+        groupValue = value;
+      }
+      continue;
+    }
+    flushGroup();
     output += renderInline(node.content);
   }
+  flushGroup();
   return output;
 }
 
+function codeFence(text: string): string {
+  const longest = (text.match(/`+/g) ?? []).reduce((max, run) => Math.max(max, run.length), 0);
+  return '`'.repeat(Math.max(3, longest + 1));
+}
+
+/** Keeps the info string a single safe token: no newlines, backticks or controls. */
+function codeLanguage(node: TiptapNode): string {
+  const raw = node.attrs?.language;
+  if (typeof raw !== 'string') return '';
+  const token = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().split(/\s+/)[0] ?? '';
+  return token.replace(/`/g, '');
+}
+
 function guardParagraphStart(text: string): string {
-  return /^(\d{1,9}[.)]|[-+*>])/.test(text) ? '\\' + text : text;
+  // Literal '*' and '>' were already escaped by escapeMarkdown; a leading
+  // '**' here is a real bold mark. Escape list punctuation, never the digit.
+  return text.replace(/^(\d{1,9})([.)])(?=[ \t])/gm, '$1\\$2').replace(/^[+-]/gm, '\\$&');
 }
 
 function renderListItems(items: TiptapNode[], marker: (index: number) => string): string {
@@ -104,14 +161,20 @@ function renderBlock(node: TiptapNode): string {
       const inner = renderBlocks(node.content ?? []);
       return inner.split('\n').map(line => (line ? '> ' + line : '>')).join('\n');
     }
+    case 'mathBlock': {
+      const latex = typeof node.attrs?.latex === 'string' ? node.attrs.latex : '';
+      return formatMath(latex, true);
+    }
     case 'codeBlock': {
-      const language = typeof node.attrs?.language === 'string' ? node.attrs.language : '';
-      return ['```' + language, nodeText(node), '```'].join('\n');
+      const text = nodeText(node);
+      const fence = codeFence(text);
+      const language = codeLanguage(node);
+      return [fence + language, text, fence].join('\n');
     }
     case 'bulletList':
       return renderListItems(node.content ?? [], () => '- ');
     case 'orderedList': {
-      const start = Number(node.attrs?.start ?? 1) || 1;
+      const start = orderedListStart(node);
       return renderListItems(node.content ?? [], index => (start + index) + '. ');
     }
     case 'taskList':

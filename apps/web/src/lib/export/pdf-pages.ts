@@ -38,22 +38,53 @@ export type SliceLayout = {
   slices: Slice[]
 }
 
+/** Canvas rows that must stay on one page, as a half-open `[start, end)` span. */
+export type ProtectedRange = {
+  start: number
+  end: number
+}
+
 /**
  * Cuts a rendered canvas into page-sized slices.
  *
  * The image is always scaled to the content width — a document rendered at a
  * narrower width is widened rather than left with an empty right margin, which
  * is what a print dialog does at 100% but a naive exporter forgets.
+ *
+ * `protectedRanges` are image, table-row and line bounds in capture pixels.
  */
-export function slicePages(canvasWidth: number, canvasHeight: number): SliceLayout {
+export function slicePages(
+  canvasWidth: number,
+  canvasHeight: number,
+  protectedRanges: readonly ProtectedRange[] = [],
+): SliceLayout {
   const safeWidth = Math.max(1, canvasWidth)
   const safeHeight = Math.max(0, canvasHeight)
   const ratio = PDF_CONTENT_WIDTH / safeWidth
   const sliceHeightPx = Math.max(1, Math.floor(PDF_CONTENT_HEIGHT / ratio))
   const slices: Slice[] = []
-  for (let y = 0; y < safeHeight; y += sliceHeightPx) {
-    const height = Math.min(sliceHeightPx, safeHeight - y)
+  // Ignore oversized blocks, not the individual lines inside them.
+  const ranges = protectedRanges
+    .filter(({ start, end }) => end > start && end - start <= sliceHeightPx)
+    .sort((a, b) => a.start - b.start)
+  let cursor = 0
+  let y = 0
+  while (y < safeHeight) {
+    const nominal = Math.min(y + sliceHeightPx, safeHeight)
+    let end = nominal
+    if (end < safeHeight) {
+      // Work backwards: moving a cut above an image or a line may put it
+      // inside a surrounding table row or a differently sized inline mark.
+      while (cursor < ranges.length && ranges[cursor]!.start < nominal) cursor++
+      for (let index = cursor - 1; index >= 0; index--) {
+        const range = ranges[index]!
+        if (range.start <= y) break
+        if (range.start < end && end < range.end) end = range.start
+      }
+    }
+    const height = end - y
     slices.push({ y, height, heightPt: height * ratio })
+    y = end
   }
   // A document of zero height still produces one (blank) page, so the download
   // opens instead of failing with an empty PDF.

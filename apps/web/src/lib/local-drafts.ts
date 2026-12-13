@@ -1,6 +1,10 @@
-/** Local safety copies are removed only when the exact body has been saved. */
+import { getSchema } from '@tiptap/core'
+import type { Schema } from '@tiptap/pm/model'
+import { buildEditorExtensions } from './editor'
+
+/** Local safety copies are removed only when the same document has been saved. */
 export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-export type LocalDraft = { body: Record<string, unknown>; savedAt?: string }
+export type LocalDraft = { body: Record<string, unknown>; savedAt?: string; intentionalBlank?: true }
 
 export const draftKey = (id: string) => 'mdocs-draft-' + id
 
@@ -37,16 +41,12 @@ export function draftText(value: unknown): string {
  * dividing rule, a table of empty cells you just built. Only a body with none of
  * those and no text is a copy with nothing in it.
  */
-const STANDALONE_NODES = new Set(['image', 'horizontalRule', 'table'])
+const STANDALONE_NODES = new Set(['image', 'horizontalRule', 'table', 'mathInline', 'mathBlock'])
 
 /**
- * True for a safety copy that holds nothing.
- *
- * These exist in the wild for one reason: the editor mounts before the room has
- * handed it the body, and whatever transaction fires in that window is written
- * as "unsaved work". Offering such a copy for recovery replaced a real page with
- * a blank one, or added a second blank page beside it, which is worse than
- * forgetting it: there is nothing in it to lose.
+ * True for a body with no text or standalone content. This describes only the
+ * body, not how it got there. Recovery treats an unmarked blank as an old mount
+ * placeholder; a verified local deletion can intentionally leave it blank.
  */
 export function isBlankDraft(value: unknown): boolean {
   if (draftText(value).trim()) return false
@@ -88,51 +88,94 @@ export function sameDraftText(a: unknown, b: unknown): boolean {
   return Boolean(left) && left === squeeze(b)
 }
 
-/**
- * The shape of a body, as the sequence of node types and marks it contains.
- *
- * Compared instead of the serialized tree because defaults and key order are not
- * content, and compared at all because text alone cannot tell "this page" from
- * "this page with half of it bold": a copy whose only difference is formatting is
- * still a copy worth keeping.
- */
-export function draftShape(value: unknown): string {
-  /*
-   * The editor always keeps one empty paragraph at the end of the document, and
-   * a stored body may or may not have it - that trailing node is why an
-   * otherwise identical page looked different. Only the tail is dropped: an
-   * empty paragraph between two paragraphs is a blank line the writer made.
-   */
-  const children = (nodes: unknown): string => {
-    const parts = nodesArray(nodes).map(walk)
-    while (parts.length && parts[parts.length - 1] === '(paragraph)') parts.pop()
-    return parts.join('')
-  }
-  const nodesArray = (value: unknown): unknown[] => Array.isArray(value) ? value : []
-  const walk = (node: unknown): string => {
-    if (!node || typeof node !== 'object') return ''
-    const typed = node as { type?: unknown; text?: unknown; marks?: unknown; content?: unknown }
-    if (typeof typed.text === 'string') {
-      const marks = Array.isArray(typed.marks)
-        ? typed.marks.map((mark) => String((mark as { type?: unknown })?.type)).sort().join('+')
-        : ''
-      return '[' + marks + ']'
-    }
-    return '(' + String(typed.type) + children(typed.content) + ')'
-  }
-  return children([value])
+type JsonNode = Record<string, unknown>
+
+function isRecord(value: unknown): value is JsonNode {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+let draftSchema: Schema | undefined
+
+function withoutDefaults(value: unknown, defaults: Record<string, { default?: unknown }> = {}): unknown {
+  if (!isRecord(value)) return value
+  return Object.fromEntries(Object.entries(value).filter(([name, item]) => {
+    const attr = defaults[name]
+    return !attr || !Object.prototype.hasOwnProperty.call(attr, 'default') || canonical(item) !== canonical(attr.default)
+  }))
 }
 
 /**
- * The comparison used to decide whether a safety copy is still needed.
+ * Match the saved document, not just its words: link destinations, equations,
+ * indentation and styles all live on attributes, and a text-only comparison
+ * may delete the only copy of an edit.
  *
- * Same words and same shape means the cloud already holds this edit, however
- * differently the two bodies are serialized. Both halves matter: text alone
- * would delete a copy whose only change was bolding a sentence, and shape alone
- * would call two unrelated paragraphs of equal length identical.
+ * The transport may omit schema defaults and split text runs with identical
+ * marks. Retain unknown fields too: using nodeFromJSON here would silently drop
+ * attributes the current schema doesn't recognize.
  */
-export function sameDraftContent(a: unknown, b: unknown, schema?: { nodeFromJSON: (value: unknown) => { toJSON: () => unknown } }): boolean {
-  return (sameDraftText(a, b) && draftShape(a) === draftShape(b)) || sameDraftBody(a, b, schema)
+function normalizedBody(value: JsonNode, schema: Schema): JsonNode {
+  const normalize = (node: unknown, kind: 'node' | 'mark' = 'node'): unknown => {
+    if (!isRecord(node)) return node
+    const { attrs, marks, content, ...rest } = node
+    const spec = typeof node.type === 'string'
+      ? (kind === 'node' ? schema.nodes[node.type]?.spec : schema.marks[node.type]?.spec)
+      : undefined
+    const cleanAttrs = withoutDefaults(attrs, spec?.attrs)
+    if (cleanAttrs !== undefined && (!isRecord(cleanAttrs) || Object.keys(cleanAttrs).length)) rest.attrs = cleanAttrs
+    if (Array.isArray(marks) && marks.length) {
+      rest.marks = marks.map(mark => normalize(mark, 'mark'))
+        .sort((left, right) => canonical(left).localeCompare(canonical(right)))
+    } else if (marks !== undefined && !Array.isArray(marks)) {
+      rest.marks = marks
+    }
+    if (Array.isArray(content)) {
+      const children: unknown[] = []
+      for (const child of content.map(item => normalize(item))) {
+        const previous = children[children.length - 1]
+        if (isRecord(child) && isRecord(previous) && child.type === 'text' && previous.type === 'text' &&
+            typeof child.text === 'string' && typeof previous.text === 'string') {
+          const { text: nextText, ...nextStyle } = child
+          const { text: previousText, ...previousStyle } = previous
+          if (canonical(nextStyle) === canonical(previousStyle)) {
+            previous.text = String(previousText) + String(nextText)
+            continue
+          }
+        }
+        children.push(child)
+      }
+      if (children.length) rest.content = children
+    } else if (content !== undefined) {
+      rest.content = content
+    }
+    return rest
+  }
+
+  const root = normalize(value) as JsonNode
+  if (!Array.isArray(root.content)) return root
+  // Keep the padding tolerated by old editor round trips at the *document*
+  // tail only. Spaces inside paragraphs and indentation in code are edits.
+  const blocks = root.content
+  const lastBlock = blocks[blocks.length - 1]
+  if (isRecord(lastBlock) && lastBlock.type === 'paragraph' && Object.keys(lastBlock).length === 1) {
+    blocks.pop()
+  }
+  const lastProse = blocks[blocks.length - 1]
+  if (isRecord(lastProse) && lastProse.type === 'paragraph' && Array.isArray(lastProse.content)) {
+    const lastText = lastProse.content[lastProse.content.length - 1]
+    if (isRecord(lastText) && lastText.type === 'text' && typeof lastText.text === 'string' && !lastText.marks) {
+      const withoutPadding = lastText.text.replace(/ +$/, '')
+      if (withoutPadding) lastText.text = withoutPadding
+    }
+  }
+  if (!blocks.length) delete root.content
+  return root
+}
+
+export function sameDraftContent(a: unknown, b: unknown, schema?: Schema): boolean {
+  if (!isRecord(a) || !isRecord(b) || a.type !== 'doc' || b.type !== 'doc') return false
+  if (sameDraftBody(a, b)) return true
+  const activeSchema = schema ?? (draftSchema ??= getSchema(buildEditorExtensions()))
+  return canonical(normalizedBody(a, activeSchema)) === canonical(normalizedBody(b, activeSchema))
 }
 
 export function readDraft(storage: DraftStorage, id: string, userId: string): LocalDraft | null {
@@ -144,13 +187,20 @@ export function readDraft(storage: DraftStorage, id: string, userId: string): Lo
     if (value?.type === 'doc' && Array.isArray(value.content)) return { body: value }
     if (value?.format !== 1 || value.userId !== userId || value.documentId !== id) return null
     if (value.body?.type !== 'doc' || !Array.isArray(value.body.content)) return null
-    return { body: value.body, savedAt: typeof value.savedAt === 'string' ? value.savedAt : undefined }
+    return {
+      body: value.body,
+      savedAt: typeof value.savedAt === 'string' ? value.savedAt : undefined,
+      ...(value.intentionalBlank === true ? { intentionalBlank: true } : {}),
+    }
   } catch { return null }
 }
 
-export function writeDraft(storage: DraftStorage, id: string, userId: string, body: Record<string, unknown>): boolean {
+export function writeDraft(storage: DraftStorage, id: string, userId: string, body: Record<string, unknown>, options: { intentionalBlank?: boolean } = {}): boolean {
   try {
-    storage.setItem(draftKey(id), JSON.stringify({ format: 1, documentId: id, userId, body, savedAt: new Date().toISOString() }))
+    storage.setItem(draftKey(id), JSON.stringify({
+      format: 1, documentId: id, userId, body, savedAt: new Date().toISOString(),
+      ...(options.intentionalBlank ? { intentionalBlank: true } : {}),
+    }))
     return true
   } catch { return false }
 }
@@ -158,8 +208,8 @@ export function writeDraft(storage: DraftStorage, id: string, userId: string, bo
 /**
  * Removes the copy regardless of what it holds.
  *
- * Used when the copy has been proven obsolete - it is blank, or the cloud copy
- * already contains its words - and when a recovery succeeded. Unlike
+ * Used for an obsolete copy - an unmarked blank placeholder or a matching
+ * cloud body - and when a recovery succeeded. Unlike
  * `clearSavedDraft` it does not compare bodies first, because the caller has
  * already decided: the body it is replacing is the one that must go.
  */
@@ -171,10 +221,8 @@ export function discardDraft(storage: DraftStorage, id: string): void {
  * Removes the copy once `savedBody` proves it is no longer needed.
  *
  * The comparison is `sameDraftContent`, not byte equality: see its comment for
- * why an exact match almost never fired and left every saved copy on disk to be
- * offered back on the next visit. A body whose words are already stored has been
- * saved; a later edit changes the text, so an old acknowledgement still cannot
- * erase newer work.
+ * which transport-only differences are ignored. A later change to text,
+ * formatting, or any other document attributes must keep its own copy.
  */
 export function clearSavedDraft(storage: DraftStorage, id: string, userId: string, savedBody: unknown): void {
   const current = readDraft(storage, id, userId)

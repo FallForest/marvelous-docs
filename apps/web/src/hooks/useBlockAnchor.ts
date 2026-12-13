@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import type { Node as PMNode } from '@tiptap/pm/model'
+import { topLevelBlockAt } from '../lib/editor/blocks'
 
 /**
  * The top-level block the pointer is over, plus its measured box.
@@ -20,6 +21,8 @@ import type { Node as PMNode } from '@tiptap/pm/model'
 export type BlockAnchor = {
   /** Document position of the top-level node. */
   pos: number
+  /** Immutable node measured here. A later block can reuse the same position. */
+  node: PMNode
   /** Node size in document characters. */
   size: number
   type: string
@@ -33,28 +36,6 @@ export type BlockAnchor = {
   empty: boolean
 }
 
-type Located = { pos: number; node: PMNode }
-
-/**
- * The top-level node containing `pos`.
- *
- * The boundary is half-open (`pos < offset + nodeSize`): a position exactly at
- * the end of block N is the start of block N+1, and an inclusive test resolved it
- * to N, so a pointer at the top edge of a paragraph reported the paragraph above
- * it — the handle floated one block up and a drop landed one block early. The
- * document's final position belongs to the last block, hence the fallback.
- */
-function topLevelAt(editor: Editor, pos: number): Located | null {
-  let found: Located | null = null
-  const doc = editor.state.doc
-  doc.forEach((node, offset) => {
-    if (found) return
-    const isLast = offset + node.nodeSize >= doc.content.size
-    if (pos < offset + node.nodeSize || isLast) found = { pos: offset, node }
-  })
-  return found
-}
-
 function rectFor(editor: Editor, pos: number): DOMRect | null {
   const dom = editor.view.nodeDOM(pos)
   if (!(dom instanceof HTMLElement)) return null
@@ -66,12 +47,13 @@ function rectFor(editor: Editor, pos: number): DOMRect | null {
 }
 
 function measure(editor: Editor, pos: number): BlockAnchor | null {
-  const target = topLevelAt(editor, pos)
+  const target = topLevelBlockAt(editor.state.doc, pos)
   if (!target) return null
   const rect = rectFor(editor, target.pos)
   if (!rect) return null
   return {
     pos: target.pos,
+    node: target.node,
     size: target.node.nodeSize,
     type: target.node.type.name,
     top: rect.top,
@@ -129,11 +111,11 @@ export function useBlockAnchor(editor: Editor | null, enabled = true) {
     if (next) setAnchor(next)
   }, [editor])
 
+  // A drop line can request a rect while rendering; measuring it must not
+  // change the pinned source or schedule a second render.
   const refresh = useCallback((pos: number) => {
-    if (!editor) return null
-    const next = measure(editor, pos)
-    if (next) setAnchor(next)
-    return next
+    if (!editor || editor.isDestroyed) return null
+    return measure(editor, pos)
   }, [editor])
 
   useEffect(() => {

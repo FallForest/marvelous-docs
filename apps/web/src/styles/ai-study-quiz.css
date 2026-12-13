@@ -1,0 +1,331 @@
+/*
+ * Inline multiple-choice practice card.
+ *
+ * Geometry, type and state use the semantic tokens every other assistant
+ * surface uses; the hand-drawn block at the end only paints the same boxes with
+ * the paper/ink vocabulary. The card is presentation only: its component holds
+ * local selection state and never submits anything.
+ */
+
+.ai-quiz{
+  max-width:640px;
+  margin:14px 0;
+  padding:16px 17px 15px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  background:var(--surface-soft);
+  box-shadow:var(--shadow-hairline);
+  color:var(--text);
+}
+
+.ai-quiz-kicker{
+  display:inline-flex;
+  align-items:center;
+  min-height:20px;
+  margin:0 0 10px;
+  padding:0 7px;
+  border-radius:var(--radius-xs);
+  background:var(--accent-soft);
+  color:var(--accent-strong);
+  font-family:var(--font-handwritten,inherit);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.03em;
+}
+
+.ai-quiz-fieldset{
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+}
+
+.ai-quiz-question{
+  padding:0;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.65;
+  color:var(--text);
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.ai-quiz-options{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin-top:11px;
+}
+
+.ai-quiz-choice{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  min-width:0;
+  padding:9px 10px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  color:var(--text-secondary);
+  cursor:pointer;
+  transition:var(--transition-colors);
+}
+
+.ai-quiz-choice:hover{
+  background:var(--surface-hover);
+  border-color:var(--border-strong);
+  color:var(--text);
+}
+
+.ai-quiz-choice:has(input:checked):not([data-state]){
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  color:var(--text);
+}
+
+.ai-quiz-choice:has(input:focus-visible){
+  outline:var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset:var(--focus-ring-offset);
+}
+
+.ai-quiz-choice input{
+  flex:0 0 auto;
+  width:16px;
+  height:16px;
+  margin:2px 0 0;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+
+.ai-quiz-choice-letter{
+  display:grid;
+  place-items:center;
+  flex:0 0 22px;
+  width:22px;
+  height:22px;
+  margin-top:-1px;
+  border-radius:var(--radius-xs);
+  background:var(--surface-muted);
+  color:var(--text-muted);
+  font-size:10px;
+  font-weight:700;
+}
+
+.ai-quiz-choice-text{
+  min-width:0;
+  font-size:12.5px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.ai-quiz-choice[data-state='correct']{
+  border-color:var(--success-line);
+  background:var(--success-soft);
+  color:var(--text);
+}
+
+.ai-quiz-choice[data-state='correct'] .ai-quiz-choice-letter{
+  background:var(--success);
+  color:var(--text-on-accent);
+}
+
+.ai-quiz-choice[data-state='wrong']{
+  border-color:var(--danger-line);
+  background:var(--danger-soft);
+  color:var(--text);
+}
+
+.ai-quiz-choice[data-state='wrong'] .ai-quiz-choice-letter{
+  background:var(--danger);
+  color:var(--text-on-accent);
+}
+
+.ai-quiz-fieldset:disabled .ai-quiz-choice{
+  cursor:default;
+}
+
+.ai-quiz-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-top:12px;
+}
+
+.ai-quiz-button{
+  min-height:34px;
+  padding:0 14px;
+  border:1px solid transparent;
+  border-radius:var(--radius-sm);
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:var(--transition-colors);
+}
+
+.ai-quiz-button:active:not(:disabled){
+  transform:var(--press-transform);
+  transition-duration:var(--duration-instant);
+}
+
+.ai-quiz-button:focus-visible{
+  outline:var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset:var(--focus-ring-offset);
+}
+
+.ai-quiz-check{
+  background:var(--accent);
+  color:var(--text-on-accent);
+}
+
+.ai-quiz-check:hover:not(:disabled){
+  background:var(--accent-strong);
+}
+
+.ai-quiz-check:disabled{
+  background:var(--surface-disabled);
+  color:var(--text-on-accent);
+  cursor:not-allowed;
+}
+
+.ai-quiz-retry{
+  border-color:var(--border-strong);
+  background:var(--surface);
+  color:var(--text-secondary);
+}
+
+.ai-quiz-retry:hover{
+  background:var(--surface-hover);
+  color:var(--text);
+}
+
+.ai-quiz-feedback:not(:empty){
+  margin-top:12px;
+}
+
+.ai-quiz-result{
+  padding:11px 12px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--surface);
+}
+
+.ai-quiz-result.is-correct{
+  border-color:var(--success-line);
+  background:var(--success-soft);
+}
+
+.ai-quiz-result.is-wrong{
+  border-color:var(--danger-line);
+  background:var(--danger-soft);
+}
+
+.ai-quiz-verdict{
+  margin:0 0 5px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.ai-quiz-result.is-correct .ai-quiz-verdict{
+  color:var(--success);
+}
+
+.ai-quiz-result.is-wrong .ai-quiz-verdict{
+  color:var(--danger-strong);
+}
+
+.ai-quiz-answer{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:5px 7px;
+  margin:0 0 6px;
+  font-size:12px;
+  line-height:1.55;
+  color:var(--text);
+}
+
+.ai-quiz-answer-label{
+  flex:0 0 auto;
+  padding:1px 5px;
+  border-radius:var(--radius-xs);
+  background:var(--surface-muted);
+  color:var(--text-muted);
+  font-size:10px;
+  font-weight:600;
+}
+
+.ai-quiz-answer-value{
+  min-width:0;
+  font-weight:600;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.ai-quiz-explanation{
+  margin:0;
+  font-size:12px;
+  line-height:1.7;
+  color:var(--text-secondary);
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+/* The same boxes, painted with the hand-drawn paper surface. */
+[data-theme='handdrawn'] .ai-quiz{
+  border-color:var(--border-strong);
+  border-radius:10px 14px 9px 12px;
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.92),rgba(var(--surface-rgb),.92)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.08);
+}
+
+[data-theme='handdrawn'] .ai-quiz-kicker{
+  background:var(--tint-sage-soft);
+  color:var(--tint-sage-ink);
+  border-radius:4px 7px 3px 6px;
+}
+
+[data-theme='handdrawn'] .ai-quiz-choice{
+  border-radius:7px 10px 6px 9px;
+}
+
+[data-theme='handdrawn'] .ai-quiz-choice:has(input:checked):not([data-state]){
+  border-color:var(--tint-sage-line);
+  background:var(--tint-sage-softer);
+}
+
+[data-theme='handdrawn'] .ai-quiz-button{
+  border-radius:6px 9px 5px 8px;
+}
+
+[data-theme='handdrawn'] .ai-quiz-result{
+  border-radius:8px 11px 7px 10px;
+}
+
+@media(forced-colors:active){
+  .ai-quiz,
+  .ai-quiz-choice,
+  .ai-quiz-result,
+  .ai-quiz-button{
+    border-color:CanvasText;
+    background:Canvas;
+    color:CanvasText;
+    box-shadow:none;
+  }
+
+  .ai-quiz-choice[data-state='correct'],
+  .ai-quiz-choice[data-state='wrong'],
+  .ai-quiz-result.is-correct,
+  .ai-quiz-result.is-wrong{
+    forced-color-adjust:none;
+  }
+
+  .ai-quiz-choice:has(input:checked):not([data-state]){
+    outline:2px solid Highlight;
+    outline-offset:-2px;
+  }
+}

@@ -69,3 +69,12 @@ test('the top bar names the screen that is mounted', () => {
   assert.match(app, /const VIEW_TITLES: Record<HomeView, string>/)
   assert.match(app, /title=\{active\?\.title \|\| selectedFolder\?\.title \|\| VIEW_TITLES\[homeView\]/)
 })
+
+test('appearance has a single entry point inside Settings', () => {
+  const sidebar = read('components/layout/Sidebar.tsx')
+  const settings = read('pages/SettingsPage.tsx')
+  assert.ok(!sidebar.includes('ThemeMenu'), 'the sidebar must not mount a second ThemeMenu popover')
+  assert.ok(!sidebar.includes('profile-appearance'), 'the sidebar profile row must not render a duplicate appearance trigger')
+  assert.ok(!sidebar.includes('theme-btn'), 'the sidebar must not render a theme-btn trigger')
+  assert.match(settings, /<ThemeChoices\b/, 'SettingsPage must remain the single entry point for appearance')
+})

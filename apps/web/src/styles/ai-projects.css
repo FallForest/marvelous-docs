@@ -1,0 +1,738 @@
+/*
+ * AI project dialog and project rail.
+ *
+ * The dialog is a native <dialog> with its own compact surface, so it can open
+ * from the assistant without borrowing the assistant's modal skin. Every value
+ * comes from the token layer: the palette, radii, elevation, focus ring and
+ * motion tokens are the only sources, which keeps all themes in step.
+ *
+ * The last section styles the project section of the assistant rail. Those
+ * classes are used by the integration lane; they deliberately stay quiet enough
+ * to sit beside the conversation list.
+ */
+
+/* ── native dialog shell ───────────────────────────────────────── */
+.ai-project-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: min(720px, calc(100dvh - 32px));
+  margin: auto;
+  inset: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-modal);
+}
+
+/* No `display` on the base rule: the UA's closed-state display:none must win. */
+.ai-project-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-project-dialog::backdrop {
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  backdrop-filter: blur(8px) saturate(130%);
+}
+
+/* ── header ────────────────────────────────────────────────────── */
+.ai-project-dialog__header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ai-project-dialog__heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ai-project-dialog__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.ai-project-dialog__subtitle {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.ai-project-dialog__close {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.ai-project-dialog__close:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.ai-project-dialog__close:active {
+  transform: var(--press-transform);
+  transition-duration: var(--duration-instant);
+}
+
+/* ── form flow ─────────────────────────────────────────────────── */
+.ai-project-dialog__form {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-project-dialog__body {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ai-project-dialog__field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ai-project-dialog__field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ai-project-dialog__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ai-project-dialog__count {
+  flex: 0 0 auto;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-project-dialog__input,
+.ai-project-dialog__textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  outline: 0;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.ai-project-dialog__input {
+  min-height: 40px;
+  padding: 0 11px;
+}
+
+.ai-project-dialog__textarea {
+  min-height: 132px;
+  padding: 10px 11px;
+  resize: vertical;
+}
+
+.ai-project-dialog__field > .select-control {
+  width: 100%;
+}
+
+.select-trigger.ai-project-dialog__select {
+  min-height: 40px;
+}
+
+.ai-project-dialog__help {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ai-project-dialog__input::placeholder,
+.ai-project-dialog__textarea::placeholder {
+  color: var(--text-soft);
+}
+
+.ai-project-dialog__input:focus,
+.ai-project-dialog__textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.ai-project-dialog__input:focus-visible,
+.ai-project-dialog__textarea:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ── feedback and actions ──────────────────────────────────────── */
+.ai-project-dialog__error {
+  margin: 0 22px 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ai-project-dialog__footer {
+  flex: 0 0 auto;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-soft);
+}
+
+.ai-project-dialog__footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ai-project-dialog__primary,
+.ai-project-dialog__secondary,
+.ai-project-dialog__danger,
+.ai-project-dialog__delete {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.ai-project-dialog__primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.ai-project-dialog__primary:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.ai-project-dialog__secondary {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.ai-project-dialog__secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.ai-project-dialog__danger {
+  border: 1px solid var(--danger);
+  background: var(--danger);
+  color: var(--text-on-accent);
+}
+
+.ai-project-dialog__danger:hover:not(:disabled) {
+  border-color: var(--danger-strong);
+  background: var(--danger-strong);
+}
+
+.ai-project-dialog__delete {
+  align-self: flex-start;
+  border: 1px solid var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ai-project-dialog__delete:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--surface);
+}
+
+.ai-project-dialog__primary:active:not(:disabled),
+.ai-project-dialog__danger:active:not(:disabled),
+.ai-project-dialog__delete:active:not(:disabled) {
+  transform: var(--press-transform);
+  transition-duration: var(--duration-instant);
+}
+
+.ai-project-dialog__primary:disabled,
+.ai-project-dialog__secondary:disabled,
+.ai-project-dialog__danger:disabled,
+.ai-project-dialog__delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ai-project-dialog__primary:focus-visible,
+.ai-project-dialog__secondary:focus-visible,
+.ai-project-dialog__danger:focus-visible,
+.ai-project-dialog__delete:focus-visible,
+.ai-project-dialog__close:focus-visible,
+.ai-project-dialog__option:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ── delete confirmation ───────────────────────────────────────── */
+.ai-project-dialog__delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+}
+
+.ai-project-dialog__delete-copy {
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ai-project-dialog__delete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ── move picker ───────────────────────────────────────────────── */
+.ai-project-dialog__move-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 120px;
+  max-height: 46vh;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.ai-project-dialog__option {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.ai-project-dialog__option:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.ai-project-dialog__option.is-selected {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ai-project-dialog__option-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ai-project-dialog__option-note {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.ai-project-dialog__option.is-selected .ai-project-dialog__option-note {
+  color: var(--accent-strong);
+}
+
+.ai-project-dialog__empty {
+  margin: 0;
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── assistant rail: projects ──────────────────────────────────── */
+.ai-project-rail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ai-project-rail-head {
+  min-width: 0;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-section-collapse {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+.ai-section-collapse:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.ai-section-collapse > small {
+  margin-left: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-project-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 2px;
+}
+.ai-project-bar > .ai-new-btn {
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 10.5px;
+}
+.ai-project-bar > .ai-new-btn .art-icon {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+}
+
+.ai-project-row > .art-icon {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+}
+
+.ai-project-row.is-drop-target {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ai-project-rail-head > b,
+.ai-project-rail-head > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.ai-project-rail-head > button {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.ai-project-rail-head > button:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.ai-project-rail-head > button:active {
+  transform: var(--press-transform);
+  transition-duration: var(--duration-instant);
+}
+
+.ai-project-list {
+  min-width: 0;
+  min-height: 0;
+  max-height: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px;
+  margin: 0 -2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ai-pinned-section {
+  min-width: 0;
+  padding: 5px 4px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.ai-pinned-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 3px 5px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.ai-pinned-head b { color: var(--text-secondary); font-weight: 600; }
+.ai-pinned-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-height: 126px; overflow-y: auto; }
+.ai-project-row-wrap { display: flex; align-items: center; min-width: 0; border-radius: var(--radius-xs); }
+.ai-project-row-wrap > .ai-project-row { flex: 1; width: 0; }
+.ai-project-actions { position: relative; flex: 0 0 auto; opacity: .45; }
+.ai-project-row-wrap:hover .ai-project-actions,
+.ai-project-row-wrap:focus-within .ai-project-actions,
+.ai-project-actions.is-open { opacity: 1; }
+.ai-project-more { width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--text-muted); }
+.ai-project-more:hover { background: var(--surface-muted); color: var(--text); }
+.ai-project-more:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+
+.ai-project-row {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.ai-project-row > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ai-project-row:hover {
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.ai-project-row:active {
+  transform: var(--press-transform);
+  transition-duration: var(--duration-instant);
+}
+
+.ai-project-row:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ai-project-current {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.ai-project-current:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ai-project-empty {
+  margin: 0;
+  padding: 7px 5px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ── compact mobile ────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  .ai-project-dialog {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: var(--radius-md);
+  }
+
+  .ai-project-dialog__header {
+    padding: 16px 16px 13px;
+  }
+
+  .ai-project-dialog__title {
+    font-size: 16px;
+  }
+
+  .ai-project-dialog__subtitle {
+    white-space: normal;
+  }
+
+  .ai-project-dialog__body {
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .ai-project-dialog__textarea {
+    min-height: 112px;
+  }
+
+  .select-trigger.ai-project-dialog__select {
+    min-height: 44px;
+  }
+
+  .ai-project-dialog__error {
+    margin: 0 16px 10px;
+  }
+
+  .ai-project-dialog__footer {
+    padding: 12px 16px;
+  }
+
+  .ai-project-dialog__footer-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .ai-project-dialog__footer-actions > button {
+    flex: 1 1 132px;
+    min-height: 44px;
+  }
+
+  .ai-project-dialog__delete {
+    width: 100%;
+  }
+
+  .ai-project-dialog__delete-actions > button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+
+  .ai-project-dialog__move-list {
+    max-height: 42vh;
+  }
+
+  .ai-project-dialog__option {
+    min-height: 46px;
+  }
+
+  .ai-project-rail {
+    gap: 5px;
+    padding-top: 10px;
+  }
+
+  .ai-project-list {
+    max-height: 148px;
+  }
+
+  .ai-project-row {
+    min-height: 34px;
+  }
+  .ai-project-actions { opacity: 1; }
+  .ai-pinned-section { padding: 6px 5px; }
+  .ai-pinned-list { max-height: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-project-dialog__close:active,
+  .ai-project-dialog__primary:active:not(:disabled),
+  .ai-project-dialog__danger:active:not(:disabled),
+  .ai-project-dialog__delete:active:not(:disabled),
+  .ai-project-rail-head > button:active,
+  .ai-project-row:active {
+    transform: none;
+  }
+}

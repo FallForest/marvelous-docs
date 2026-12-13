@@ -89,11 +89,11 @@ test.after(async () => {
 
 const auth = (bearer: string) => ({ authorization: 'Bearer ' + bearer })
 
-async function createDocument(title: string, restricted = false) {
+async function createDocument(title: string, restricted = false, bearer = adminToken) {
   const response = await app.inject({
     method: 'POST',
     url: '/api/v1/documents',
-    headers: auth(adminToken),
+    headers: auth(bearer),
     payload: { title, content: { schemaVersion: 1, doc: { type: 'doc', content: [{ type: 'paragraph' }] } } },
   })
   assert.equal(response.statusCode, 201, response.body)
@@ -105,6 +105,12 @@ async function createDocument(title: string, restricted = false) {
 async function trashIt(id: string) {
   const response = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + id, headers: auth(adminToken) })
   assert.equal(response.statusCode, 200, response.body)
+}
+
+/** The member's user id, for assertions that need to name a grant. */
+async function memberId(): Promise<string> {
+  const row = await pool.query('SELECT id FROM users WHERE email=$1', ['member@example.com'])
+  return row.rows[0]!.id as string
 }
 
 const listTrash = (bearer = adminToken) =>
@@ -192,6 +198,104 @@ test('the sweep removes a row that is past the window', async () => {
 
   const rows = await listTrash()
   assert.ok(!rows.json().documents.some((row: { id: string }) => row.id === doc.id))
+})
+
+/*
+ * Purge used to answer 404 from an empty DELETE, so "no such row" and "not
+ * allowed to touch it" were the same answer for the wrong reason. The owner test
+ * now runs through the shared resolver, which reports a row the caller cannot
+ * reach as 403 - the same verdict `requireNode` gives every other restricted
+ * route. The important half is the second assertion in each case: the row is
+ * still there afterwards.
+ */
+test('a permanent delete is refused for a row the caller cannot reach', async () => {
+  const doc = await createDocument('受限且已删除', true)
+  await trashIt(doc.id)
+
+  const asMember = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + doc.id + '/permanent', headers: auth(memberToken) })
+  assert.equal(asMember.statusCode, 403, 'a restricted row is not something a member may purge')
+  assert.equal(asMember.json().error.code, 'FORBIDDEN')
+
+  const stillThere = await pool.query('SELECT id FROM documents WHERE id=$1', [doc.id])
+  assert.equal(stillThere.rows.length, 1, 'the row survives a member\'s attempt')
+})
+
+test('authorship alone is not enough: the grant is what decides', async () => {
+  // The old query short-circuited on `d.created_by = $2`, so a document stayed
+  // purgeable by its author even after that author's permission was taken away.
+  // Permission in this codebase is the ACL row, not the fact that you typed it
+  // first, so dropping the row drops the right to purge with it.
+  const authored = await createDocument('我写的但权限已撤销', false, memberToken)
+  await pool.query('DELETE FROM document_acl WHERE document_id=$1 AND user_id=$2', [authored.id, (await memberId())])
+  await trashIt(authored.id)
+
+  const asAuthor = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + authored.id + '/permanent', headers: auth(memberToken) })
+  assert.equal(asAuthor.statusCode, 403, 'the author kept no grant, so they kept no right to purge')
+
+  const stillThere = await pool.query('SELECT id FROM documents WHERE id=$1', [authored.id])
+  assert.equal(stillThere.rows.length, 1)
+})
+
+test('an editor grant is not enough to destroy a document for good', async () => {
+  // Trashing already needs `owner`; purging is irreversible and must never be
+  // the easier operation.
+  const doc = await createDocument('只有编辑权限')
+  await pool.query("INSERT INTO document_acl(document_id,user_id,role) VALUES ($1,$2,'editor') ON CONFLICT (document_id,user_id) DO UPDATE SET role='editor'", [doc.id, await memberId()])
+  await trashIt(doc.id)
+
+  const asEditor = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + doc.id + '/permanent', headers: auth(memberToken) })
+  assert.equal(asEditor.statusCode, 403)
+  assert.equal((await pool.query('SELECT id FROM documents WHERE id=$1', [doc.id])).rows.length, 1)
+})
+
+test('an owner grant on a folder reaches the trashed rows inside it', async () => {
+  // Inherited ownership is the rule everywhere else; purge now follows it too,
+  // where the old query required a row on the document itself.
+  const folder = await createDocument('共享文件夹', false, memberToken)
+  const inside = await createDocument('文件夹子项')
+  await pool.query('UPDATE documents SET parent_id=$2 WHERE id=$1', [inside.id, folder.id])
+  await trashIt(inside.id)
+
+  const asFolderOwner = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + inside.id + '/permanent', headers: auth(memberToken) })
+  assert.equal(asFolderOwner.statusCode, 200, asFolderOwner.body)
+  assert.equal((await pool.query('SELECT id FROM documents WHERE id=$1', [inside.id])).rows.length, 0)
+})
+
+test('a permanent delete of a restricted descendant is refused even when the document itself looks reachable', async () => {
+  // The hand-written query looked only at this document's own ACL row and at
+  // `created_by`, so a restriction set on the folder above it was never consulted.
+  const folder = await createDocument('受限文件夹', true)
+  const inside = await createDocument('文件夹里的文档')
+  await pool.query('UPDATE documents SET parent_id=$2 WHERE id=$1', [inside.id, folder.id])
+  await trashIt(inside.id)
+
+  const asMember = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + inside.id + '/permanent', headers: auth(memberToken) })
+  assert.equal(asMember.statusCode, 403)
+
+  const stillThere = await pool.query('SELECT id FROM documents WHERE id=$1', [inside.id])
+  assert.equal(stillThere.rows.length, 1)
+})
+
+test('the owner may purge a row that is already in the bin', async () => {
+  // Created by the member, so the member holds the creator's ACL row.
+  const doc = await createDocument('可以彻底删除', false, memberToken)
+  await trashIt(doc.id)
+
+  const response = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + doc.id + '/permanent', headers: auth(memberToken) })
+  assert.equal(response.statusCode, 200, response.body)
+
+  const gone = await pool.query('SELECT id FROM documents WHERE id=$1', [doc.id])
+  assert.equal(gone.rows.length, 0)
+})
+
+test('a live document cannot be purged out from under its open tab', async () => {
+  const doc = await createDocument('还活着')
+  const response = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + doc.id + '/permanent', headers: auth(adminToken) })
+  assert.equal(response.statusCode, 404, 'purge is only for rows already in the bin')
+  assert.equal(response.json().error.code, 'NOT_FOUND')
+
+  const alive = await pool.query('SELECT deleted_at FROM documents WHERE id=$1', [doc.id])
+  assert.equal(alive.rows[0]!.deleted_at, null)
 })
 
 test('every trash route requires a session', async () => {

@@ -10,6 +10,10 @@ type SelectProps = {
   onValueChange: (value: string) => void
   options: readonly SelectOption[]
   label: string
+  /** Element id for the trigger, so an external <label htmlFor> can name it. */
+  id?: string
+  /** Ids of the help or error text that describes the trigger. */
+  describedBy?: string
   disabled?: boolean
   className?: string
 }
@@ -20,7 +24,7 @@ type SelectProps = {
  * Focus stays on the trigger while aria-activedescendant announces the current
  * row. This also preserves a containing dialog's focus trap across the portal.
  */
-export default function Select({ value, onValueChange, options, label, disabled = false, className = '' }: SelectProps) {
+export default function Select({ value, onValueChange, options, label, id, describedBy, disabled = false, className = '' }: SelectProps) {
   const [open, setOpen] = useState(false)
   const [activeValue, setActiveValue] = useState(value)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -33,6 +37,14 @@ export default function Select({ value, onValueChange, options, label, disabled 
   const active = enabled.find((option) => option.value === activeValue) ?? enabled.find((option) => option.value === value) ?? enabled[0]
   const activeIndex = options.findIndex((option) => option.value === active?.value)
   const optionId = (index: number) => listId + '-option-' + index
+  /*
+   * Options of a combobox inside a native modal <dialog> have to mount into that
+   * dialog: everything outside an open modal is inert, so a panel portalled to
+   * <body> would be visible but never clickable. On the page there is no open
+   * dialog ancestor and the popover keeps its default body host. Read only while
+   * expanded, when the trigger has been rendered and the panel exists.
+   */
+  const portalContainer = expanded ? trigger.current?.closest<HTMLElement>('dialog[open]') ?? undefined : undefined
 
   function show() {
     if (!available) return
@@ -117,10 +129,12 @@ export default function Select({ value, onValueChange, options, label, disabled 
   return <span className="select-control">
     <button
       ref={trigger}
+      id={id}
       type="button"
       role="combobox"
       className={'select-trigger sketch-frame' + (className ? ' ' + className : '')}
       aria-label={label}
+      aria-describedby={describedBy}
       aria-haspopup="listbox"
       aria-expanded={expanded}
       aria-controls={expanded ? listId : undefined}
@@ -133,7 +147,7 @@ export default function Select({ value, onValueChange, options, label, disabled 
       <span className="select-value">{selected?.label ?? value}</span>
       <ChevronDown className="select-chevron" size={14} aria-hidden="true" />
     </button>
-    <Popover open={expanded} onClose={() => setOpen(false)} align="left" className="select-panel sketch-frame" role="listbox" id={listId} label={label} focusOnOpen={false}>
+    <Popover open={expanded} onClose={() => setOpen(false)} align="left" className="select-panel sketch-frame" role="listbox" id={listId} label={label} focusOnOpen={false} portalContainer={portalContainer}>
       <div className="select-options">
         {options.map((option, index) => <div
           key={option.value}

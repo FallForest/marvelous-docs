@@ -1228,6 +1228,342 @@
       "partialAlphaFraction": 0.2683,
       "pngBytes": 84627,
       "webpBytes": 13828
+    },
+    {
+      "id": "project-shared",
+      "name": "手绘共享项目文件夹",
+      "category": "icons",
+      "usage": "共享项目导航与成员入口 · 16–24 px",
+      "png": "icons/project-shared.png",
+      "webp": "icons/project-shared.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254,
+      "alphaBounds": {
+        "left": 215,
+        "top": 302,
+        "width": 809,
+        "height": 707
+      },
+      "crop": {
+        "left": 193,
+        "top": 280,
+        "width": 853,
+        "height": 751
+      },
+      "transparentFraction": 0.6652,
+      "partialAlphaFraction": 0.3347,
+      "pngBytes": 102161,
+      "webpBytes": 20196
+    },
+    {
+      "id": "ai-create-image",
+      "name": "手绘插图工具",
+      "category": "icons",
+      "usage": "创建图像菜单 · 18–24 px",
+      "png": "icons/ai-create-image.png",
+      "webp": "icons/ai-create-image.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254,
+      "alphaBounds": {
+        "left": 248,
+        "top": 270,
+        "width": 734,
+        "height": 709
+      },
+      "crop": {
+        "left": 226,
+        "top": 248,
+        "width": 778,
+        "height": 753
+      },
+      "transparentFraction": 0.6775,
+      "partialAlphaFraction": 0.3224,
+      "pngBytes": 117839,
+      "webpBytes": 23812
+    },
+    {
+      "id": "document-assistant",
+      "name": "手绘文档助手",
+      "category": "icons",
+      "usage": "文档工具栏 · 文档助手入口 · 18–24 px",
+      "png": "icons/document-assistant.png",
+      "webp": "icons/document-assistant.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254,
+      "alphaBounds": {
+        "left": 219,
+        "top": 185,
+        "width": 815,
+        "height": 900
+      },
+      "crop": {
+        "left": 197,
+        "top": 163,
+        "width": 859,
+        "height": 944
+      },
+      "transparentFraction": 0.6159,
+      "partialAlphaFraction": 0.384,
+      "pngBytes": 97268,
+      "webpBytes": 19570
+    },
+    {
+      "id": "code-wrap",
+      "name": "手绘自动换行",
+      "category": "icons",
+      "usage": "代码块工具栏 · 自动换行 · 18 px",
+      "png": "icons/code-wrap.png",
+      "webp": "icons/code-wrap.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1536,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 419,
+        "top": 349,
+        "width": 681,
+        "height": 358
+      },
+      "crop": {
+        "left": 397,
+        "top": 327,
+        "width": 725,
+        "height": 402
+      },
+      "transparentFraction": 0.9189,
+      "partialAlphaFraction": 0.0811,
+      "pngBytes": 38714,
+      "webpBytes": 15392
+    },
+    {
+      "id": "waiting-snake",
+      "name": "手绘贪吃蛇",
+      "category": "icons",
+      "usage": "生图等待 · 贪吃蛇入口 · 20–24 px",
+      "png": "icons/waiting-snake.png",
+      "webp": "icons/waiting-snake.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254,
+      "alphaBounds": {
+        "left": 202,
+        "top": 198,
+        "width": 808,
+        "height": 863
+      },
+      "crop": {
+        "left": 180,
+        "top": 176,
+        "width": 852,
+        "height": 907
+      },
+      "transparentFraction": 0.6315,
+      "partialAlphaFraction": 0.3685,
+      "pngBytes": 98840,
+      "webpBytes": 27154
+    },
+    {
+      "id": "settings-sliders",
+      "name": "手绘设置滑块",
+      "category": "icons",
+      "usage": "设置入口 · 20–24 px",
+      "png": "icons/settings-sliders.png",
+      "webp": "icons/settings-sliders.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1254,
+      "sourceHeight": 1254,
+      "alphaBounds": {
+        "left": 256,
+        "top": 377,
+        "width": 742,
+        "height": 547
+      },
+      "crop": {
+        "left": 234,
+        "top": 355,
+        "width": 786,
+        "height": 591
+      },
+      "transparentFraction": 0.864,
+      "partialAlphaFraction": 0.1358,
+      "pngBytes": 64642,
+      "webpBytes": 20102
+    },
+    {
+      "id": "members",
+      "name": "工作区成员",
+      "category": "icons",
+      "usage": "统计卡 / 成员管理 / 邀请 · 20–36 px",
+      "png": "icons/members.png",
+      "webp": "icons/members.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 63,
+        "top": 75,
+        "width": 900,
+        "height": 880
+      },
+      "crop": {
+        "left": 41,
+        "top": 53,
+        "width": 944,
+        "height": 924
+      },
+      "transparentFraction": 0.4479,
+      "partialAlphaFraction": 0.003,
+      "pngBytes": 87929,
+      "webpBytes": 12860
+    },
+    {
+      "id": "alert-note",
+      "name": "手绘提醒徽标",
+      "category": "icons",
+      "usage": "异常恢复 / 危险确认 / 错误提示 · 18–46 px",
+      "png": "icons/alert-note.png",
+      "webp": "icons/alert-note.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 84,
+        "top": 133,
+        "width": 855,
+        "height": 757
+      },
+      "crop": {
+        "left": 62,
+        "top": 111,
+        "width": 899,
+        "height": 801
+      },
+      "transparentFraction": 0.6229,
+      "partialAlphaFraction": 0.0023,
+      "pngBytes": 66832,
+      "webpBytes": 10506
+    },
+    {
+      "id": "system-update",
+      "name": "手绘系统更新",
+      "category": "icons",
+      "usage": "系统更新 / 模型设置 · 20–46 px",
+      "png": "icons/system-update.png",
+      "webp": "icons/system-update.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 79,
+        "top": 29,
+        "width": 906,
+        "height": 972
+      },
+      "crop": {
+        "left": 57,
+        "top": 7,
+        "width": 950,
+        "height": 1016
+      },
+      "transparentFraction": 0.3306,
+      "partialAlphaFraction": 0.0029,
+      "pngBytes": 85374,
+      "webpBytes": 11784
+    },
+    {
+      "id": "paper-plane",
+      "name": "手绘纸飞机",
+      "category": "icons",
+      "usage": "发送消息 / 评论发送 · 18–24 px",
+      "png": "icons/paper-plane.png",
+      "webp": "icons/paper-plane.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 110,
+        "top": 167,
+        "width": 802,
+        "height": 670
+      },
+      "crop": {
+        "left": 88,
+        "top": 145,
+        "width": 846,
+        "height": 714
+      },
+      "transparentFraction": 0.7474,
+      "partialAlphaFraction": 0.0009,
+      "pngBytes": 52937,
+      "webpBytes": 10558
+    },
+    {
+      "id": "web-globe",
+      "name": "手绘地球仪",
+      "category": "icons",
+      "usage": "AI 联网搜索 · 18–24 px",
+      "png": "icons/web-globe.png",
+      "webp": "icons/web-globe.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 133,
+        "top": 132,
+        "width": 757,
+        "height": 760
+      },
+      "crop": {
+        "left": 111,
+        "top": 110,
+        "width": 801,
+        "height": 804
+      },
+      "transparentFraction": 0.571,
+      "partialAlphaFraction": 0.0011,
+      "pngBytes": 87612,
+      "webpBytes": 13302
+    },
+    {
+      "id": "voice-mic",
+      "name": "手绘麦克风",
+      "category": "icons",
+      "usage": "AI 语音对话 · 18–24 px",
+      "png": "icons/voice-mic.png",
+      "webp": "icons/voice-mic.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 263,
+        "top": 129,
+        "width": 496,
+        "height": 789
+      },
+      "crop": {
+        "left": 241,
+        "top": 107,
+        "width": 540,
+        "height": 833
+      },
+      "transparentFraction": 0.7767,
+      "partialAlphaFraction": 0.0013,
+      "pngBytes": 53206,
+      "webpBytes": 12194
     }
   ]
 }

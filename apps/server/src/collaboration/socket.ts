@@ -103,6 +103,7 @@ export function attachCollaborationSocket(ws: WebSocket, room: Room, user: Claim
   if (room.disposeTimer) { clearTimeout(room.disposeTimer); room.disposeTimer = undefined }
 
   ws.on('message', (data) => {
+    if (rooms.get(room.id) !== room) return
     /*
      * Sync step 1 is a read and does not queue.
      *
@@ -152,6 +153,8 @@ export function attachCollaborationSocket(ws: WebSocket, room: Room, user: Claim
       return
     }
     void queueDocumentOperation(room.id, async () => {
+    // A queued frame may outlive a trash/eviction while waiting its turn.
+    if (rooms.get(room.id) !== room) return
     try {
       const bytes = messageBytes(data as RawData)
       const decoder = decoding.createDecoder(bytes)
@@ -187,13 +190,14 @@ export function attachCollaborationSocket(ws: WebSocket, room: Room, user: Claim
   })
 
   ws.on('close', () => {
+    if (rooms.get(room.id) !== room) return
     awarenessProtocol.removeAwarenessStates(room.awareness, [...clientState.clientIds], ws)
     room.clients.delete(ws)
     if (room.clients.size === 0) {
       void flushRoom(room).catch(() => undefined)
       room.disposeTimer = setTimeout(() => {
         void flushRoom(room).then(() => {
-          if (room.clients.size === 0 && !room.dirty) {
+          if (rooms.get(room.id) === room && room.clients.size === 0 && !room.dirty) {
             rooms.delete(room.id)
             room.awareness.destroy()
             room.doc.destroy()

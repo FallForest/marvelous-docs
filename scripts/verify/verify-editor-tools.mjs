@@ -22,7 +22,7 @@ try {
       import { createRoot } from 'react-dom/client'
       import { useEditor, EditorContent } from '@tiptap/react'
       import { CellSelection } from '@tiptap/pm/tables'
-      import { TextSelection } from '@tiptap/pm/state'
+      import { NodeSelection, TextSelection } from '@tiptap/pm/state'
       import DocumentEditor from './src/components/editor/DocumentEditor'
       import LinkDialog from './src/components/dialogs/LinkDialog'
       import EditorToolbar from './src/components/editor/EditorToolbar'
@@ -70,6 +70,32 @@ try {
             view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, view.state.schema.nodeFromJSON(linkContent).content))
             view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc,11)))
             window.__linkView = view
+            const img = (alt) => view.state.schema.nodes.image.create({
+              alt, src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+            })
+            window.__imageFixture = () => {
+              const { doc, schema, tr } = view.state
+              tr.replaceWith(0, doc.content.size, [img('Alpha'), img('Beta'), schema.nodes.paragraph.create(null, schema.text('keep this text'))])
+              view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, 0)))
+            }
+            window.__replaceImageAtCaret = () => {
+              const { doc, tr } = view.state
+              tr.replaceWith(0, doc.firstChild.nodeSize, img('Gamma'))
+              view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, 0)))
+            }
+            window.__formulaFixture = () => {
+              const { doc, schema, tr } = view.state
+              const inline = latex => schema.nodes.mathInline.create({ latex })
+              const paragraph = schema.nodes.paragraph.create(null, [
+                schema.text('First: '), inline('x+1'), schema.text(' then '), inline('y+1'),
+              ])
+              view.dispatch(tr.replaceWith(0, doc.content.size, paragraph))
+            }
+            window.__externalFormulaChange = (latex) => {
+              const { doc, tr } = view.state
+              const pos = doc.firstChild.firstChild.nodeSize + 1
+              view.dispatch(tr.setNodeMarkup(pos, undefined, { latex }))
+            }
           }
         }, [])
         return <><DocumentEditor doc={{id:'link-doc',title:'链接验证',version:1,content:{schemaVersion:1,doc:linkContent}}} token="fixture" user={{id:'link-user',name:'作者',email:'test@example.test',role:'admin'}} persist={noop} saveStatus="saved" onSaveStatus={noop} onAwareness={noop} onCollabStatus={noop} onSelection={noop} onExport={noop} onLink={setPrompt} comments={[]} activeCommentId={null} commentDraft={null}/>
@@ -79,6 +105,7 @@ try {
     ` },
     bundle: true, format: 'iife', platform: 'browser', target: 'chrome110', jsx: 'automatic',
     outfile: join(work, 'app.js'), external: ['/art/*'], logLevel: 'warning',
+    loader: { '.woff2': 'dataurl', '.woff': 'dataurl', '.ttf': 'dataurl' },
     define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
   })
   const js = await readFile(join(work, 'app.js'))
@@ -155,7 +182,68 @@ try {
   await evaluate('window.__editor.commands.insertContentAt(1, "needle ")')
   await sleep(100)
   assert.equal(await evaluate('document.querySelector(".find-count").textContent'), '1/4', 'editing updates visible results')
+  // The search panel may stay open during ordinary writing. A document update
+  // must refresh the count without the next key overwriting a search result.
+  await evaluate('window.__editor.chain().focus("end").run()')
+  await sleep(100)
+  for (const text of ['x', 'y']) {
+    await send('Input.insertText', { text }, sessionId)
+    await sleep(100)
+  }
+  assert.equal(await evaluate('window.__editor.state.doc.lastChild.textContent'), 'endxy', 'typing must keep the caret in the body')
+  assert.equal(await evaluate('document.querySelector(".find-count").textContent'), '1/4')
+
+  // Exercise the actual toolbar entry and both inputs, including the Enter
+  // that some CJK keyboards send immediately after compositionend.
   await evaluate('window.__closeFind(); window.__reset()')
+  await sleep(120)
+  await evaluate('document.querySelector("button[aria-label=更多插入]").click()')
+  await sleep(120)
+  await clickText('查找替换')
+  assert.equal(await evaluate('document.activeElement.placeholder'), '查找内容', 'toolbar opens keyboard-ready search')
+  const compose = async (placeholder) => {
+    await evaluate(`(() => {
+      const field = document.querySelector('input[placeholder=' + ${JSON.stringify(placeholder)} + ']')
+      field.focus()
+      field.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+      for (const key of ['Enter', 'Escape']) {
+        field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, isComposing: true }))
+      }
+      field.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })()`)
+    await sleep(110)
+  }
+  await compose('查找内容')
+  assert.equal(await evaluate('document.querySelector(".find-count").textContent'), '1/3', 'IME confirm is not Next')
+  await evaluate('document.querySelector("input[placeholder=替换为]").focus()')
+  await send('Input.insertText', { text: '替换词' }, sessionId)
+  await compose('替换为')
+  assert.equal(await evaluate('document.querySelector(".find-count").textContent'), '1/3', 'IME confirm is not Replace')
+  const press = async (key, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode }, sessionId)
+    }
+    await sleep(120)
+  }
+  await press('Enter', 13)
+  assert.equal(await evaluate('window.__editor.state.doc.child(1).textContent'), '替换词')
+  assert.equal(await evaluate('document.querySelector(".find-count").textContent'), '1/2')
+  assert.equal(await evaluate('document.activeElement.placeholder'), '替换为')
+  // A collaborator or a silent restore changes the doc before React commits.
+  // No operation may use cached offsets belonging to the previous document.
+  await evaluate(`(() => {
+    const replaceAll = Array.from(document.querySelectorAll('.find-panel button')).find(button => button.textContent === '全部替换')
+    window.__editor.commands.setContent('<p>not the previous targets, keep this content untouched.</p>', false)
+    replaceAll.click()
+  })()`)
+  await sleep(100)
+  assert.equal(await evaluate('window.__editor.getText()'), 'not the previous targets, keep this content untouched.')
+  assert.equal(await evaluate('document.querySelector(".find-count").textContent'), '0/0')
+  await press('Escape', 27)
+  assert.equal(await evaluate('Boolean(document.querySelector(".find-panel"))'), false)
+  assert.equal(await evaluate('window.__editor.view.hasFocus()'), true, 'Escape returns to the document')
+  await evaluate('window.__reset()')
   await sleep(150)
   await selectText('intro')
   await evaluate('document.querySelector("button[aria-label=增加缩进]").click()')
@@ -199,6 +287,44 @@ try {
   await sleep(500)
   await evaluate('window.__linkFixture()')
   await sleep(120)
+  // Exercise DocumentEditor itself: Ctrl+F starts on the selected duplicate,
+  // while Ctrl+F inside its panel refocuses the existing field.
+  await evaluate(`(() => {
+    const view = window.__linkView
+    const { schema, tr } = view.state
+    const paragraph = schema.nodes.paragraph.create(null, [
+      schema.text('nee'), schema.text('dle', [schema.marks.bold.create()]), schema.text(' needle needle')
+    ])
+    tr.replaceWith(0, tr.doc.content.size, paragraph)
+    view.dispatch(tr.setSelection(view.state.selection.constructor.create(tr.doc, 8, 14)))
+    view.focus()
+  })()`)
+  const findShortcut = async () => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await send('Input.dispatchKeyEvent', { type, key: 'f', code: 'KeyF', windowsVirtualKeyCode: 70, modifiers: 2 }, sessionId)
+    }
+    await sleep(140)
+  }
+  await findShortcut()
+  assert.equal(await evaluate('document.activeElement.placeholder'), '查找内容')
+  assert.equal(await evaluate('document.activeElement.value'), 'needle')
+  assert.equal(await evaluate('document.querySelector(".find-count").textContent'), '2/3')
+  await evaluate('document.querySelector("input[placeholder=替换为]").focus()')
+  await send('Input.insertText', { text: 'needle' }, sessionId)
+  await press('Enter', 13)
+  assert.equal(await evaluate('document.querySelector(".find-count").textContent'), '3/3', 'identical replacement still advances')
+  await findShortcut()
+  assert.equal(await evaluate('document.activeElement.placeholder'), '查找内容')
+  assert.equal(await evaluate('document.activeElement.selectionEnd - document.activeElement.selectionStart'), 6)
+  assert.equal(await evaluate('document.querySelector("input[placeholder=替换为]").value'), 'needle')
+  await clickText('全部替换')
+  assert.equal(await evaluate('window.__linkView.state.doc.firstChild.child(1).marks[0].type.name'), 'bold')
+  await evaluate('document.querySelector("button[aria-label=更多插入]").click()')
+  await sleep(120)
+  await clickText('文档大纲')
+  assert.equal(await evaluate('Boolean(document.querySelector(".outline-panel")) && !document.querySelector(".find-panel")'), true)
+  await evaluate('document.querySelector("button[aria-label=关闭大纲]").click(); window.__linkFixture()')
+  await sleep(120)
   const openLink = async () => {
     await evaluate('document.querySelector(".editor-toolbar [aria-label=链接]").click()')
     await sleep(100)
@@ -229,7 +355,213 @@ try {
   await clickText('保存链接')
   assert.equal(await evaluate('document.querySelector(".tiptap-content a")'), null)
   assert.equal(await evaluate('document.querySelector(".tiptap-content").textContent'), 'before  after')
-  console.log('find/replace, undo, live matches, indentation, table menus/cell navigation, phone overflow, link edit/remove/open and concurrent edit boundaries verified in Chrome')
+  // Open A's real DocumentEditor menu. If the selection then jumps to B
+  // before React commits (e.g. after a sync), the waiting command is stale.
+  const tableFixture = async () => {
+    await evaluate(`(() => {
+      const view = window.__linkView
+      const { schema, tr } = view.state
+      const cell = (text) => schema.nodes.tableCell.create(null, schema.nodes.paragraph.create(null, schema.text(text)))
+      const table = (title) => schema.nodes.table.create(null, schema.nodes.tableRow.create(null, [
+        cell(title + ' first'), cell(title + ' second')
+      ]))
+      window.__selectTableCell = (label) => {
+        let at
+        view.state.doc.descendants((node, pos) => { if (node.isText && node.text === label) at = pos })
+        view.dispatch(view.state.tr.setSelection(view.state.selection.constructor.create(view.state.doc, at + 1)))
+      }
+      window.__fixtureTable = table
+      view.dispatch(tr.replaceWith(0, tr.doc.content.size, [table('Alpha'), table('Beta'), schema.nodes.paragraph.create()]))
+      window.__selectTableCell('Alpha first')
+      view.focus()
+    })()`)
+    await sleep(150)
+  }
+  const listTables = () => evaluate('Array.from(document.querySelectorAll(".tiptap-content table"), el => el.rows[0].cells[0].textContent)')
+  const tableMenuIsOpen = () => evaluate('Boolean(document.querySelector(".block-tool-trigger[aria-expanded=true]"))')
+  const tableDelete = 'Array.from(document.querySelectorAll("[role=menuitem]")).find(node => node.textContent === "删除表格")'
+  await tableFixture()
+  await clickText('表格')
+  assert.equal(await tableMenuIsOpen(), true)
+  await evaluate(`(() => {
+    const button = ${tableDelete}
+    window.__selectTableCell('Beta first')
+    button.click()
+  })()`)
+  assert.deepEqual(await listTables(), ['Alpha first', 'Beta first'], 'A stale menu must not delete B')
+  await sleep(120)
+  assert.equal(await tableMenuIsOpen(), false, 'a menu opened on A closes when the selection moves to B')
+  await clickText('表格')
+  await clickText('删除表格')
+  assert.deepEqual(await listTables(), ['Alpha first'], 'opening B anew deletes only B')
+
+  // The same numeric position can now name a different table, for example
+  // after a whole-body sync. Cancel even if the caret appears unchanged.
+  await tableFixture()
+  await clickText('表格')
+  await evaluate(`(() => {
+    const button = ${tableDelete}
+    const view = window.__linkView
+    const tr = view.state.tr.replaceWith(0, view.state.doc.firstChild.nodeSize, window.__fixtureTable('Gamma'))
+    view.dispatch(tr)
+    window.__selectTableCell('Gamma first')
+    button.click()
+  })()`)
+  assert.deepEqual(await listTables(), ['Gamma first', 'Beta first'], 'a replacement at the same offset must not inherit the old command')
+  await sleep(120)
+  assert.equal(await tableMenuIsOpen(), false)
+  // Image operations must target the selected node that produced the toolbar,
+  // not a different image that arrived at the same position before render.
+  const snapshotImages = () => evaluate(`(() => {
+    const doc = window.__linkView.state.doc
+    const images = []
+    doc.forEach(node => { if (node.type.name === 'image') images.push({alt: node.attrs.alt, width: node.attrs.width}) })
+    return images
+  })()`)
+  for (const label of ['删除图片', '宽度 大', '查看大图']) {
+    await evaluate('window.__imageFixture()')
+    await sleep(150)
+    assert.ok(await evaluate(`(() => {
+      const button = document.querySelector('[aria-label="图片操作"] [aria-label="' + ${JSON.stringify(label)} + '"]')
+      if (!button) return false
+      window.__replaceImageAtCaret()
+      button.click()
+      return true
+    })()`), 'image toolbar presents: ' + label)
+    assert.deepEqual(await snapshotImages(), [{ alt: 'Gamma', width: null }, { alt: 'Beta', width: null }], 'the stale ' + label + ' control must leave the replacement alone')
+    await sleep(120)
+    assert.equal(await evaluate('Boolean(document.querySelector(".ai-image-viewer[open]"))'), false, 'an old preview must not open the replacement')
+  }
+  const clickImage = (label) => evaluate(`(() => {
+    const button = document.querySelector('[aria-label="图片操作"] [aria-label="' + ${JSON.stringify(label)} + '"]')
+    button?.click()
+    return Boolean(button)
+  })()`)
+  assert.ok(await clickImage('查看大图'))
+  await sleep(120)
+  assert.equal(await evaluate('document.querySelector(".ai-image-viewer[open] img")?.alt'), 'Gamma', 'a fresh preview still opens the selected image')
+  await press('Escape', 27)
+  assert.ok(await clickImage('宽度 中'))
+  await sleep(120)
+  assert.deepEqual(await snapshotImages(), [{ alt: 'Gamma', width: '60%' }, { alt: 'Beta', width: null }])
+  assert.ok(await clickImage('删除图片'))
+  await sleep(120)
+  assert.deepEqual(await snapshotImages(), [{ alt: 'Beta', width: null }], 'a fresh delete removes only the selected image')
+  assert.equal(await evaluate('document.querySelector(".tiptap-content").textContent'), 'keep this text')
+  // A formula dialog must not write a draft over a later change to that same
+  // atom. Use the real NodeView and a separate editor transaction as the writer.
+  await evaluate('window.__formulaFixture()')
+  await sleep(140)
+  const readFormulas = () => evaluate(`(() => {
+    const formulas = []
+    window.__linkView.state.doc.descendants(node => { if (node.type.name === 'mathInline') formulas.push(node.attrs.latex) })
+    return formulas
+  })()`)
+  const openFormula = async (expected) => {
+    await evaluate('document.querySelector("[aria-label=编辑行内公式]").click()')
+    await sleep(150)
+    assert.equal(await evaluate('document.querySelector(".math-formula-field textarea")?.value'), expected)
+  }
+  await openFormula('x+1')
+  await evaluate('window.__externalFormulaChange("x+2")')
+  await sleep(130)
+  await clickText('保存')
+  assert.deepEqual(await readFormulas(), ['x+2', 'y+1'], 'Save without local edits never reverts a newer formula')
+  assert.equal(await evaluate('Boolean(document.querySelector(".math-formula-field"))'), false)
+
+  await openFormula('x+2')
+  await evaluate('document.querySelector(".math-formula-field textarea").select()')
+  await send('Input.insertText', { text: 'x+3' }, sessionId)
+  await sleep(100)
+  await evaluate(`(() => {
+    const save = document.querySelector('.modal-actions .primary-btn')
+    window.__externalFormulaChange('x+4')
+    save.click()
+  })()`)
+  await sleep(150)
+  assert.deepEqual(await readFormulas(), ['x+4', 'y+1'], 'a stale click must not overwrite the latest LaTeX')
+  assert.equal(await evaluate('document.querySelector(".math-formula-field textarea")?.value'), 'x+3', 'the dialog preserves the conflicting local text')
+  assert.ok(await evaluate('document.querySelector(".dialog-error")?.textContent.includes("公式已被更新")'), 'the writer is told why they need to reopen')
+  await clickText('取消')
+  // The shared dialog keeps its closing frame mounted for motion; wait until
+  // the actual surface can be opened again instead of bypassing the backdrop.
+  for (let i = 0; i < 20 && await evaluate('Boolean(document.querySelector(".math-formula-field"))'); i++) await sleep(50)
+  assert.equal(await evaluate('Boolean(document.querySelector(".math-formula-field"))'), false)
+
+  await openFormula('x+4')
+  await evaluate('document.querySelector(".math-formula-field textarea").select()')
+  await send('Input.insertText', { text: 'x+5' }, sessionId)
+  await clickText('保存')
+  assert.deepEqual(await readFormulas(), ['x+5', 'y+1'], 'a deliberate edit from the latest value still works')
+  assert.equal(await evaluate('Boolean(document.querySelector(".math-formula-field"))'), false)
+  const slashProblems = []
+  const freshSlash = async (value) => {
+    await evaluate(`(() => {
+      const view = window.__linkView
+      const { doc, schema, tr } = view.state
+      tr.replaceWith(0, doc.content.size, schema.nodes.paragraph.create())
+      view.dispatch(tr)
+      view.dom.editor.commands.setTextSelection(1)
+      view.focus()
+    })()`)
+    await send('Input.insertText', { text: value }, sessionId)
+    await sleep(130)
+    assert.equal(await evaluate('Boolean(document.querySelector(".slash-menu [role=option]"))'), true, 'real typing opens the document slash menu')
+  }
+  const firstBlock = () => evaluate('({text:window.__linkView.state.doc.firstChild.textContent,type:window.__linkView.state.doc.firstChild.type.name})')
+  await freshSlash('/h1')
+  await evaluate('document.querySelector(".document-heading textarea").focus()')
+  await sleep(80)
+  assert.equal(await evaluate('Boolean(document.querySelector(".slash-menu"))'), false, 'moving to the title dismisses the slash menu')
+  await press('Enter', 13)
+  const fromTitle = await firstBlock()
+  if (fromTitle.type !== 'paragraph' || fromTitle.text !== '/h1') slashProblems.push('Enter on the title consumed a slash command: ' + JSON.stringify(fromTitle))
+  if (!(await evaluate('document.querySelector(".tiptap-content").editor.view.hasFocus()'))) slashProblems.push('Enter on the title did not follow its normal path back to the document')
+
+  await freshSlash('/h1')
+  await evaluate(`(() => {
+    const commit = document.querySelector('.slash-menu [role=option]')
+    const view = window.__linkView
+    view.dispatch(view.state.tr.insertText('Prefix ', 1))
+    commit.click()
+  })()`)
+  await sleep(150)
+  const fromOldMenu = await firstBlock()
+  if (fromOldMenu.type !== 'paragraph' || fromOldMenu.text !== 'Prefix /h1') slashProblems.push('an old slash menu used obsolete text offsets: ' + JSON.stringify(fromOldMenu))
+
+  await freshSlash('/h2')
+  await evaluate(`(() => {
+    const dom = document.querySelector('.tiptap-content')
+    dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+    dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }))
+    dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+    dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+  })()`)
+  await sleep(120)
+  assert.deepEqual(await firstBlock(), { text: '/h2', type: 'paragraph' }, 'IME confirmation does not execute a slash command')
+  assert.equal(await evaluate('window.__linkView.state.doc.childCount'), 1, 'IME confirmation does not add an empty paragraph')
+  assert.equal(await evaluate('Boolean(document.querySelector(".slash-menu"))'), true, 'the writer can still confirm the intended slash option')
+  await press('Enter', 13)
+  assert.deepEqual(await firstBlock(), { text: '', type: 'heading' }, 'a current slash command still runs from the editor')
+  assert.equal(await evaluate('window.__linkView.state.doc.firstChild.attrs.level'), 2)
+  await freshSlash('/h1')
+  const optionBox = await evaluate(`(() => {
+    const rect = document.querySelector('.slash-menu [role=option]').getBoundingClientRect()
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+  })()`)
+  for (const [type, buttons] of [['mousePressed', 1], ['mouseReleased', 0]]) {
+    await send('Input.dispatchMouseEvent', { type, ...optionBox, button: 'left', buttons, clickCount: 1 }, sessionId)
+  }
+  await sleep(120)
+  assert.deepEqual(await firstBlock(), { text: '', type: 'heading' }, 'clicking a visible option still works')
+  assert.equal(await evaluate('window.__linkView.state.doc.firstChild.attrs.level'), 1)
+  await freshSlash('/h3')
+  await evaluate('document.querySelector(".slash-menu [role=option]").focus()')
+  assert.equal(await evaluate('Boolean(document.activeElement?.matches(".slash-menu [role=option]"))'), true, 'slash option retains keyboard focus outside the document canvas')
+  await press('Enter', 13)
+  assert.equal(await evaluate('window.__linkView.state.doc.firstChild.attrs.level'), 3, 'a keyboard-focused option is still actionable')
+  assert.deepEqual(slashProblems, [])
+  console.log('find/replace, Ctrl+F, IME, live matches, caret/format protection, undo, object targeting, phone overflow, link and formula editing, and slash command scoping verified in Chrome')
 } finally {
   socket?.close()
   if (chrome) {

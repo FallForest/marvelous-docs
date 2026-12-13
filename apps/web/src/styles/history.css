@@ -32,7 +32,7 @@ button.history-snapshot>svg{position:absolute;right:6px;top:50%;transform:transl
 .history-preview.version-modal{width:min(960px,calc(100vw - 32px));height:min(820px,calc(100dvh - 48px));max-height:calc(100dvh - 48px)}
 .history-preview-tabs{display:flex;gap:18px;padding:0 24px;border-bottom:1px solid var(--border);flex:none}
 .history-preview-tabs>button{min-height:43px;border:0;border-bottom:2px solid transparent;background:transparent;padding:0 1px;font-size:12px;color:var(--text-muted)}
-.history-preview-tabs>button[aria-selected='true']{border-bottom-color:var(--accent-strong);color:var(--text);font-weight:600}
+.history-preview-tabs>button:is([aria-selected='true'],[aria-pressed='true']){border-bottom-color:var(--accent-strong);color:var(--text);font-weight:600}
 .history-preview .history-preview-body{padding:20px 24px;flex:1;min-height:0;overflow:auto}
 .history-diff-summary{display:flex;flex-direction:column;gap:10px;padding-bottom:18px;font-size:13px}
 .history-diff-summary p{margin:0;font-size:11px;line-height:1.8;color:var(--text-muted)}

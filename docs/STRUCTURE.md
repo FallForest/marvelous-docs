@@ -49,6 +49,7 @@ hooks/                    State, data ownership, and lifecycle that outlives one
   useInvite.ts            Invite form: address, role, one-time link, copy feedback
   useDocumentExport.ts    Export menu: markdown/html/json download, print, PDF progress
   useTheme.ts             Active theme: stored id, apply, switch
+  useAiAssistant.ts       AI conversation, SSE stream, stop/retry, identity reset
 
 pages/                    One file per route-level screen
   LoginPage.tsx           Sign-in and invite redemption
@@ -82,6 +83,11 @@ components/
     DocumentPanel.tsx     Tabbed comments / history panel
     HistoryPanel.tsx      Paged document history: day groups, snapshots, changes
     VersionPreview.tsx    Version snapshot preview
+  ai/                     Signed-in assistant surface and its small primitives
+    AiAssistantDialog.tsx Native dialog, conversation column, composer and starters
+    AiMarkdown.tsx        Safe Markdown renderer (HTML off, images blocked)
+    AiVisualFigure.tsx    Validated flow/bar figures rendered as React/CSS
+    SnakeGame.tsx         Optional keyboard/touch game while an image generates
   dialogs/                Modal surfaces
     MoveDialog.tsx        Move a document into a folder
     ShareDialog.tsx       ACL editor + share links
@@ -126,6 +132,12 @@ lib/                      Pure logic and browser helpers (no JSX, no React state
     pdf-pages.ts          A4 geometry and canvas→page slicing
     pdf.ts                HTML export → PDF (jsPDF + html2canvas), loaded on demand
     render-html.ts        Tiptap JSON → static HTML for share pages
+  ai/                     Assistant-only helpers: SSE client, Markdown, visual spec
+    index.ts              Barrel: components and hooks import this path
+    client.ts             Same-origin streaming fetch + image download
+    markdown.ts           HTML-off Markdown + safe ai-visual extraction
+    types.ts              Wire/client types shared by the hook and components
+    visual.ts             Bounded flow/bar JSON validation
 
 styles/                   CSS layers, imported in cascade order by index.css
   index.css               Entry point: font import + ordered layer imports
@@ -157,6 +169,8 @@ styles/                   CSS layers, imported in cascade order by index.css
   handdrawn-collaboration.css Sharing, comment, draft and history materials
   handdrawn-shared.css     Public read-only paper, prose and task materials
   handdrawn-feedback.css   Toast, PDF progress and error recovery materials
+  assistant.css            Native AI dialog, reading column, image/game and figures
+  handdrawn-ai.css         Paper and entry motion for every dialog the assistant opens
 ```
 
 Each layer answers one question. `tokens.css` owns *what a value is*,
@@ -208,6 +222,7 @@ index.ts                  Process assembly: plugins, route table, sockets,
 core/                     Infrastructure with no document knowledge
   config.ts               Every environment variable, resolved once
   db.ts                   Pool + migrations + bootstrap administrator
+  transaction.ts          withTransaction: BEGIN/COMMIT/ROLLBACK around one work callback
   http.ts                 Error envelope and zod parsing helpers
   security.ts             scrypt password hash/verify, safeUser
   types.ts                Claims, DocumentRow, Room, update manifest
@@ -216,6 +231,7 @@ domain/                   Document and workspace rules, still HTTP-free
   access.ts               Document JSON shape, effective role, activity log
   documents.ts            Folder-parent check and document insert
   guards.ts               requireNode / requireDoc route guards
+  ai-project-guards.ts    requireProject: AI project id, role, and 403/404 answers
 
 routes/                   One module per REST resource
   index.ts                Route table (registration order matters)
@@ -233,6 +249,7 @@ routes/                   One module per REST resource
   versions.ts             History list, snapshot, restore
   uploads.ts              File upload and read
   markdown.ts             Markdown → Tiptap conversion
+  ai.ts                   Capability status + authenticated SSE assistant
 
 collaboration/
   ydoc.ts                 Tiptap JSON ↔ Y.Doc, state encoding
@@ -249,6 +266,16 @@ lib/                      Pure helpers, unit-tested without PostgreSQL
     html.ts               Tiptap → standalone escaped HTML document
     export.ts             exportResponse: documentId/format/filename/content
     snippet.ts            Plain text extraction + search windowing
+  ai/                     OpenAI-compatible assistant, framework free
+    index.ts              Barrel
+    types.ts              Wire + upstream contracts
+    settings.ts           ENV resolution, URL validation, image fallback
+    prompt.ts             System prompt, classifier prompt, mode parsing
+    chat.ts               SSE + JSON-fallback chat and nonstream classifier
+    image.ts              image JSON, raster magic, HTTPS URL validation
+    http.ts               Bounded body reader, SSE framing, status mapping
+    errors.ts             Safe error codes; no upstream bodies
+    messages.ts           Bounded conversation and prompt projections
   schema.ts               Server-side Tiptap schema
   search.ts               tsquery building + the full-text search statement
   templates.ts            Built-in document templates
@@ -274,7 +301,10 @@ Rules for the server:
 - Route modules receive the Fastify instance and `RouteDeps`; they do not
   import `index.ts`, which keeps the graph acyclic.
 - Anything that touches SQL in more than one statement belongs in a route
-  handler transaction, not in `lib/`.
+  handler transaction, not in `lib/`. Spell that transaction with
+  `core/transaction.ts`'s `withTransaction`: it is the one place that guarantees
+  the client is released and that a failing `ROLLBACK` cannot replace the error
+  that caused it.
 - `lib/` stays pure so `test/*.test.ts` can run without a database.
 - A folder under `lib/` is a single concern that outgrew one file; it exposes a
   barrel `index.ts` and callers import the barrel, not a leaf module.

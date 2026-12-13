@@ -52,7 +52,7 @@ export default function LoginPage({ onLogin, onAccepted, error, busy }: LoginPag
       <form onSubmit={acceptInvite}>
         <label {...staggerItemProps(3)}>姓名<input autoComplete="name" placeholder="你的姓名" value={name} onChange={(event) => setName(event.target.value)} required /></label>
         <label {...staggerItemProps(4)}>设置密码<input type="password" autoComplete="new-password" placeholder="至少 12 个字符" minLength={12} value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-        {inviteError && <div className="login-error motion-disclose"><AlertCircle size={15} />{inviteError}</div>}
+        {inviteError && <div className="login-error motion-disclose"><ArtIcon name="alert-note" fallback={<AlertCircle size={15} />} />{inviteError}</div>}
         <button {...staggerItemProps(5, 'primary-btn login-submit')} disabled={inviteBusy} aria-busy={inviteBusy}>
           {/* The label keeps its width while working, so the button does not resize under the pointer. */}
           {inviteBusy && <span className="login-spinner" aria-hidden="true" />}
@@ -64,7 +64,7 @@ export default function LoginPage({ onLogin, onAccepted, error, busy }: LoginPag
       <form onSubmit={(event) => { event.preventDefault(); onLogin(email, password) }}>
         <label {...staggerItemProps(3)}>邮箱地址<input type="email" autoComplete="username" placeholder="name@company.com" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
         <label {...staggerItemProps(4)}>密码<input type="password" autoComplete="current-password" placeholder="输入密码" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-        {error && <div className="login-error motion-disclose"><AlertCircle size={15} />{error}</div>}
+        {error && <div className="login-error motion-disclose"><ArtIcon name="alert-note" fallback={<AlertCircle size={15} />} />{error}</div>}
         <button {...staggerItemProps(5, 'primary-btn login-submit')} disabled={busy} aria-busy={busy}>
           {busy && <span className="login-spinner" aria-hidden="true" />}
           {busy ? '正在登录...' : '登录'}<ChevronRight size={16} />

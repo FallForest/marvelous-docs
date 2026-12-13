@@ -13,7 +13,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -27,9 +27,9 @@
           148
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -54,7 +54,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -68,9 +68,9 @@
           224
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -95,7 +95,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -109,9 +109,9 @@
           148
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -136,7 +136,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -150,9 +150,9 @@
           116
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -177,7 +177,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -191,9 +191,9 @@
           116
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -218,7 +218,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -232,9 +232,9 @@
           148
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -259,7 +259,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -273,9 +273,9 @@
           420
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -314,9 +314,9 @@
           264
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -334,14 +334,14 @@
       "paper": {
         "box": [
           390,
-          101.78125,
+          100.78125,
           500,
-          696.4375
+          698.4375
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -350,14 +350,14 @@
       "handdrawn": {
         "box": [
           390,
-          101.78125,
+          100.78125,
           500,
-          696.4375
+          698.4375
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -375,14 +375,14 @@
       "paper": {
         "box": [
           413,
-          395.21875,
+          396.21875,
           139,
           238
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -391,14 +391,14 @@
       "handdrawn": {
         "box": [
           413,
-          395.21875,
+          396.21875,
           139,
           238
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -416,14 +416,14 @@
       "paper": {
         "box": [
           784,
-          704.71875,
+          705.71875,
           205,
           162
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -432,14 +432,14 @@
       "handdrawn": {
         "box": [
           784,
-          704.71875,
+          705.71875,
           205,
           162
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -457,14 +457,14 @@
       "paper": {
         "box": [
           443,
-          541.125,
+          540.125,
           394,
           86
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -473,14 +473,14 @@
       "handdrawn": {
         "box": [
           443,
-          541.125,
+          540.125,
           394,
           86
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -520,7 +520,7 @@
         ],
         "background": "none",
         "borderImage": "none",
-        "color": "rgb(53, 54, 48)",
+        "color": "rgb(35, 36, 29)",
         "shadow": "none",
         "overflowX": false,
         "backdropOverflowX": false,
@@ -539,14 +539,14 @@
       "paper": {
         "box": [
           1024,
-          164,
+          183,
           241,
           162
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -555,14 +555,14 @@
       "handdrawn": {
         "box": [
           1024,
-          164,
+          183,
           241,
           162
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -602,7 +602,7 @@
         ],
         "background": "none",
         "borderImage": "none",
-        "color": "rgb(53, 54, 48)",
+        "color": "rgb(35, 36, 29)",
         "shadow": "none",
         "overflowX": false,
         "backdropOverflowX": false,
@@ -628,7 +628,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -641,10 +641,10 @@
           960,
           820
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -669,7 +669,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -682,10 +682,10 @@
           960,
           820
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -702,15 +702,15 @@
       "name": "draft-recovery",
       "paper": {
         "box": [
-          409.9857482910156,
-          327.6421203613281,
-          460.0285339355469,
-          244.65579223632812
+          409.99554443359375,
+          317.66229248046875,
+          460.00897216796875,
+          264.64581298828125
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -719,24 +719,24 @@
       "handdrawn": {
         "box": [
           410,
-          327.671875,
+          317.671875,
           460,
-          244.640625
+          264.640625
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
         "viewport": 1280
       },
       "delta": [
-        0.014251708984375,
-        0.029754638671875,
-        0.028533935546875,
-        0.015167236328125
+        0.00445556640625,
+        0.00958251953125,
+        0.00897216796875,
+        0.00518798828125
       ]
     },
     {
@@ -751,7 +751,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -765,9 +765,9 @@
           762
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -784,15 +784,15 @@
       "name": "phone-share",
       "paper": {
         "box": [
-          12,
-          64.1875,
-          366,
+          0,
+          128.375,
+          390,
           715.625
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -800,15 +800,15 @@
       },
       "handdrawn": {
         "box": [
-          12,
-          64.1875,
-          366,
+          0,
+          128.375,
+          390,
           715.625
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -825,15 +825,15 @@
       "name": "phone-share-expiry",
       "paper": {
         "box": [
-          31,
-          380.8125,
+          19,
+          445,
           240,
           286
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -841,15 +841,15 @@
       },
       "handdrawn": {
         "box": [
-          31,
-          380.8125,
+          19,
+          445,
           240,
           286
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -866,15 +866,15 @@
       "name": "phone-invite",
       "paper": {
         "box": [
-          12,
-          263.875,
-          366,
-          316.25
+          0,
+          525.75,
+          390,
+          318.25
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -882,15 +882,15 @@
       },
       "handdrawn": {
         "box": [
-          12,
-          263.875,
-          366,
-          316.25
+          0,
+          525.75,
+          390,
+          318.25
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -907,15 +907,15 @@
       "name": "phone-invite-role",
       "paper": {
         "box": [
-          31,
-          516.125,
-          328,
+          19,
+          620,
+          352,
           102
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -923,15 +923,15 @@
       },
       "handdrawn": {
         "box": [
-          31,
-          516.125,
-          328,
+          19,
+          620,
+          352,
           102
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -949,14 +949,14 @@
       "paper": {
         "box": [
           118,
-          176,
+          195,
           257,
           194
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -965,14 +965,14 @@
       "handdrawn": {
         "box": [
           118,
-          176,
+          195,
           257,
           194
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -989,15 +989,15 @@
       "name": "phone-share-expiry-reopened",
       "paper": {
         "box": [
-          31,
-          380.8125,
+          19,
+          445,
           240,
           286
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1005,15 +1005,15 @@
       },
       "handdrawn": {
         "box": [
-          31,
-          380.8125,
+          19,
+          445,
           240,
           286
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1031,14 +1031,14 @@
       "paper": {
         "box": [
           142,
-          444.3125,
+          508.5,
           240,
           194
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1047,14 +1047,14 @@
       "handdrawn": {
         "box": [
           142,
-          444.3125,
+          508.5,
           240,
           194
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1071,15 +1071,15 @@
       "name": "phone-version-preview",
       "paper": {
         "box": [
-          12,
-          12,
+          0,
+          24,
           366,
           820
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1087,15 +1087,15 @@
       },
       "handdrawn": {
         "box": [
-          12,
-          12,
+          0,
+          24,
           366,
           820
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1125,15 +1125,15 @@
       },
       "restored": {
         "box": [
-          30.99968719482422,
-          380.81109619140625,
+          18.99968719482422,
+          452.73297119140625,
           240.0006103515625,
           286.00079345703125
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1152,7 +1152,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1166,9 +1166,9 @@
           459
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1186,14 +1186,14 @@
       "paper": {
         "box": [
           410,
-          179.28125,
+          178.28125,
           460,
-          541.421875
+          543.421875
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1202,14 +1202,14 @@
       "handdrawn": {
         "box": [
           410,
-          179.28125,
+          178.28125,
           460,
-          541.421875
+          543.421875
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1227,7 +1227,7 @@
       "paper": {
         "box": [
           435,
-          276.53125,
+          275.53125,
           410,
           367.171875
         ],
@@ -1243,14 +1243,14 @@
       "handdrawn": {
         "box": [
           435,
-          276.53125,
+          275.53125,
           410,
           367.171875
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
         "borderImage": "none",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.06) 1px 2px 0px 0px",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1268,14 +1268,14 @@
       "paper": {
         "box": [
           420,
-          289.375,
+          288.375,
           440,
-          321.25
+          323.25
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1284,14 +1284,14 @@
       "handdrawn": {
         "box": [
           420,
-          289.375,
+          288.375,
           440,
-          321.25
+          323.25
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1308,7 +1308,7 @@
       "name": "desktop-image-toolbar",
       "paper": {
         "box": [
-          485.390625,
+          494.390625,
           132.59375,
           223,
           32
@@ -1324,15 +1324,15 @@
       },
       "handdrawn": {
         "box": [
-          485.390625,
+          494.390625,
           132.59375,
           223,
           32
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1370,10 +1370,10 @@
           217.5625,
           28
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(85, 89, 75)",
-        "shadow": "rgba(53, 54, 48, 0.06) 1px 2px 0px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(61, 65, 51)",
+        "shadow": "rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1411,10 +1411,10 @@
           276,
           32
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(166, 66, 53)",
-        "shadow": "rgb(231, 197, 182) 2px 0px 0px 0px inset, rgba(53, 54, 48, 0.06) 1px 2px 0px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(163, 59, 44)",
+        "shadow": "rgb(227, 189, 169) 2px 0px 0px 0px inset, rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1439,7 +1439,7 @@
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.14) 0px 12px 30px 0px, rgba(17, 24, 39, 0.06) 0px 2px 6px 0px",
+        "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1453,9 +1453,9 @@
           495
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1472,15 +1472,15 @@
       "name": "phone-document-info-dialog",
       "paper": {
         "box": [
-          12,
-          106.59375,
-          366,
-          630.8125
+          0,
+          248.78125,
+          390,
+          595.21875
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1488,15 +1488,15 @@
       },
       "handdrawn": {
         "box": [
-          12,
-          106.59375,
-          366,
-          630.8125
+          0,
+          248.78125,
+          390,
+          595.21875
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1513,10 +1513,10 @@
       "name": "phone-document-info-panel",
       "paper": {
         "box": [
-          33,
-          199.84375,
-          324,
-          404.5625
+          21,
+          342.03125,
+          348,
+          382.96875
         ],
         "background": "none",
         "borderImage": "none",
@@ -1529,15 +1529,15 @@
       },
       "handdrawn": {
         "box": [
-          33,
-          199.84375,
-          324,
-          404.5625
+          21,
+          342.03125,
+          348,
+          382.96875
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
         "borderImage": "none",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.06) 1px 2px 0px 0px",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1554,15 +1554,15 @@
       "name": "phone-move-dialog",
       "paper": {
         "box": [
-          12,
-          263.375,
-          366,
-          317.25
+          0,
+          524.75,
+          390,
+          319.25
         ],
         "background": "none",
         "borderImage": "none",
         "color": "rgb(31, 41, 55)",
-        "shadow": "rgba(17, 24, 39, 0.24) 0px 24px 64px 0px, rgba(17, 24, 39, 0.08) 0px 2px 8px 0px",
+        "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1570,15 +1570,15 @@
       },
       "handdrawn": {
         "box": [
-          12,
-          263.375,
-          366,
-          317.25
+          0,
+          524.75,
+          390,
+          319.25
         ],
-        "background": "linear-gradient(rgba(255, 254, 249, 0.84), rgba(255, 254, 249, 0.84)), url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.15) 5px 6px 0px 0px, rgba(53, 54, 48, 0.12) 0px 18px 50px 0px",
+        "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1617,9 +1617,9 @@
           32
         ],
         "background": "none",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/menu-paper.webp\")",
-        "color": "rgb(53, 54, 48)",
-        "shadow": "rgba(53, 54, 48, 0.13) 3px 4px 0px 0px, rgba(53, 54, 48, 0.07) 0px 8px 24px 0px",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/menu-paper.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1657,10 +1657,10 @@
           217.5625,
           28
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(85, 89, 75)",
-        "shadow": "rgba(53, 54, 48, 0.06) 1px 2px 0px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(61, 65, 51)",
+        "shadow": "rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
@@ -1698,14 +1698,670 @@
           276,
           32
         ],
-        "background": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/textures/paper-ivory.webp\")",
-        "borderImage": "url(\"http://127.0.0.1:63787/art/handdrawn-v1/decor/pencil-frame.webp\")",
-        "color": "rgb(166, 66, 53)",
-        "shadow": "rgb(231, 197, 182) 2px 0px 0px 0px inset, rgba(53, 54, 48, 0.06) 1px 2px 0px 0px",
+        "background": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(163, 59, 44)",
+        "shadow": "rgb(227, 189, 169) 2px 0px 0px 0px inset, rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
         "overflowX": false,
         "backdropOverflowX": false,
         "backdropOverflowY": false,
         "viewport": 390
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "1280-ledger",
+      "paper": {
+        "box": [
+          212.5,
+          163.09375,
+          840,
+          266
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 1280
+      },
+      "handdrawn": {
+        "box": [
+          212.5,
+          163.09375,
+          840,
+          266
+        ],
+        "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.1) 2px 3px 0px 0px, rgba(43, 45, 36, 0.06) 0px 2px 8px 0px",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 1280
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "1280-favorite",
+      "paper": {
+        "box": [
+          218.5,
+          169.09375,
+          828,
+          62
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(75, 85, 99)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 1280
+      },
+      "handdrawn": {
+        "box": [
+          218.5,
+          169.09375,
+          828,
+          62
+        ],
+        "background": "none",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(61, 65, 51)",
+        "shadow": "rgb(198, 209, 171) 3px 0px 0px 0px inset",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 1280
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "1280-folder",
+      "paper": {
+        "box": [
+          130,
+          0,
+          1020,
+          377
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 1280
+      },
+      "handdrawn": {
+        "box": [
+          130,
+          0,
+          1020,
+          377
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 1280
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "1280-home",
+      "paper": {
+        "box": [
+          92.5,
+          30,
+          1080,
+          240.984375
+        ],
+        "background": "linear-gradient(115deg, rgb(251, 242, 238) 0%, rgb(255, 250, 245) 58%, rgb(248, 247, 241) 100%)",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 1280
+      },
+      "handdrawn": {
+        "box": [
+          92.5,
+          30,
+          1080,
+          240.984375
+        ],
+        "background": "linear-gradient(108deg, rgba(75, 102, 54, 0.16), rgba(255, 253, 246, 0.35) 54%, rgba(255, 253, 246, 0.72)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.1) 5px 6px 0px 0px, rgba(43, 45, 36, 0.05) 0px 12px 30px 0px",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 1280
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "520-ledger",
+      "paper": {
+        "box": [
+          14,
+          135.59375,
+          477,
+          274
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 520
+      },
+      "handdrawn": {
+        "box": [
+          14,
+          135.59375,
+          477,
+          274
+        ],
+        "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.1) 2px 3px 0px 0px, rgba(43, 45, 36, 0.06) 0px 2px 8px 0px",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 520
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "520-favorite",
+      "paper": {
+        "box": [
+          20,
+          141.59375,
+          465,
+          64
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(75, 85, 99)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 520
+      },
+      "handdrawn": {
+        "box": [
+          20,
+          141.59375,
+          465,
+          64
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(61, 65, 51)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 520
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "520-folder",
+      "paper": {
+        "box": [
+          0,
+          0,
+          520,
+          651
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 520
+      },
+      "handdrawn": {
+        "box": [
+          0,
+          0,
+          520,
+          651
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 520
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "520-home",
+      "paper": {
+        "box": [
+          14,
+          17,
+          477,
+          248.390625
+        ],
+        "background": "linear-gradient(115deg, rgb(251, 242, 238) 0%, rgb(255, 250, 245) 58%, rgb(248, 247, 241) 100%)",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 520
+      },
+      "handdrawn": {
+        "box": [
+          14,
+          17,
+          477,
+          248.390625
+        ],
+        "background": "linear-gradient(108deg, rgba(75, 102, 54, 0.16), rgba(255, 253, 246, 0.35) 54%, rgba(255, 253, 246, 0.72)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.1) 5px 6px 0px 0px, rgba(43, 45, 36, 0.05) 0px 12px 30px 0px",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 520
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "390-ledger",
+      "paper": {
+        "box": [
+          14,
+          135.59375,
+          347,
+          274
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 390
+      },
+      "handdrawn": {
+        "box": [
+          14,
+          135.59375,
+          347,
+          274
+        ],
+        "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.1) 2px 3px 0px 0px, rgba(43, 45, 36, 0.06) 0px 2px 8px 0px",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 390
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "390-favorite",
+      "paper": {
+        "box": [
+          20,
+          141.59375,
+          335,
+          64
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(75, 85, 99)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 390
+      },
+      "handdrawn": {
+        "box": [
+          20,
+          141.59375,
+          335,
+          64
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(61, 65, 51)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 390
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "390-folder",
+      "paper": {
+        "box": [
+          0,
+          0,
+          390,
+          651
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 390
+      },
+      "handdrawn": {
+        "box": [
+          0,
+          0,
+          390,
+          651
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 390
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "390-home",
+      "paper": {
+        "box": [
+          14,
+          17,
+          347,
+          269.984375
+        ],
+        "background": "linear-gradient(115deg, rgb(251, 242, 238) 0%, rgb(255, 250, 245) 58%, rgb(248, 247, 241) 100%)",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 390
+      },
+      "handdrawn": {
+        "box": [
+          14,
+          17,
+          347,
+          269.984375
+        ],
+        "background": "linear-gradient(108deg, rgba(75, 102, 54, 0.16), rgba(255, 253, 246, 0.35) 54%, rgba(255, 253, 246, 0.72)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.1) 5px 6px 0px 0px, rgba(43, 45, 36, 0.05) 0px 12px 30px 0px",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 390
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "320-ledger",
+      "paper": {
+        "box": [
+          14,
+          135.59375,
+          277,
+          274
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 320
+      },
+      "handdrawn": {
+        "box": [
+          14,
+          135.59375,
+          277,
+          274
+        ],
+        "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.1) 2px 3px 0px 0px, rgba(43, 45, 36, 0.06) 0px 2px 8px 0px",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 320
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "320-favorite",
+      "paper": {
+        "box": [
+          20,
+          141.59375,
+          265,
+          64
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(75, 85, 99)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 320
+      },
+      "handdrawn": {
+        "box": [
+          20,
+          141.59375,
+          265,
+          64
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(61, 65, 51)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 320
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "320-folder",
+      "paper": {
+        "box": [
+          0,
+          0,
+          320,
+          654
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 320
+      },
+      "handdrawn": {
+        "box": [
+          0,
+          0,
+          320,
+          654
+        ],
+        "background": "none",
+        "borderImage": "none",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 320
+      },
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "320-home",
+      "paper": {
+        "box": [
+          14,
+          17,
+          277,
+          339.984375
+        ],
+        "background": "linear-gradient(115deg, rgb(251, 242, 238) 0%, rgb(255, 250, 245) 58%, rgb(248, 247, 241) 100%)",
+        "borderImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "shadow": "none",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 320
+      },
+      "handdrawn": {
+        "box": [
+          14,
+          17,
+          277,
+          339.984375
+        ],
+        "background": "linear-gradient(108deg, rgba(75, 102, 54, 0.16), rgba(255, 253, 246, 0.35) 54%, rgba(255, 253, 246, 0.72)), url(\"http://127.0.0.1:49681/art/handdrawn-v1/textures/paper-ivory.webp\")",
+        "borderImage": "url(\"http://127.0.0.1:49681/art/handdrawn-v1/decor/pencil-frame.webp\")",
+        "color": "rgb(35, 36, 29)",
+        "shadow": "rgba(43, 45, 36, 0.1) 5px 6px 0px 0px, rgba(43, 45, 36, 0.05) 0px 12px 30px 0px",
+        "overflowX": false,
+        "backdropOverflowX": false,
+        "backdropOverflowY": false,
+        "viewport": 320
       },
       "delta": [
         0,

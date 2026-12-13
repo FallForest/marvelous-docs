@@ -1,7 +1,9 @@
-import { ChevronRight, FileText, MessageCircle, PanelLeftClose, Share2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronRight, FileText, Folder, MessageCircle, PanelLeftClose, Share2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import DocumentMenu from '../layout/DocumentMenu'
 import ArtIcon from '../ui/ArtIcon'
+import Popover from '../ui/Popover'
 import type { CollabStatus } from '../../lib/app-types'
 import type { ExportTarget, SaveStatus } from '../../lib/types'
 
@@ -51,6 +53,10 @@ function foldTrail(trail: TopBarProps['trail']): Array<{ id: string | null; titl
   const tail = trail.slice(-2)
   return [{ id: null, title: '' }, ...tail.map((entry) => ({ id: entry.id, title: entry.title }))]
 }
+
+const HOVER_DELAY_MS = 160
+const supportsFineHover = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
 /**
  * Top bar: breadcrumb, save state, live presence, then document actions.
  *
@@ -61,9 +67,8 @@ function foldTrail(trail: TopBarProps['trail']): Array<{ id: string | null; titl
  * unavailable; they do not exist there at all. What remains is what does work
  * everywhere: the sidebar toggle, the path, and the page title.
  *
- * 外观 is not here any more. It is a browser-wide preference, so it belongs beside
- * the account in the sidebar, and having it on a document bar implied it was a
- * document setting.
+ * 外观 lives in 设置 (Settings): it is a browser-wide preference rather than
+ * a document setting or a separate sidebar popover.
  *
  * The two document actions that stay on the bar are the two a writer reaches for
  * mid-sentence — 评论 and 共享 — with 评论 next to 共享 as the audit asks. Everything
@@ -71,6 +76,40 @@ function foldTrail(trail: TopBarProps['trail']): Array<{ id: string | null; titl
  * viewport no longer has to shrink five icons to fit: it renders three controls.
  */
 export default function TopBar(props: TopBarProps) {
+  const [trailOpen, setTrailOpen] = useState(false)
+  const [presenceOpen, setPresenceOpen] = useState(false)
+  const trailTimer = useRef<number | null>(null)
+  const presenceTimer = useRef<number | null>(null)
+  const hiddenTrail = props.trail.length > 3 ? props.trail.slice(0, -2) : []
+
+  useEffect(() => () => {
+    if (trailTimer.current !== null) window.clearTimeout(trailTimer.current)
+    if (presenceTimer.current !== null) window.clearTimeout(presenceTimer.current)
+  }, [])
+
+  const openTrailMenu = () => {
+    if (!supportsFineHover()) return
+    if (trailTimer.current !== null) window.clearTimeout(trailTimer.current)
+    setTrailOpen(true)
+  }
+  const closeTrailMenuSoon = () => {
+    if (!supportsFineHover()) return
+    if (trailTimer.current !== null) window.clearTimeout(trailTimer.current)
+    trailTimer.current = window.setTimeout(() => { setTrailOpen(false); trailTimer.current = null }, HOVER_DELAY_MS)
+  }
+  const openPresenceMenu = () => {
+    if (!supportsFineHover()) return
+    if (presenceTimer.current !== null) window.clearTimeout(presenceTimer.current)
+    setPresenceOpen(true)
+  }
+  const closePresenceMenuSoon = () => {
+    if (!supportsFineHover()) return
+    if (presenceTimer.current !== null) window.clearTimeout(presenceTimer.current)
+    presenceTimer.current = window.setTimeout(() => { setPresenceOpen(false); presenceTimer.current = null }, HOVER_DELAY_MS)
+  }
+
+  const collabLabel = props.collabStatus === 'connected' ? '实时协作已连接' : props.collabStatus === 'connecting' ? '实时协作连接中' : '实时协作已断开'
+
   return <header className="topbar">
     {!props.sidebarOpen && <button type="button" className="icon-btn" aria-label="展开侧边栏" title="展开侧边栏" onClick={props.onOpenSidebar}><PanelLeftClose size={17} /></button>}
     <div className="breadcrumbs">
@@ -84,7 +123,34 @@ export default function TopBar(props: TopBarProps) {
       {foldTrail(props.trail).map((crumb, index) => <span key={crumb.id ?? 'gap-' + index} className="crumb-branch">
         {crumb.id
           ? <button type="button" className="crumb-link" onClick={() => props.onOpenTrail(crumb.id!)}>{crumb.title}</button>
-          : <span className="crumb-link is-folded" aria-hidden="true">…</span>}
+          : <span className="crumb-fold-anchor" onMouseEnter={openTrailMenu} onMouseLeave={closeTrailMenuSoon}>
+            <button
+              type="button"
+              className="crumb-link is-folded"
+              aria-label="展开上级目录"
+              title="查看隐藏的上级目录"
+              aria-haspopup="menu"
+              aria-expanded={trailOpen}
+              onClick={() => setTrailOpen((open) => !open)}
+            >…</button>
+            <Popover
+              open={trailOpen && hiddenTrail.length > 0}
+              onClose={() => setTrailOpen(false)}
+              label="上级目录"
+              align="left"
+              className="crumb-fold-menu"
+              onMouseEnter={openTrailMenu}
+              onMouseLeave={closeTrailMenuSoon}
+            >
+              {hiddenTrail.map((folder) => <button
+                key={folder.id}
+                type="button"
+                role="menuitem"
+                className="menu-item"
+                onClick={() => { setTrailOpen(false); props.onOpenTrail(folder.id) }}
+              ><ArtIcon name="folder" fallback={<Folder size={14} aria-hidden="true" />} /><span>{folder.title || '未命名文件夹'}</span></button>)}
+            </Popover>
+          </span>}
         <ChevronRight size={13} className="crumb-sep" />
       </span>)}
       <strong><span className="theme-decoration crumb-title-art" aria-hidden="true"><ArtIcon name={props.hasDocument ? 'document' : 'folder'} fallback={<FileText size={17} />} /></span><span className="crumb-title-copy">{props.title}</span></strong>
@@ -100,23 +166,59 @@ export default function TopBar(props: TopBarProps) {
           <span className="save-dot" />{props.saveStatus === 'saving' ? '保存中…' : props.saveStatus === 'error' ? '保存失败' : '已保存'}
         </span>
         <span className="top-divider" aria-hidden="true" />
-        <div className="collaborators sketch-frame" role="group" aria-label="在线成员">
-          <div className="presence-stack">
-            <div className="mini-avatar green" title="你"><span className="presence-letter">{props.userInitial}</span></div>
-            {props.collaborators.slice(0, 3).map((person, index) => <div
-              key={person.clientId}
-              className="mini-avatar presence-enter"
-              title={person.name}
-              // Arriving collaborators pop in one step apart; a stable key means
-              // only the new avatar animates, not the whole stack.
-              style={{ background: person.color + '24', color: person.color, '--i': index } as CSSProperties}
-            ><span className="presence-letter">{person.name[0]?.toUpperCase()}</span></div>)}
-            {props.collaborators.length > 3 && <span className="presence-more">{'+' + (props.collaborators.length - 3)}</span>}
-          </div>
-          <span className={'connection-dot ' + props.collabStatus} aria-hidden="true" />
-          <span className="visually-hidden" role="status" aria-live="polite">
-            {props.collabStatus === 'connected' ? '实时协作已连接' : props.collabStatus === 'connecting' ? '实时协作连接中' : '实时协作已断开'}
-          </span>
+        <div
+          className="collaborators-anchor"
+          onMouseEnter={openPresenceMenu}
+          onMouseLeave={closePresenceMenuSoon}
+        >
+          <button
+            type="button"
+            className="collaborators sketch-frame"
+            aria-label={'在线成员（' + (props.collaborators.length + 1) + ' 人）'}
+            aria-haspopup="menu"
+            aria-expanded={presenceOpen}
+            onClick={() => setPresenceOpen((open) => !open)}
+          >
+            <div className="presence-stack">
+              <div className="mini-avatar green" title="你"><span className="presence-letter">{props.userInitial}</span></div>
+              {props.collaborators.slice(0, 3).map((person, index) => <div
+                key={person.clientId}
+                className="mini-avatar presence-enter"
+                title={person.name}
+                style={{ background: person.color + '24', color: person.color, '--i': index } as CSSProperties}
+              ><span className="presence-letter">{person.name[0]?.toUpperCase()}</span></div>)}
+              {props.collaborators.length > 3 && <span className="presence-more">{'+' + (props.collaborators.length - 3)}</span>}
+            </div>
+            <span className={'connection-dot ' + props.collabStatus} aria-hidden="true" />
+            <span className="visually-hidden" role="status" aria-live="polite">{collabLabel}</span>
+          </button>
+          <Popover
+            open={presenceOpen}
+            onClose={() => setPresenceOpen(false)}
+            label="在线成员列表"
+            align="right"
+            className="presence-popover"
+            onMouseEnter={openPresenceMenu}
+            onMouseLeave={closePresenceMenuSoon}
+          >
+            <div className="presence-popover-status">
+              <span className={'connection-dot ' + props.collabStatus} aria-hidden="true" />
+              <span>{collabLabel}</span>
+              <small>{props.collaborators.length + 1} 人在线</small>
+            </div>
+            <div className="presence-popover-list" role="group" aria-label="协作者">
+              <div className="presence-popover-row">
+                <div className="mini-avatar green"><span className="presence-letter">{props.userInitial}</span></div>
+                <span>你（当前窗口）</span>
+              </div>
+              {props.collaborators.map((person) => <div key={person.clientId} className="presence-popover-row">
+                <div className="mini-avatar" style={{ background: person.color + '24', color: person.color }}>
+                  <span className="presence-letter">{person.name[0]?.toUpperCase()}</span>
+                </div>
+                <span>{person.name}</span>
+              </div>)}
+            </div>
+          </Popover>
         </div>
         <span className="top-divider" aria-hidden="true" />
         {/*

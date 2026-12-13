@@ -17,7 +17,7 @@
 :root{color:var(--text);background:var(--surface-muted)}
 body{color:var(--text);-webkit-font-smoothing:antialiased}
 ::selection{background:var(--accent-soft);color:var(--accent-strong)}
-button,[role="menuitem"],[role="button"],[role="tab"],a,.home-card,.search-hit,.folder-item,.tree-doc,.nav-row,.action-row,.share-btn{cursor:pointer}
+button,[role="menuitem"],[role="button"],[role="tab"],a,.home-row-main,.search-hit,.folder-item,.tree-doc,.nav-row,.action-row,.share-btn{cursor:pointer}
 
 /* paragraphs keep a readable rhythm */
 .tiptap-content{line-height:1.7}
@@ -402,7 +402,7 @@ button.icon-btn:disabled,button.tiny-btn:disabled,button.tool-btn:disabled,butto
 .tree-entry.selected .tree-doc{color:var(--text)}
 
 /* ── 11. interactive rows ──────────────────────────────────────── */
-.nav-row,.action-row,.tree-doc,.tree-folder,.home-card,.search-hit,.folder-item,.share-btn,.secondary-btn,.icon-btn,.tiny-btn,.tool-btn{
+.nav-row,.action-row,.tree-doc,.tree-folder,.home-row-main,.search-hit,.folder-item,.share-btn,.secondary-btn,.icon-btn,.tiny-btn,.tool-btn{
   transition:var(--transition-colors);
 }
 .nav-row:hover,.action-row:hover,.tree-folder:hover,.tree-doc:hover{background:var(--surface-sunken);color:var(--text)}

@@ -20,6 +20,10 @@ const EXPECTED_ROUTES = [
   'GET /api/v1/system/update-check',
   'POST /api/v1/system/update',
   'GET /api/v1/system/update-status',
+  'GET /api/v1/system/ai-providers',
+  'POST /api/v1/system/ai-providers/:kind/models',
+  'PUT /api/v1/system/ai-providers/:kind',
+  'DELETE /api/v1/system/ai-providers/:kind',
   'POST /api/v1/auth/login',
   'POST /api/v1/auth/accept-invite',
   'GET /api/v1/me',
@@ -62,6 +66,7 @@ const EXPECTED_ROUTES = [
   'GET /api/v1/workspace/stats',
   'GET /api/v1/templates',
   'POST /api/v1/markdown/convert',
+  'POST /api/v1/markdown/render-html',
 ]
 
 async function buildApp() {

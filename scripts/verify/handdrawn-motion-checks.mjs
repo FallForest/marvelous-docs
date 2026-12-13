@@ -79,13 +79,11 @@ export async function verifyMotion({evaluate,send,sessionId,key,scene,setViewpor
         await evaluate(`document.documentElement.dataset.theme=${JSON.stringify(theme)}`)
         const star=await evaluate(`(()=>{const node=document.querySelector('.document-list-star'),art=node.querySelector('.art-icon'),img=art.querySelector('img'),row=node.closest('button');const box=n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};return {node:box(node),art:box(art),image:box(img),row:box(row),visible:getComputedStyle(node).display!=='none',fallback:getComputedStyle(art.querySelector('.art-icon-fallback')).display}})()`)
         layout.push({kind:'favorite-star',width,height,theme,...star})
-        if(width>560) {
-          check(star.visible,'favorite star visible on desktop/tablet',{width,theme,star})
-          check(Math.abs(star.art.width-18)<.1&&Math.abs(star.art.height-18)<.1,'favorite artwork has its 18px slot',{width,theme,star})
-          check(Math.abs(star.node.x+star.node.width/2-star.art.x-star.art.width/2)<.1&&Math.abs(star.node.y+star.node.height/2-star.art.y-star.art.height/2)<.1,'favorite artwork centered in slot',{width,theme,star})
-          check(Math.abs(star.node.y+star.node.height/2-star.row.y-star.row.height/2)<.1,'favorite slot centered in row',{width,theme,star})
-          if(theme==='paper')check(star.fallback!=='none','paper theme keeps star fallback',{width,theme,star})
-        } else check(!star.visible,'phone favorite slot follows shared compact layout',{width,theme,star})
+        check(star.visible,'favorite star visible across desktop, tablet, and phone',{width,theme,star})
+        check(Math.abs(star.art.width-18)<.1&&Math.abs(star.art.height-18)<.1,'favorite artwork has its 18px slot',{width,theme,star})
+        check(Math.abs(star.node.x+star.node.width/2-star.art.x-star.art.width/2)<.1&&Math.abs(star.node.y+star.node.height/2-star.art.y-star.art.height/2)<.1,'favorite artwork centered in slot',{width,theme,star})
+        check(Math.abs(star.node.y+star.node.height/2-star.row.y-star.row.height/2)<.1,'favorite slot centered in row',{width,theme,star})
+        if(theme==='paper')check(star.fallback!=='none','paper theme keeps star fallback',{width,theme,star})
         await screenshot((width===390?'phone':width===800?'tablet':'desktop')+'-document-list-'+theme)
       }
       await scene('history')

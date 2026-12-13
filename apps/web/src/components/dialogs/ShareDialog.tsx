@@ -4,6 +4,7 @@ import { usePresence } from '../../hooks/usePresence'
 import type { DocumentPermission, ShareLinkPermission, WorkspaceMember } from '../../lib/types'
 import type { ShareLink } from '../../lib/endpoints'
 import Select from '../ui/Select'
+import ArtIcon from '../ui/ArtIcon'
 
 type ShareDialogProps = {
   title: string
@@ -58,7 +59,7 @@ export default function ShareDialog({ title, members, permissions, restricted, b
       aria-labelledby="share-title"
       onAnimationEnd={onAnimationEnd}
     >
-      <header><div><div className="invite-icon"><Share2 size={17} /></div><h2 id="share-title">共享文档</h2><p>{title}</p></div><button className="icon-btn" aria-label="关闭共享设置" title="关闭" onClick={requestClose}><X size={17} /></button></header>
+      <header><div><div className="invite-icon"><ArtIcon name="share" fallback={<Share2 size={17} />} /></div><h2 id="share-title">共享文档</h2><p>{title}</p></div><button className="icon-btn" aria-label="关闭共享设置" title="关闭" onClick={requestClose}><X size={17} /></button></header>
       {loadError && <div className="share-load-error" role="alert"><p>{loadError}</p><button type="button" className="secondary-btn" disabled={busy} onClick={onRetry}>重新加载共享设置</button></div>}
       <label className="share-restriction"><span><b>仅指定成员可访问</b><small>{restricted ? '指定成员、拥有上级文件夹权限的成员和管理员可访问' : '未单独设置权限的工作区成员可编辑；上级文件夹限制仍然适用'}</small></span><input type="checkbox" checked={restricted} disabled={disabled} onChange={(event) => onRestrictedChange(event.target.checked)} /></label>
       <div className="share-link-section">

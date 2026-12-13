@@ -51,7 +51,7 @@ export type Theme = {
  */
 export const THEMES: Theme[] = [
   { id: 'paper', name: '纸本', hint: '暖白纸面、炭灰墨线', scheme: 'light', swatch: ['#ffffff', '#f7f8fa', '#c0533f'] },
-  { id: 'handdrawn', name: '手绘纸本', hint: '默认：铅笔线条、纸张纹理与手绘图标', scheme: 'light', swatch: ['#fffef9', '#eeeadd', '#526442'] },
+  { id: 'handdrawn', name: '手绘纸本', hint: '默认：铅笔线条、纸张纹理与手绘图标', scheme: 'light', swatch: ['#fffdf6', '#f0e9d6', '#4b6636'] },
 ]
 
 export const DEFAULT_THEME_ID = 'handdrawn'

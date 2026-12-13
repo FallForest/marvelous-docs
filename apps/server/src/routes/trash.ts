@@ -6,9 +6,11 @@ import { requireNode } from '../domain/guards.js'
 import { idParams } from './schemas.js'
 import { config } from '../core/config.js'
 import { purgeExpiredTrash } from '../lib/trash.js'
-import { evictRoom } from '../collaboration/rooms.js'
+import { evictRoom, withRoomMutation } from '../collaboration/rooms.js'
 import type { AuthRequest } from '../core/types.js'
 import type { RouteDeps } from './deps.js'
+
+const TRASH_SAVE_WAIT_MS = 5000
 
 /**
  * Trash lifecycle: soft delete (with descendants), restore, permanent delete,
@@ -64,20 +66,37 @@ export function registerTrashRoutes(app: FastifyInstance, deps: RouteDeps) {
     if (!params) return fail(reply, 400, 'INVALID_ID', 'Document id must be a UUID.')
     if (!await requireNode(auth, reply, params.id, 'owner')) return
 
-    const removed = await pool.query(`WITH RECURSIVE subtree AS (
-        SELECT id FROM documents WHERE id=$1 AND workspace_id=$3
-        UNION ALL SELECT d.id FROM documents d JOIN subtree s ON d.parent_id=s.id
-      ) UPDATE documents SET deleted_at=now(),updated_at=now(),updated_by=$2
-        WHERE id IN (SELECT id FROM subtree) AND deleted_at IS NULL`, [params.id, auth.user.sub, auth.user.workspaceId])
+    // Soft deletion is recoverable. Save edits the collaboration room has
+    // received, then change visibility and evict it in the same per-doc queue.
+    // Bound only the new pre-delete wait: an expired callback must not trash
+    // the document later. Do not time out once the DELETE operation has begun.
+    let expired = false
+    let trashStarted = false
+    let timer: NodeJS.Timeout | undefined
+    const deadline = new Promise<null>(resolve => {
+      timer = setTimeout(() => { expired = true; resolve(null) }, TRASH_SAVE_WAIT_MS)
+    })
+    const change = withRoomMutation(params.id, async () => {
+      if (expired) return null
+      trashStarted = true
+      clearTimeout(timer)
+      const result = await pool.query(`WITH RECURSIVE subtree AS (
+          SELECT id FROM documents WHERE id=$1 AND workspace_id=$3
+          UNION ALL SELECT d.id FROM documents d JOIN subtree s ON d.parent_id=s.id
+        ) UPDATE documents SET deleted_at=now(),updated_at=now(),updated_by=$2
+          WHERE id IN (SELECT id FROM subtree) AND deleted_at IS NULL`, [params.id, auth.user.sub, auth.user.workspaceId])
+      evictRoom(params.id)
+      return result
+    })
+    let removed: Awaited<typeof change>
+    try { removed = await Promise.race([change, deadline]) }
+    catch (error) {
+      if (trashStarted) throw error
+      app.log.warn({ err: error, documentId: params.id }, 'Could not save pending edits before trash')
+      removed = null
+    } finally { clearTimeout(timer) }
+    if (!removed) return fail(reply, 503, 'SAVE_NOT_READY', 'The latest edits could not be saved in time. The document was not moved to trash. Wait and try again.')
     if (removed.rowCount) await recordActivity(params.id, auth.user.sub, 'trash', app.log, { affectedCount: removed.rowCount })
-    /*
-     * A trashed document is gone from every read path, so a tab still attached to
-     * it is editing something the rest of the workspace can no longer see. Only
-     * permanent deletion, emptying the bin, and the retention sweep used to evict
-     * the room; a plain delete left the socket alive and its debounced save kept
-     * writing into a row nobody could open.
-     */
-    evictRoom(params.id)
     return { ok: true }
   })
 
@@ -110,11 +129,27 @@ export function registerTrashRoutes(app: FastifyInstance, deps: RouteDeps) {
     const params = parse(idParams, request.params)
     if (!params) return fail(reply, 400, 'INVALID_ID', 'Document id must be a UUID.')
 
-    const owner = await pool.query(`SELECT 1 FROM documents d
-      JOIN memberships m ON m.workspace_id=d.workspace_id AND m.user_id=$2
-      LEFT JOIN document_acl a ON a.document_id=d.id AND a.user_id=$2
-      WHERE d.id=$1 AND (m.role='admin' OR a.role='owner' OR d.created_by=$2)`, [params.id, auth.user.sub])
-    if (!owner.rowCount) return fail(reply, 404, 'NOT_FOUND', 'Document was not found.')
+    /*
+     * Purge is the one irreversible document operation, so its authorization runs
+     * through the same resolver as every other route. It used to be a hand-written
+     * query over `created_by` and one direct `document_acl` row, which never
+     * consulted the ancestor chain: a member kept out of a restricted folder could
+     * still destroy a document inside it, and a second definition of "owner" had
+     * to be kept in step by hand.
+     *
+     * The ceiling is `owner`, matching the delete-to-bin route above: purging is
+     * strictly more destructive than trashing, so it can never need less. What
+     * purge must not do is answer the request before it knows the row exists and
+     * the caller may reach it — and it now cannot, because a 404 is decided from
+     * the access row rather than from an empty DELETE.
+     *
+     * `includeDeleted` because a trashed row is invisible to the default read.
+     */
+    const access = await getDocumentAccess(auth.user, params.id, { includeDeleted: true })
+    if (!access || !access.row.deleted_at) return fail(reply, 404, 'NOT_FOUND', 'Document was not found.')
+    if (ROLE_LEVEL[access.role]! < ROLE_LEVEL.owner!) {
+      return fail(reply, 403, 'FORBIDDEN', 'You do not have permission for this operation.')
+    }
 
     const removed = await pool.query<{ id: string }>(`WITH RECURSIVE subtree AS (
         SELECT id FROM documents WHERE id=$1

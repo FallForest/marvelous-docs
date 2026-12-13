@@ -11,6 +11,36 @@ export const EXPORT_MIME: Record<'markdown' | 'html' | 'json', { ext: string; ty
   json: { ext: 'json', type: 'application/json' },
 }
 
+export type PreparedHtml = { html: string; fallback: boolean }
+
+/**
+ * The renderer's structural shape. `renderVisualExportHtml` resolves to this
+ * module's own `PreparedHtml`, so the injection needs no UI type import.
+ */
+export interface VisualExportModule {
+  renderVisualExportHtml: (source: string) => Promise<PreparedHtml>
+}
+
+/**
+ * Replaces valid `ai-visual` fences with portable snapshots before a server HTML
+ * export leaves the app. The check is cheap and exact: an ordinary document
+ * pays one string search and no dynamic import or download.
+ */
+export async function prepareExportHtml(
+  html: string,
+  loadVisualExport: () => Promise<VisualExportModule>,
+): Promise<PreparedHtml> {
+  if (!html.includes('class="language-ai-visual"')) return { html, fallback: false }
+  try {
+    const { renderVisualExportHtml } = await loadVisualExport()
+    return await renderVisualExportHtml(html)
+  } catch {
+    // Rendering is an enhancement, not a new failure mode: keep the server's
+    // original HTML if the browser cannot run the visual renderer.
+    return { html, fallback: true }
+  }
+}
+
 export function downloadTextFile(filename: string, content: string, mime: string) {
   const blob = new Blob([content], { type: mime })
   const url = URL.createObjectURL(blob)
@@ -21,6 +51,19 @@ export function downloadTextFile(filename: string, content: string, mime: string
   link.click()
   link.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Waits for printable images, but never blocks the print dialog for long. */
+async function settleImages(doc: Document, timeout: number): Promise<void> {
+  const pending = Array.from(doc.images).filter((image) => !image.complete)
+  if (!pending.length) return
+  await Promise.race([
+    Promise.all(pending.map((image) => new Promise<void>((resolve) => {
+      image.addEventListener('load', () => resolve(), { once: true })
+      image.addEventListener('error', () => resolve(), { once: true })
+    }))),
+    new Promise<void>((resolve) => window.setTimeout(resolve, timeout)),
+  ])
 }
 
 export function printHtmlDocument(html: string) {
@@ -50,7 +93,9 @@ export function printHtmlDocument(html: string) {
     fallback()
     return
   }
-  window.setTimeout(() => {
+  window.setTimeout(async () => {
+    // Embedded snapshots are data URLs, but decoding still races the dialog.
+    await settleImages(frameDocument, 1500)
     try {
       frame.contentWindow?.focus()
       frame.contentWindow?.print()

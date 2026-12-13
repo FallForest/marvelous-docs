@@ -16,10 +16,13 @@ ENV VITE_API_URL=$VITE_API_URL \
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/server/package.json apps/server/package.json
 COPY apps/web/package.json apps/web/package.json
+COPY packages/cli/package.json packages/cli/package.json
+COPY packages/document-math/package.json packages/document-math/package.json
 RUN pnpm install --frozen-lockfile --filter @marvelous-docs/web...
 COPY apps/web/tsconfig.json apps/web/index.html apps/web/vite.config.ts apps/web/
 COPY apps/web/public apps/web/public
 COPY apps/web/src apps/web/src
+COPY packages/document-math packages/document-math
 RUN pnpm --filter @marvelous-docs/web build
 
 FROM nginx:1.27-alpine

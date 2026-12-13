@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Dialog } from '../ui/Dialog'
 import { api } from '../../lib/endpoints'
-import { discardDraft, draftText, isBlankDraft, readDraft, sameDraftContent } from '../../lib/local-drafts'
+import { discardDraft, draftText, isBlankDraft, readDraft, sameDraftContent, type LocalDraft } from '../../lib/local-drafts'
 import type { Doc } from '../../lib/types'
 
 /** Documents already offered once in this page session, so it cannot nag. */
@@ -10,7 +10,7 @@ const offered = new Set<string>()
 /** A short plain-text preview, so the dialog shows what it is about to insert. */
 function preview(body: Record<string, unknown>, limit = 140): string {
   const text = draftText(body).replace(/\s+/g, ' ').trim()
-  if (!text) return '（正文没有文字，但有图片或表格）'
+  if (!text) return '（这份草稿包含非文字内容，如图片、表格或公式）'
   return text.length > limit ? text.slice(0, limit) + '…' : text
 }
 
@@ -21,8 +21,8 @@ function preview(body: Record<string, unknown>, limit = 140): string {
  * on ordinary work is worse than no prompt at all: the writer learns to dismiss
  * it, and then dismisses the one that mattered. A copy is only offered when
  *
- *   - it holds something (not the blank body an editor mounts with),
- *   - its words are not already in the cloud copy (so a save that simply had not
+ *   - it holds something or was intentionally cleared after the first sync,
+ *   - the cloud copy does not already contain the same edit (so a save that had not
  *     been acknowledged yet is not treated as lost work), and
  *   - it has not already been offered in this page session.
  *
@@ -40,7 +40,7 @@ export default function DraftRecovery({ doc, token, userId, onRestore, onRecover
   onRecovered: (doc: Doc) => void
   notify: (message: string) => void
 }) {
-  const [draft, setDraft] = useState<{ body: Record<string, unknown>; savedAt?: string } | null>(null)
+  const [draft, setDraft] = useState<LocalDraft | null>(null)
   const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState<'restore' | 'copy' | null>(null)
@@ -69,10 +69,10 @@ export default function DraftRecovery({ doc, token, userId, onRestore, onRecover
      * replaces.
      *
      *   - nothing in it (the blank body an editor mounts with), or
-     *   - the cloud already holds these words, so it was saved and the copy is
+     *   - the cloud already holds this edit, so it was saved and the copy is
      *     only an unacknowledged acknowledgement away from being deleted.
      */
-    if (isBlankDraft(copy.body) || sameDraftContent(doc.content.doc, copy.body)) {
+    if ((!copy.intentionalBlank && isBlankDraft(copy.body)) || sameDraftContent(doc.content.doc, copy.body)) {
       discardDraft(localStorage, doc.id)
       return
     }
@@ -144,7 +144,7 @@ export default function DraftRecovery({ doc, token, userId, onRestore, onRecover
 
   return <Dialog
     title="发现未保存的本地草稿"
-    description="上次编辑留下了这份副本，里面的文字云端还没有。"
+    description="这份本地副本包含尚未同步的更改，可能涉及文字、格式或链接。"
     confirmLabel="写回这篇文档"
     cancelLabel="稍后处理"
     busy={busy !== null}
@@ -152,7 +152,7 @@ export default function DraftRecovery({ doc, token, userId, onRestore, onRecover
     onConfirm={restoreHere}
   >
     <div className="draft-card">
-      <p className="draft-preview">{preview(copy.body)}</p>
+      <p className="draft-preview">{copy.intentionalBlank ? '（上次编辑清空了正文）' : preview(copy.body)}</p>
       <p className="draft-meta">
         <span>{copy.savedAt ? '保存于 ' + new Date(copy.savedAt).toLocaleString('zh-CN') : '旧版本留下的副本'}</span>
         <span aria-hidden="true">·</span>

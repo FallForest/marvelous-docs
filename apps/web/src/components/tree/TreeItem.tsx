@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, FileText, Folder, MoreHorizontal } from 'lucide-react'
+import { ChevronRight, Copy, FileText, Folder, FolderInput, MoreHorizontal, Star, Trash2 } from 'lucide-react'
 import Popover from '../ui/Popover'
 import ArtIcon from '../ui/ArtIcon'
 import DocumentCreatedTime from '../ui/DocumentCreatedTime'
@@ -181,7 +181,16 @@ export default function TreeItem(props: TreeItemProps) {
         <ArtIcon name={isFolder ? 'folder' : 'document'} fallback={isFolder ? <Folder size={14} /> : <FileText size={14} />} />
         <span className={'tree-label' + (createdTime ? ' has-created-time' : '')}>{createdTime ? <><span className="tree-title">{title}</span><DocumentCreatedTime doc={node.doc} /></> : title}</span>
       </button>
-      {!selecting && <div className="tree-menu-anchor">
+      {!selecting && <div className={'tree-menu-anchor' + (favoriteIds.has(node.doc.id) ? ' has-favorite' : '')}>
+        <button
+          type="button"
+          className={'tree-fav-btn' + (favoriteIds.has(node.doc.id) ? ' is-favorited' : '')}
+          tabIndex={-1}
+          aria-label={favoriteIds.has(node.doc.id) ? '取消收藏 ' + title : '收藏 ' + title}
+          title={favoriteIds.has(node.doc.id) ? '取消收藏' : '收藏'}
+          aria-pressed={favoriteIds.has(node.doc.id)}
+          onClick={(event) => { event.stopPropagation(); onAction('favorite', node.doc) }}
+        ><ArtIcon name="favorite-star" fallback={<Star size={13} />} /></button>
         <button
           type="button"
           className="tree-more"
@@ -194,10 +203,10 @@ export default function TreeItem(props: TreeItemProps) {
         ><MoreHorizontal size={14} /></button>
         <Popover open={menuOpen} onClose={() => setMenuOpen(false)} label={title + ' 操作'} className="tree-menu">
           <button type="button" role="menuitem" className="menu-item" onClick={() => run('rename')}>重命名</button>
-          {!isFolder && <button type="button" role="menuitem" className="menu-item" onClick={() => run('duplicate')}>创建副本</button>}
-          <button type="button" role="menuitem" className="menu-item" onClick={() => run('favorite')}>{favoriteIds.has(node.doc.id) ? '取消收藏' : '收藏'}</button>
-          <button type="button" role="menuitem" className="menu-item" onClick={() => run('move')}>移动到…</button>
-          <button type="button" role="menuitem" className="menu-item menu-item-danger" onClick={() => run('delete')}>移到回收站</button>
+          {!isFolder && <button type="button" role="menuitem" className="menu-item" onClick={() => run('duplicate')}><ArtIcon name="copy" fallback={<Copy size={14} />} /><span>创建副本</span></button>}
+          <button type="button" role="menuitem" className="menu-item" onClick={() => run('favorite')}><ArtIcon name="favorite-star" fallback={<Star size={14} />} /><span>{favoriteIds.has(node.doc.id) ? '取消收藏' : '收藏'}</span></button>
+          <button type="button" role="menuitem" className="menu-item" onClick={() => run('move')}><ArtIcon name="move" fallback={<FolderInput size={14} />} /><span>移动到…</span></button>
+          <button type="button" role="menuitem" className="menu-item menu-item-danger" onClick={() => run('delete')}><ArtIcon name="trash" fallback={<Trash2 size={14} />} /><span>移到回收站</span></button>
         </Popover>
       </div>}
     </div>

@@ -49,7 +49,7 @@ export function isComposingEvent(event: CompositionLikeEvent): boolean {
  */
 export function compositionGuard() {
   let composing = false
-  let endedAt = 0
+  let endedAt: number | undefined
 
   return {
     start() {
@@ -62,7 +62,7 @@ export function compositionGuard() {
     /** The composition is over, but a confirm key may still be in flight. */
     isSettling() {
       const now = typeof performance === 'undefined' ? Date.now() : performance.now()
-      return now - endedAt < COMPOSITION_GRACE
+      return !composing && endedAt !== undefined && now - endedAt < COMPOSITION_GRACE
     },
     /**
      * True when the handler must stand down.

@@ -1,0 +1,93 @@
+/* AI image mask dialog: shell, header, stage, controls */
+
+.ai-image-mask-dialog {
+  width: min(900px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  inset: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+}
+
+.ai-image-mask-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.ai-image-mask-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ai-image-mask-stage {
+  position: relative;
+  margin: auto;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.ai-image-mask-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ai-image-mask-canvas,
+.ai-image-mask-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ai-image-mask-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ai-image-mask-dialog button {
+  padding: 8px 12px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.ai-image-mask-dialog button:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+}
+
+.ai-image-mask-dialog button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.ai-image-mask-dialog button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ai-image-mask-brush {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.ai-image-mask-brush input {
+  max-width: min(40vw, 160px);
+}

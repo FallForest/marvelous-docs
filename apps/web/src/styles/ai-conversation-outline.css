@@ -1,0 +1,154 @@
+/* AI conversation outline: dock, hover/click popover list, and transcript resume. */
+
+.ai-outline-dock {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 6px 18px 0;
+  position: relative;
+  z-index: 4;
+}
+
+.ai-outline {
+  position: relative;
+}
+
+.ai-outline-list {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  width: min(320px, calc(100vw - 64px));
+  max-height: min(388px, 42dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  animation: motion-rise-in var(--duration-fast) var(--ease-decelerate) backwards;
+}
+
+.ai-outline-list-head {
+  padding: 8px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ai-outline-list ol {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+
+.ai-outline-toggle,
+.ai-transcript-resume {
+  min-height: 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-secondary);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.ai-outline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-outline-ticks {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 10px;
+}
+
+.ai-outline-ticks > i {
+  display: block;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.ai-outline-ticks > i:nth-child(even) {
+  width: 70%;
+}
+
+.ai-outline-entry {
+  min-height: 38px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-wrap: pretty;
+  text-align: start;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: var(--transition-colors);
+}
+
+.ai-outline-entry-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.ai-outline-entry-ordinal {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.ai-outline-toggle:hover,
+.ai-outline-toggle:focus-visible,
+.ai-transcript-resume:hover,
+.ai-transcript-resume:focus-visible,
+.ai-outline-entry:hover,
+.ai-outline-entry:focus-visible {
+  outline: none;
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.ai-outline-entry:focus-visible,
+.ai-outline-toggle:focus-visible,
+.ai-transcript-resume:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent-strong), 0 0 0 3px var(--accent-soft);
+}
+
+.ai-outline-target:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.shared-ai-content > .ai-outline-dock {
+  position: sticky;
+  top: 8px;
+}
+
+.shared-ai-content .ai-outline-target {
+  scroll-margin-top: 54px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-outline-list {
+    animation: none;
+  }
+}

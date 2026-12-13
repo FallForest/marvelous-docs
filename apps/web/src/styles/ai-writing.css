@@ -1,0 +1,418 @@
+/* AI writing dialog — native <dialog> with a full-height reading surface. */
+
+.ai-writing-dialog,
+.ai-writing-dialog * {
+  box-sizing: border-box;
+}
+
+.ai-writing-dialog {
+  width: min(980px, calc(100vw - 32px));
+  height: calc(100vh - 32px);
+  height: calc(100dvh - 32px);
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-modal);
+}
+
+.ai-writing-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.ai-dialog.is-page .ai-dialog-frame.is-writing-split:not(.has-compact-header) {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.ai-dialog-frame.is-writing-split > .ai-rail {
+  display: none;
+}
+
+.ai-writing-dialog.is-side-panel {
+  position: relative;
+  inset: auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--border-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-theme='handdrawn'] .ai-writing-dialog.is-side-panel {
+  border-inline-start-color: var(--border-strong);
+  border-image: none;
+  box-shadow: none;
+  animation: none;
+}
+
+.ai-writing-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--surface);
+}
+
+/* Header / toolbar ------------------------------------------------------- */
+
+.ai-writing-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px clamp(12px, 2.5vw, 20px);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ai-writing-header-actions,
+.ai-writing-history-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-writing-history-tools {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.ai-writing-workspace:not([hidden]) {
+  display: contents;
+}
+
+/* The draft toolbar also carries `.editor-toolbar`, so its button skin and the
+   hand-drawn paint come from editor.css and handdrawn-editor-chrome.css. Only
+   the document row's fixed height and single-line flow are overridden here: a
+   draft is narrow, so this bar wraps instead of scrolling sideways. */
+.ai-writing-dialog .ai-writing-toolbar.editor-toolbar {
+  /* Direct child of .ai-writing-scroll — pins to the top of the scrollport so
+     formatting commands stay reachable in a long draft. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+  padding: 8px clamp(12px, 2.5vw, 20px);
+  overflow: visible;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface-muted);
+}
+
+/* The draft keeps one labelled control, so it needs a width the icon-only
+   .tb-btn does not: the text stays visible while the shared skin and the
+   hand-drawn paint still apply. */
+.ai-writing-dialog .ai-writing-toolbar .tb-btn.ai-writing-toolbar-rewrite {
+  width: auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding-inline: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ai-writing-dialog .ai-writing-toolbar .tb-btn.ai-writing-toolbar-rewrite .art-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+
+.ai-writing-header button,
+.ai-writing-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.ai-writing-header button:hover,
+.ai-writing-actions button:hover {
+  border-color: var(--border-strong);
+}
+
+.ai-writing-header button:focus-visible,
+.ai-writing-actions button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* Scroll region ---------------------------------------------------------- */
+
+.ai-writing-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(12px, 3vw, 24px);
+  background: var(--surface-muted);
+}
+
+.ai-writing-paper {
+  width: min(100%, 790px);
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 28px) clamp(16px, 4vw, 32px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* Title / labels --------------------------------------------------------- */
+
+.ai-writing-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--text-secondary);
+}
+
+.ai-writing-title {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+input.ai-writing-title,
+textarea.ai-writing-title,
+.ai-writing-title input,
+.ai-writing-title textarea {
+  padding: 6px 8px;
+  font: inherit;
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+input.ai-writing-title:focus-visible,
+textarea.ai-writing-title:focus-visible,
+.ai-writing-title input:focus-visible,
+.ai-writing-title textarea:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* Tiptap body ------------------------------------------------------------ */
+
+.ai-writing-body {
+  min-height: 320px;
+  padding: 4px 2px 8px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+/* Never inherit the larger `.paper` padding when the editor carries it. */
+.ai-writing-body.paper {
+  padding: 4px 2px 8px;
+}
+
+.ai-writing-body:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.ai-writing-body > :first-child {
+  margin-top: 0;
+}
+
+/* Content typography, handdrawn tables/quotes/images and the code/visual styles
+   all come from the shared document editor rules; this file only bounds width. */
+.ai-writing-body .tableWrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ai-writing-dialog ::selection {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+/* Notices / status ------------------------------------------------------- */
+
+.ai-writing-notice,
+.ai-writing-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ai-writing-notice {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+/* Actions ---------------------------------------------------------------- */
+
+.ai-writing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 8px;
+  padding: 10px clamp(12px, 2.5vw, 20px);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ai-writing-actions :where(.ai-writing-notice, .ai-writing-status) {
+  margin-right: auto;
+}
+
+/* Scoped above the generic `.ai-writing-actions button` rule so the primary
+   action keeps its accent background and text-on-accent contrast. */
+.ai-writing-actions .ai-writing-save {
+  padding-inline: 14px;
+  font-weight: 600;
+  color: var(--text-on-accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.ai-writing-actions .ai-writing-save:hover {
+  color: var(--text-on-accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.ai-writing-actions .ai-writing-save:focus-visible {
+  outline-color: var(--text);
+}
+
+.ai-writing-actions button:disabled {
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.ai-writing-actions .ai-writing-save:disabled {
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border-color: var(--border);
+}
+
+/* Narrow screens --------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .ai-writing-dialog {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    border-radius: var(--radius-sm);
+  }
+
+  .ai-writing-header {
+    padding: 8px 10px;
+  }
+
+  /* Same padding as the header, at a specificity that still outranks the
+     document toolbar's own fixed padding. */
+  .ai-writing-dialog .ai-writing-toolbar.editor-toolbar {
+    padding: 8px 10px;
+  }
+
+  .ai-writing-header button,
+  .ai-writing-actions button {
+    padding-inline: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .ai-writing-scroll {
+    padding: 8px;
+  }
+
+  .ai-writing-paper {
+    padding: 14px 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  .ai-writing-title {
+    font-size: 1.25rem;
+  }
+
+  input.ai-writing-title,
+  textarea.ai-writing-title,
+  .ai-writing-title input,
+  .ai-writing-title textarea {
+    font-size: 1.25rem;
+  }
+
+  .ai-writing-body,
+  .ai-writing-body.paper {
+    padding: 4px 0 8px;
+    font-size: 0.9375rem;
+  }
+
+  .ai-writing-actions {
+    padding: 8px 10px;
+  }
+
+  .ai-writing-actions button {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ai-writing-actions :where(.ai-writing-notice, .ai-writing-status) {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+}

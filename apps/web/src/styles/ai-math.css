@@ -1,0 +1,150 @@
+/*
+ * Math, shared by an assistant answer and a document.
+ *
+ * KaTeX ships its own metrics and paints with `currentColor`, so this file owns
+ * one thing only: how a formula behaves at the edges of a narrow column.
+ *
+ *   - A display formula is the one block that may legitimately be wider than the
+ *     column (a long matrix, an aligned derivation). It scrolls sideways in its
+ *     own box instead of widening the answer or the page, and the scroll is
+ *     contained so reaching the end does not start scrolling the transcript.
+ *   - An inline formula is a word: it keeps the line box it sits in, so it gets
+ *     no scroll container and no padding of its own.
+ *
+ * The classes are intentionally global rather than scoped to `.ai-markdown`:
+ * the editor's math atoms use the same shared KaTeX markup, so both surfaces
+ * must size a formula identically.
+ *
+ * No colour or duration literal appears here — formulas inherit the surrounding
+ * text colour, and nothing animates.
+ */
+
+.ai-math-display {
+  /* `max-width:100%` keeps the scroll box inside the column; `min-width:0` stops
+     a flex/grid ancestor from letting it push the column wider instead. */
+  max-width: 100%;
+  min-width: 0;
+  margin: 0.75rem 0;
+  /* Horizontal padding, not just overflow, so a formula that starts with a tall
+     delimiter is not sliced by the scrollport edge. */
+  padding: 0.125rem 0.25rem;
+  overflow-x: auto;
+  /* Vertical scrolling would only ever add a dead gutter: a formula's height is
+     fixed, and `hidden` keeps a stray baseline from making one. */
+  overflow-y: hidden;
+  /* The formula scrolls on its own; the gesture must not chain out to the page. */
+  overscroll-behavior-inline: contain;
+}
+
+/* KaTeX centres a display formula with a block child that is exactly the
+   scrollport's width, so an over-wide formula overflows equally on both sides —
+   and the left half is unreachable, because a scroll container cannot scroll to
+   negative coordinates. Sizing that child to its content (but never narrower
+   than the column) makes it start at the left edge once it overflows and stay
+   centred while it fits, through one property rather than a text-align reset. */
+.ai-math-display .katex-display {
+  margin: 0;
+}
+
+.ai-math-display .katex-display > .katex {
+  width: fit-content;
+  min-width: 100%;
+  margin-inline: auto;
+}
+
+.ai-math-inline {
+  /* Explicitly inline: a plugin that ever wrapped the formula in a block would
+     otherwise drop it onto a line of its own. */
+  display: inline;
+  max-width: none;
+  overflow: visible;
+}
+
+/* A wide formula is the one expected horizontal scroll in the transcript, so the
+   box carries the same focus ring as every other scrollable region. */
+.ai-math-display:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+/* ── editor math atom ───────────────────────────────────────────────
+ * The node view adds only interaction around the shared markup above: a
+ * focusable, clickable wrapper in an editable document and a plain one in a
+ * read-only document. It must not change the inline line box, so the inline
+ * variant deliberately declares no display/padding/margin of its own.
+ */
+.math-formula-node {
+  color: inherit;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+}
+
+.math-formula-inline {
+  display: inline;
+  vertical-align: baseline;
+  line-height: inherit;
+  padding: 0;
+  margin: 0;
+}
+
+.math-formula-block {
+  display: block;
+}
+
+.math-formula-node.is-editable {
+  cursor: pointer;
+}
+
+.math-formula-node:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* The selection class is put on the ProseMirror node-view host by the editor;
+   the visible formula is its inner wrapper. */
+.tiptap-content :is(.node-mathInline, .node-mathBlock).ProseMirror-selectednode > .math-formula-node {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* Invalid stored source is shown as escaped text, never as markup. */
+.ai-math-fallback {
+  display: inline;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 0 3px;
+  border-radius: var(--radius-xs);
+  background: var(--danger-soft);
+  color: var(--danger);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.math-formula-block .ai-math-fallback {
+  display: block;
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.6rem;
+}
+
+/* A formula source field is code, and the dialog stays short beside it. */
+.math-formula-field textarea {
+  min-height: 70px;
+  max-height: 34vh;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+[data-theme='handdrawn'] .math-formula-field textarea {
+  border-radius: 6px 9px 5px 8px;
+  background-color: var(--surface-soft);
+}
+
+[data-theme='handdrawn'] .math-formula-field textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

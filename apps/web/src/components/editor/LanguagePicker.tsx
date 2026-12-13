@@ -21,9 +21,11 @@ type Props = {
  * language, in which case it is displayed verbatim and marked as unrecognised
  * instead of leaving the control blank.
  *
- * Motion: the panel is portaled to <body> and re-measured on every scroll, so
- * it enters with the shared .motion-rise animation rather than a transition.
- * When the chosen language changes, the button acknowledges the commit once.
+ * Motion: the panel is portaled out of the clipping code block (to <body>, or
+ * to the surrounding open <dialog> when there is one) and re-measured on every
+ * scroll, so it enters with the shared .motion-rise animation rather than a
+ * transition. When the chosen language changes, the button acknowledges the
+ * commit once.
  */
 export default function LanguagePicker({ value, onChange }: Props) {
   const [open, setOpen] = useState(false)
@@ -42,7 +44,7 @@ export default function LanguagePicker({ value, onChange }: Props) {
   const ackTimer = useRef<number | undefined>(undefined)
   const previousValue = useRef(value)
 
-  // The code block clips its own overflow, so the list is portaled to body and
+  // The code block clips its own overflow, so the list is portaled outside it and
   // positioned from the button's rect, flipping up when there is no room below.
   useLayoutEffect(() => {
     if (!open) { setPanelPos(null); return }
@@ -133,6 +135,16 @@ export default function LanguagePicker({ value, onChange }: Props) {
     }
   }, [open, active, onChange])
 
+  /*
+   * A modal <dialog> paints in the top layer and marks the rest of the
+   * document inert, so a panel portaled to <body> would render under the
+   * backdrop and swallow every click: the options must live inside the open
+   * dialog. Everywhere else the target stays <body>, exactly as before.
+   * Read at render time, and only while the panel is open, at which point the
+   * trigger's root has already mounted.
+   */
+  const portalTarget = (open ? rootRef.current?.closest('dialog[open]') : null) ?? document.body
+
   return <div className="lang-picker" ref={rootRef}>
     <button
       ref={buttonRef}
@@ -161,6 +173,6 @@ export default function LanguagePicker({ value, onChange }: Props) {
         <span>{entry.label}</span>
         {entry.id === canonical && <Check size={13} />}
       </button>)}
-    </div>, document.body)}
+    </div>, portalTarget)}
   </div>
 }

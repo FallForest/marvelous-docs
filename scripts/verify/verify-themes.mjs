@@ -34,7 +34,9 @@ import StarterKit from '@tiptap/starter-kit'
 import Sidebar from './src/components/layout/Sidebar'
 import TopBar from './src/components/layout/TopBar'
 import DocumentPanel from './src/components/panels/DocumentPanel'
+import SettingsPage from './src/pages/SettingsPage'
 import { useTheme } from './src/hooks/useTheme'
+import { DEFAULT_SETTINGS_PREFERENCES } from './src/lib/settings-preferences'
 import './src/styles/index.css'
 
 const noop = () => {}
@@ -55,10 +57,17 @@ function Doc() {
 
 function Harness() {
   const { themeId, setTheme } = useTheme()
-  const [themeOpen, setThemeOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const user = { id: 'u1', email: 'admin@example.com', name: 'Admin', role: 'admin' }
+  const service = {
+    available: false, imageAvailable: false, chatModel: null, chatModels: [],
+    imageModel: null, toolsAvailable: false, toolModel: null, imageEditAvailable: false,
+    limits: { messages: 20, messageChars: 4000, totalChars: 12000 },
+    checked: true, loading: false, error: '',
+  }
   return <div className="app-shell">
     <Sidebar
-      user={{ id: 'u1', email: 'admin@example.com', name: 'Admin', role: 'admin' }}
+      user={user}
       tree={[row('d1', '设计协作计划')]}
       favoriteSet={new Set(['d1'])}
       activeId="d1"
@@ -72,13 +81,10 @@ function Harness() {
       newMenuOpen={false}
       treeExpanded
       /*
-       * Appearance moved here from the top bar: it is a browser-wide preference,
-       * so it belongs beside the account instead of on a document bar that
-       * implied it was a document setting. The verifier follows it, because a
-       * test that keeps looking in the old place would fail on a change that is
-       * working exactly as intended.
+       * Appearance lives exclusively inside Settings -> 通用 -> 外观主题 so
+       * there is one entry point rather than a duplicate sidebar popover.
        */
-      themeId={themeId} themeOpen={themeOpen} onThemeMenu={setThemeOpen} onTheme={setTheme}
+      onSettings={() => setSettingsOpen(true)}
       onClose={noop}
       onSearch={noop}
       onSearchSubmit={noop}
@@ -134,6 +140,23 @@ function Harness() {
         />
       </div>
     </div>
+    {settingsOpen && <SettingsPage
+      initialSection="general"
+      narrow={false}
+      user={user}
+      token=""
+      themeId={themeId}
+      onThemeChange={setTheme}
+      preferences={DEFAULT_SETTINGS_PREFERENCES}
+      onPreferencesChange={noop}
+      service={service}
+      onRefreshService={noop}
+      onClose={() => setSettingsOpen(false)}
+      onOpenAdmin={noop}
+      onOpenArchivedChats={noop}
+      onOpenHelp={noop}
+      onLogout={noop}
+    />}
   </div>
 }
 
@@ -252,27 +275,38 @@ const mounted = await evaluate(`(() => ({
   shell: !!document.querySelector('.app-shell'),
   theme: document.documentElement.getAttribute('data-theme'),
   scheme: getComputedStyle(document.documentElement).colorScheme,
-  trigger: !!document.querySelector('.theme-btn'),
+  duplicateTrigger: !!document.querySelector('.theme-btn'),
+  settingsTrigger: !!document.querySelector('.sidebar .profile-row [aria-label="设置"]'),
 }))()`)
 log('mounted: ' + JSON.stringify(mounted))
 if (!mounted.shell) failures.push('the harness did not render')
 if (mounted.theme !== 'handdrawn') failures.push('the root is not on the hand-drawn default theme: ' + mounted.theme)
-if (!mounted.trigger) failures.push('the topbar has no theme control')
+if (mounted.duplicateTrigger) failures.push('duplicate .theme-btn trigger is still rendered in the shell')
+if (!mounted.settingsTrigger) failures.push('the sidebar profile row has no 设置 control')
 
-/* ---- 1. the picker lists every registered theme ---- */
+/* A full-shell frame: the sidebar labels, tree and editor chrome are reviewed
+   together with the page layers, not only through the theme picker. */
+await evaluate('document.fonts.ready')
+const shotShell = await send('Page.captureScreenshot', { format: 'png' }, sessionId)
+const shellShots = resolve(import.meta.dirname, '../../.tmp/shots')
+await mkdir(shellShots, { recursive: true })
+await writeFile(join(shellShots, 'verify-shell-handdrawn.png'), Buffer.from(shotShell.data, 'base64'))
+
+/* ---- 1. the picker inside Settings lists every registered theme ---- */
 const button = await evaluate(`(() => {
-  const node = document.querySelector('.theme-btn')
+  const node = document.querySelector('.sidebar .profile-row [aria-label="设置"]')
   if (!node) return null
   const rect = node.getBoundingClientRect()
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
 })()`)
-if (!button) failures.push('no theme button to press')
+if (!button) failures.push('no settings button to press')
 else {
   await mouse('mousePressed', button.x, button.y, 'left', 1, 1)
   await mouse('mouseReleased', button.x, button.y, 'left', 0, 1)
   await sleep(320)
   const menu = await evaluate(`(() => {
-    const panel = document.querySelector('.theme-menu')
+    const dialog = document.querySelector('.app-settings-dialog[open]')
+    const panel = dialog?.querySelector('[role="radiogroup"][aria-label="外观主题"]')
     if (!panel) return null
     const rows = Array.from(panel.querySelectorAll('.theme-item')).map((row) => ({
       name: row.querySelector('b')?.textContent,
@@ -284,7 +318,7 @@ else {
     const rect = panel.getBoundingClientRect()
     return { rows, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, vw: innerWidth, vh: innerHeight }
   })()`)
-  if (!menu) failures.push('pressing the theme button did not open the picker')
+  if (!menu) failures.push('pressing the settings button did not open the appearance picker')
   else {
     log('picker: ' + menu.rows.map((row) => row.name + '(' + row.checked + ')').join(', '))
     if (menu.rows.length < 1) failures.push('the picker lists no themes')
@@ -305,18 +339,20 @@ else {
   }
 
   /* ---- 2. choosing paper overrides the new default and survives a reload ---- */
-  await evaluate(`document.querySelector('.theme-item[aria-checked="false"]')?.click()`)
+  await evaluate(`document.querySelector('.app-settings-dialog .theme-item[aria-checked="false"]')?.click()`)
   await sleep(260)
+  await evaluate(`document.querySelector('.app-settings-dialog [aria-label="关闭设置"]')?.click()`)
+  await sleep(200)
   const picked = await evaluate(`(() => ({
     theme: document.documentElement.getAttribute('data-theme'),
     stored: localStorage.getItem('mdocs-theme'),
     schemed: document.documentElement.style.colorScheme,
-    open: !!document.querySelector('.theme-menu'),
+    open: !!document.querySelector('.app-settings-dialog[open]'),
   }))()`)
   log('picked: ' + JSON.stringify(picked))
   if (picked.theme !== 'paper') failures.push('picking a theme did not write data-theme')
   if (picked.stored !== 'paper') failures.push('picking a theme did not store the preference')
-  if (picked.open) failures.push('the picker stayed open after a choice')
+  if (picked.open) failures.push('closing settings left the dialog open')
 
   await send('Page.reload', {}, sessionId)
   await sleep(1200)
@@ -325,6 +361,8 @@ else {
     stored: localStorage.getItem('mdocs-theme'),
   }))()`)
   log('restored preference: ' + JSON.stringify(restoredPreference))
+  const shotPaper = await send('Page.captureScreenshot', { format: 'png' }, sessionId)
+  await writeFile(join(shellShots, 'verify-shell-paper.png'), Buffer.from(shotPaper.data, 'base64'))
   if (restoredPreference.theme !== 'paper' || restoredPreference.stored !== 'paper') {
     failures.push('the hand-drawn default replaced an explicitly chosen paper preference')
   }

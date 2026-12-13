@@ -4,6 +4,7 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror'
 import { WebSocket } from 'ws'
 import type { FastifyBaseLogger } from 'fastify'
 import { pool } from '../core/db.js'
+import { withTransaction } from '../core/transaction.js'
 import { schema } from '../lib/schema.js'
 import { createYDoc, contentFromYDoc, roomField, yState } from './ydoc.js'
 import { encodeAwareness, encodeSyncUpdate } from './protocol.js'
@@ -380,16 +381,10 @@ export async function scheduleDocumentHistory(documentId: string): Promise<void>
 }
 
 export async function checkpointDocumentHistory(documentId: string): Promise<void> {
-  await withRoomMutation(documentId, async () => {
-    const client = await pool.connect()
-    try {
-      await client.query('BEGIN')
-      const current = await client.query<DocumentRow>('SELECT * FROM documents WHERE id=$1 FOR UPDATE', [documentId])
-      if (current.rowCount) await checkpointHistoryIfDue(client, current.rows[0]!)
-      await client.query('COMMIT')
-    } catch (error) { await client.query('ROLLBACK'); throw error }
-    finally { client.release() }
-  })
+  await withRoomMutation(documentId, () => withTransaction(async (client) => {
+    const current = await client.query<DocumentRow>('SELECT * FROM documents WHERE id=$1 FOR UPDATE', [documentId])
+    if (current.rowCount) await checkpointHistoryIfDue(client, current.rows[0]!)
+  }))
   await scheduleDocumentHistory(documentId)
 }
 

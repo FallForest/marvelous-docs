@@ -1,13 +1,13 @@
 import * as Y from 'yjs'
 import { prosemirrorToYXmlFragment, yDocToProsemirrorJSON } from 'y-prosemirror'
-import { schema } from '../lib/schema.js'
+import { parseNativeEditorDocument, schema } from '../lib/schema.js'
 
 /** The Yjs fragment name shared by the client and the server projection. */
 export const roomField = 'default'
 
-/** Builds a Y.Doc from stored Tiptap JSON. Throws on schema mismatch. */
-export function createYDoc(docJson: unknown): Y.Doc {
-  const parsed = schema.nodeFromJSON(docJson)
+/** Builds a Y.Doc from Tiptap JSON. Preserve the legacy reader, but validate new native writes. */
+export function createYDoc(docJson: unknown, options: { validateNative?: boolean } = {}): Y.Doc {
+  const parsed = options.validateNative ? parseNativeEditorDocument(docJson) : schema.nodeFromJSON(docJson)
   const ydoc = new Y.Doc()
   prosemirrorToYXmlFragment(parsed, ydoc.getXmlFragment(roomField))
   return ydoc

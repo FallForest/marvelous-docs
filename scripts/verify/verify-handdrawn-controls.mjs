@@ -14,7 +14,9 @@ const outIndex = process.argv.indexOf('--out-dir')
 const outInline = process.argv.find(argument => argument.startsWith('--out-dir='))
 const outOverride = outInline?.slice('--out-dir='.length) ?? (outIndex < 0 ? undefined : process.argv[outIndex + 1])
 if ((outInline || outIndex >= 0) && (!outOverride || outOverride.startsWith('--'))) throw new Error('--out-dir requires a directory path')
-const OUT = outOverride ? resolve(outOverride) : resolve(import.meta.dirname, '../../docs/design/handdrawn-v1/implementation-v10')
+const filingMode = process.argv.includes('--filing')
+const OUT = outOverride ? resolve(outOverride) : resolve(import.meta.dirname,
+  filingMode ? '../../.tmp/handdrawn-filing' : '../../docs/design/handdrawn-v1/implementation-v10')
 const { build } = createRequire(join(WEB, 'package.json'))('esbuild')
 const work = await mkdtemp(join(tmpdir(), 'mdocs-controls-'))
 const sleep = ms => new Promise(done => setTimeout(done, ms))
@@ -40,7 +42,7 @@ try {
       import VersionPreview from './src/components/panels/VersionPreview'
       import Select from './src/components/ui/Select'
       import DocumentListPage from './src/pages/DocumentListPage'
-      import HomeDashboard from './src/pages/HomePage'
+      import HomeDashboard, { FolderOverview } from './src/pages/HomePage'
       import { useBlockGeometry } from './src/hooks/useBlockGeometry'
       import { buildEditorExtensions } from './src/lib/editor'
       import { writeDraft } from './src/lib/local-drafts'
@@ -122,6 +124,18 @@ try {
         },[editor,permission,role,testValue])
         const showPanel = scene==='comments' || scene==='history'
         if(scene==='home') return <div className="app-shell" style={{height:'100dvh'}}><main className="main-area" style={{width:'100%',minWidth:0}}><HomeDashboard documents={[doc,{...doc,id:'second',title:'项目资料',parentId:'folder'},{...doc,id:'folder',kind:'folder',title:'团队资料'}]} favorites={new Set([doc.id])} query="" trash={false} favoritesView={false} recentView={false} stats={{documents:2,folders:1,members:2,openComments:1,trashed:0}} onOpen={noop} onCreate={noop} onImport={noop} onCreateFolder={noop} onRestore={async()=>{}} onPermanentDelete={async()=>{}} onEmptyTrash={noop}/></main></div>
+        if(scene==='filing' || scene==='filing-folder'){
+          const folder = {...doc,id:'folder',kind:'folder',title:'\\u56e2\\u961f\\u8d44\\u6599'}
+          const items = [doc,{...doc,id:'second',title:'Q4-design-review-'+ '0123456789'.repeat(6),parentId:folder.id},
+            {...doc,id:'third',title:'\\u4f1a\\u8bae\\u7eaa\\u8981',parentId:folder.id},{...doc,id:'fourth',title:'\\u7f16\\u8f91\\u89c4\\u8303'},
+            {...folder,id:'child-folder',title:'\\u54c1\\u724c\\u7d20\\u6750'}]
+          const open = row => {window.__opened=row.id}
+          return <div className="app-shell"><main className="main-area">
+            {scene==='filing-folder'
+              ? <FolderOverview folder={folder} items={items} onCreate={noop} onImport={noop} onCreateFolder={noop} onOpen={open}/>
+              : <DocumentListPage documents={[...items,folder]} favorites={new Set([doc.id])} query="" onOpen={open} onCreate={noop}/>}
+          </main></div>
+        }
         if(scene==='documents') return <div className="app-shell" style={{height:'100dvh'}}><main className="main-area" style={{width:'100%',minWidth:0}}><DocumentListPage documents={[doc,{...doc,id:'second',title:'项目资料',parentId:'folder'},{...doc,id:'folder',kind:'folder',title:'团队资料'}]} favorites={new Set([doc.id])} query="" onOpen={noop} onCreate={noop}/></main></div>
         return <div className="app-shell" style={{height:'100dvh'}}>
           <main className="main-area" style={{width:'100%',minWidth:0}}>
@@ -149,6 +163,7 @@ try {
     ` },
     bundle: true, format: 'iife', platform: 'browser', target: 'chrome110', jsx: 'automatic',
     outfile: join(work, 'app.js'), external: ['/art/*'], logLevel: 'warning',
+    loader: { '.woff2': 'dataurl', '.woff': 'dataurl', '.ttf': 'dataurl' },
     define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
   })
   const js = await readFile(join(work, 'app.js'))
@@ -241,7 +256,75 @@ try {
   await evaluate('document.fonts.ready');await sleep(200)
   await setViewport(1280,900)
 
-  if (motionMode) {
+  /** The actual document list, folder and dashboard with synthetic records. */
+  async function verifyFiling() {
+    const media = features => send('Emulation.setEmulatedMedia', { features },sessionId)
+    const reduced = {name:'prefers-reduced-motion',value:'reduce'}
+    await media([reduced])
+    try {
+      for (const [width,height] of [[1280,900],[520,820],[390,844],[320,720]]) {
+        await setViewport(width,height)
+        await scene('filing')
+        await until('Boolean(document.querySelector(".document-list-star"))')
+        await compare(width+'-ledger','.document-list-rows')
+        await compare(width+'-favorite','.document-list-main')
+        const ledger = await evaluate(`(()=>{
+          const rect=s=>document.querySelector(s).getBoundingClientRect()
+          const header=rect('.document-list-head'), rows=rect('.document-list-rows')
+          return {
+            aligned:Math.abs(header.x-rows.x)<1 && Math.abs(header.right-rows.right)<1,
+            star:rect('.document-list-star').width, title:rect('.document-list-copy').width,
+            paper:getComputedStyle(document.querySelector('.document-list-rows')).backgroundImage,
+            viewportOK:document.querySelector('.document-list').scrollWidth<=document.querySelector('.document-list').clientWidth+1
+          }
+        })()`)
+        assert.ok(ledger.aligned && ledger.viewportOK, width+' list should align with its title without scrolling sideways')
+        assert.ok(ledger.star>=18 && ledger.title>=130, width+' favorite and title must both remain visible')
+        assert.ok(ledger.paper.includes('paper-ivory.webp'), 'one notebook sheet behind all rows')
+        await screenshot('filing-list-'+width)
+        await evaluate('document.querySelector(".document-list-main").focus()')
+        await key('Tab')
+        assert.ok(await evaluate('document.querySelector(".document-list-row:nth-child(2) button").matches(":focus-visible")'), 'Tab advances focus')
+        // Native button activation needs a carriage return, not just the
+        // synthetic event.key used for application shortcuts elsewhere.
+        await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'},sessionId)
+        await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13},sessionId)
+        assert.equal(await evaluate('window.__opened'), 'second', 'Enter opens the focused document')
+        await evaluate('window.__opened=null')
+        await media([reduced,{name:'forced-colors',value:'active'}])
+        assert.ok(await evaluate(`(()=>{
+          const star=document.querySelector('.document-list-star .art-icon-fallback')
+          const focus=getComputedStyle(document.activeElement)
+          return star.getBoundingClientRect().width>0 && focus.outlineStyle!=='none' &&
+            getComputedStyle(document.querySelector('.document-list-rows')).backgroundImage==='none'
+        })()`), 'high contrast keeps the favorite glyph and keyboard ring, not paper texture')
+        await media([reduced])
+        await scene('filing-folder')
+        await compare(width+'-folder','.folder-overview')
+        assert.ok(await evaluate(`Array.from(document.querySelectorAll('.folder-item')).every(row =>
+          row.scrollWidth<=row.clientWidth+1 && row.querySelector('.folder-item-copy').getBoundingClientRect().right <= row.querySelector(':scope > svg').getBoundingClientRect().left+1)`), 'long filenames avoid the chevron')
+        await screenshot('filing-folder-'+width)
+        await scene('home')
+        await compare(width+'-home','.home-hero')
+        if(width<=560) {
+          assert.ok(await evaluate(`(()=>{
+            const actions=document.querySelector('.hero-actions')
+            const [first,second]=Array.from(actions.querySelectorAll('.secondary-btn'),b=>b.getBoundingClientRect())
+            const box=actions.getBoundingClientRect()
+            return box.width>=document.querySelector('.home-hero').clientWidth-40 &&
+              Math.abs(first.left-box.left)<1 && Math.abs(second.right-box.right)<1 &&
+              Array.from(actions.children).every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1)
+          })()`), 'phone creation buttons use both columns and do not clip text')
+        }
+        await screenshot('filing-home-'+width)
+      }
+    } finally { await media([]) }
+  }
+
+  if (filingMode) {
+    await verifyFiling()
+    console.log('Document list, folder and home verified at 1280, 520, 390 and 320px; screenshots: '+OUT)
+  } else if (motionMode) {
     const { verifyMotion } = await import('./handdrawn-motion-checks.mjs')
     await verifyMotion({evaluate,send,sessionId,key,scene,setViewport,screenshot,OUT,baseline:process.argv.includes('--motion-baseline')})
   } else {
@@ -357,6 +440,7 @@ try {
       }
     }
   }
+  await verifyFiling()
   await writeFile(join(OUT,'verification.json'),JSON.stringify({fixture:'isolated real components; no workspace database',measurements},null,2)+'\n')
   console.log('Handdrawn controls verified: '+measurements.filter(item=>item.delta).length+' theme geometry comparisons plus short-screen resize; screenshots: '+OUT)
   }

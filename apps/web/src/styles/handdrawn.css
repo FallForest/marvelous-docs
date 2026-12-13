@@ -18,25 +18,84 @@
 [data-theme='handdrawn'] .art-icon[data-art-failed] .art-icon-fallback{display:inline-flex}
 
 [data-theme='handdrawn']{
-  --shadow-control:1px 2px 0 rgba(var(--shadow-rgb),.1);
-  --shadow-popover:3px 4px 0 rgba(var(--shadow-rgb),.13),0 8px 24px rgba(var(--shadow-rgb),.07);
-  --shadow-modal:5px 6px 0 rgba(var(--shadow-rgb),.15),0 18px 50px rgba(var(--shadow-rgb),.12);
-  --shadow-lift:2px 3px 0 rgba(var(--shadow-rgb),.1);
-  --shadow-toast:2px 3px 0 rgba(var(--shadow-rgb),.13);
-  --radius-sm:7px 10px 6px 9px;
-  --radius-lg:12px 15px 10px 13px;
+  --shadow-control:2px 2px 0 rgba(var(--shadow-rgb),.12);
+  --shadow-popover:4px 5px 0 rgba(var(--shadow-rgb),.15),0 10px 28px rgba(var(--shadow-rgb),.09);
+  --shadow-modal:6px 7px 0 rgba(var(--shadow-rgb),.17),0 20px 55px rgba(var(--shadow-rgb),.14);
+  --shadow-lift:3px 3px 0 rgba(var(--shadow-rgb),.12);
+  --shadow-toast:3px 4px 0 rgba(var(--shadow-rgb),.15);
+  --shadow-card:2px 3px 0 rgba(var(--shadow-rgb),.1),0 2px 8px rgba(var(--shadow-rgb),.06);
+  --radius-sm:8px 11px 7px 10px;
+  --radius-md:10px 13px 9px 12px;
+  --radius-lg:13px 16px 11px 14px;
+  --radius-xl:16px 20px 14px 18px;
 }
 [data-theme='handdrawn'] body{background:var(--surface-muted)}
 [data-theme='handdrawn'] .app-shell{background:var(--surface-muted)}
-[data-theme='handdrawn'] :is(.primary-btn,.secondary-btn,.share-btn,.dialog-confirm-btn){border-radius:7px 10px 6px 9px;box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.15)}
-[data-theme='handdrawn'] :is(.primary-btn,.secondary-btn,.share-btn,.dialog-confirm-btn):hover{box-shadow:2px 3px 0 rgba(var(--shadow-rgb),.15)}
-[data-theme='handdrawn'] :is(.primary-btn,.secondary-btn,.share-btn,.dialog-confirm-btn):active{box-shadow:0 1px 0 rgba(var(--shadow-rgb),.12)}
-[data-theme='handdrawn'] .primary-btn{background:var(--accent);color:var(--text-on-accent)}
-[data-theme='handdrawn'] .secondary-btn{background:var(--surface)}
-[data-theme='handdrawn'] .icon-btn{border-radius:6px 9px 5px 8px}
-[data-theme='handdrawn'] .popover{background:var(--surface);border-color:var(--border-strong);border-radius:9px 12px 8px 11px;backdrop-filter:none}
-[data-theme='handdrawn'] :is(.modal-panel,.share-modal,.invite-modal,.move-modal,.version-modal,.command-palette){border-color:var(--border-strong);border-radius:12px 16px 10px 14px;background-color:var(--surface)}
-[data-theme='handdrawn'] :is(.search-page,.admin-shell,.shared-page){background-color:var(--surface-muted);background-image:url('/art/handdrawn-v1/textures/paper-ivory.webp');background-size:768px 768px}
-[data-theme='handdrawn'] :is(.search-hit,.admin-section,.stat-card){border-color:var(--border);border-radius:9px 12px 8px 10px;background-color:var(--surface)}
-[data-theme='handdrawn'] .shared-content{background:var(--surface);border-radius:9px 12px 7px 10px;box-shadow:3px 4px 0 rgba(var(--shadow-rgb),.09)}
+[data-theme='handdrawn'] :is(.primary-btn,.secondary-btn,.share-btn,.dialog-confirm-btn){
+  border-radius:9px 12px 8px 11px / 10px 8px 12px 9px;
+  box-shadow:3px 3px 0 rgba(var(--shadow-rgb),.18);
+  transition:all var(--duration-fast) var(--ease-standard);
+}
+[data-theme='handdrawn'] :is(.primary-btn,.secondary-btn,.share-btn,.dialog-confirm-btn):hover{
+  box-shadow:4px 5px 0 rgba(var(--shadow-rgb),.2);
+}
+[data-theme='handdrawn'] :is(.primary-btn,.secondary-btn,.share-btn,.dialog-confirm-btn):active{
+  box-shadow:1px 1px 0 rgba(var(--shadow-rgb),.16);
+}
+[data-theme='handdrawn'] .primary-btn{
+  background:var(--accent);
+  color:var(--text-on-accent);
+}
+[data-theme='handdrawn'] .primary-btn:hover{
+  background:var(--accent-hover);
+}
+[data-theme='handdrawn'] .secondary-btn{
+  background-color:var(--surface);
+  background-image:linear-gradient(rgba(var(--surface-rgb),.88),rgba(var(--surface-rgb),.88)),url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:auto,768px;
+  color:var(--text);
+}
+[data-theme='handdrawn'] .secondary-btn:hover{
+  background-color:var(--surface-soft);
+  border-color:var(--accent);
+  color:var(--text);
+}
+[data-theme='handdrawn'] .icon-btn{
+  border-radius:7px 10px 6px 9px;
+  transition:all var(--duration-fast) var(--ease-standard);
+}
+[data-theme='handdrawn'] .popover{
+  background:var(--surface);
+  border-color:var(--border-strong);
+  border-radius:10px 13px 9px 12px;
+  backdrop-filter:none;
+  box-shadow:var(--shadow-popover);
+}
+[data-theme='handdrawn'] :is(.modal-panel,.share-modal,.invite-modal,.move-modal,.version-modal,.command-palette){
+  border-color:var(--border-strong);
+  border-radius:13px 17px 11px 15px;
+  background-color:var(--surface);
+  box-shadow:var(--shadow-modal);
+}
+[data-theme='handdrawn'] :is(.search-page,.admin-shell,.shared-page){
+  background-color:var(--surface-muted);
+  background-image:url('/art/handdrawn-v1/textures/paper-ivory.webp');
+  background-size:768px 768px;
+}
+[data-theme='handdrawn'] :is(.search-hit,.admin-section){
+  border-color:var(--border);
+  border-radius:10px 13px 9px 11px;
+  background-color:var(--surface);
+  box-shadow:var(--shadow-card);
+  transition:all var(--duration-base) var(--ease-standard);
+}
+[data-theme='handdrawn'] .search-hit:hover{
+  box-shadow:var(--shadow-lift);
+  border-color:var(--accent-soft);
+}
+[data-theme='handdrawn'] .shared-content{
+  background:var(--surface);
+  border-radius:10px 13px 8px 11px;
+  box-shadow:var(--shadow-card);
+}
 [data-theme='handdrawn'] .shared-logo{background:transparent;box-shadow:none}

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
 import { pool } from '../core/db.js'
 import { fail, parse } from '../core/http.js'
+import { withTransaction } from '../core/transaction.js'
 import { requireDoc } from '../domain/guards.js'
 import { recordActivity } from '../domain/access.js'
 import { revokeRoomWriters } from '../collaboration/rooms.js'
@@ -58,12 +59,10 @@ export function registerSharingRoutes(app: FastifyInstance, deps: RouteDeps) {
       return fail(reply, 400, 'OWNER_REQUIRED', 'Document owners cannot remove their own owner role.')
     }
 
-    const client = await pool.connect()
     let beforeRole: string | null = null
     let beforeRestricted = false
     const afterRestricted = input.restricted ?? true
-    try {
-      await client.query('BEGIN')
+    await withTransaction(async (client) => {
       const current = await client.query<{ acl_restricted: boolean }>('SELECT acl_restricted FROM documents WHERE id=$1 FOR UPDATE', [params.id])
       beforeRestricted = current.rows[0]!.acl_restricted
       const previous = await client.query<{ role: string }>('SELECT role FROM document_acl WHERE document_id=$1 AND user_id=$2', [params.id, input.userId])
@@ -76,11 +75,7 @@ export function registerSharingRoutes(app: FastifyInstance, deps: RouteDeps) {
           'INSERT INTO document_acl(document_id,user_id,role) VALUES ($1,$2,$3) ON CONFLICT(document_id,user_id) DO UPDATE SET role=EXCLUDED.role',
           [params.id, input.userId, input.role])
       }
-      await client.query('COMMIT')
-    } catch (error) {
-      await client.query('ROLLBACK')
-      throw error
-    } finally { client.release() }
+    })
     /*
      * A grant that is removed - or a document that becomes restricted - has to
      * reach the live sockets, not only the next REST request. The room holds the

@@ -29,6 +29,23 @@ test('acknowledging an older save cannot erase a newer local edit', () => {
   assert.equal(readDraft(disk, 'doc', 'user'), null)
 })
 
+test('a deliberate empty draft survives another document acknowledgement and clears only after its own save', () => {
+  const disk = storage()
+  const blank = { type: 'doc', content: [{ type: 'paragraph' }] }
+  writeDraft(disk, 'old-placeholder', 'user', blank)
+  assert.equal(readDraft(disk, 'old-placeholder', 'user')?.intentionalBlank, undefined)
+  writeDraft(disk, 'alpha', 'user', blank, { intentionalBlank: true })
+  writeDraft(disk, 'beta', 'user', body)
+  assert.equal(readDraft(disk, 'alpha', 'user')?.intentionalBlank, true)
+
+  clearSavedDraft(disk, 'alpha', 'user', body)
+  assert.equal(readDraft(disk, 'alpha', 'user')?.intentionalBlank, true)
+  assert.deepEqual(readDraft(disk, 'beta', 'user')?.body, body)
+  clearSavedDraft(disk, 'alpha', 'user', blank)
+  assert.equal(readDraft(disk, 'alpha', 'user'), null)
+  assert.deepEqual(readDraft(disk, 'beta', 'user')?.body, body)
+})
+
 test('PostgreSQL JSON key ordering does not produce false recovery prompts', () => {
   assert.equal(sameDraftBody(body, { content: body.content, type: 'doc' }), true)
   assert.equal(sameDraftBody(body, { type: 'doc', content: [] }), false)
@@ -71,6 +88,47 @@ test('a copy whose words are already stored is not offered again', () => {
   assert.equal(sameDraftContent(bold, plain), false, 'formatting is part of the edit')
 })
 
+test('same visible text cannot acknowledge a different link, formula, image, or style', () => {
+  const doc = (...content) => ({ type: 'doc', content })
+  const p = (...content) => ({ type: 'paragraph', content })
+  const text = (text, ...marks) => ({ type: 'text', text, marks })
+  const pairs = [
+    [doc(p(text('Link', { type: 'link', attrs: { href: 'https://example.test/old' } }))),
+     doc(p(text('Link', { type: 'link', attrs: { href: 'https://example.test/new' } })))],
+    [doc(p(text('Formula: '), { type: 'mathInline', attrs: { latex: 'x+y' } })),
+     doc(p(text('Formula: '), { type: 'mathInline', attrs: { latex: 'x-y' } }))],
+    [doc(p(text('Image')), { type: 'image', attrs: { src: '/uploads/example.png', width: 200 } }),
+     doc(p(text('Image')), { type: 'image', attrs: { src: '/uploads/example.png', width: 400 } })],
+    [doc({ ...p(text('Paragraph')), attrs: { indent: 0 } }),
+     doc({ ...p(text('Paragraph')), attrs: { indent: 1 } })],
+    [doc(p(text('abc', { type: 'textStyle', attrs: { color: 'red', fontSize: '12px' } }))),
+     doc(p(text('abc', { type: 'textStyle', attrs: { color: 'blue', fontSize: '16px' } })))],
+    [doc(p(text('hello world'))), doc(p(text('helloworld')))],
+    [doc({ type: 'codeBlock', content: [text('print(x)')] }), doc({ type: 'codeBlock', content: [text('    print(x)')] })],
+    [doc(p(text('One '), text('two', { type: 'bold' }))), doc(p(text('One'), text(' two', { type: 'bold' })))],
+    [doc({ ...p(text('future attribute')), attrs: { future: 1 } }), doc({ ...p(text('future attribute')), attrs: { future: 2 } })],
+  ]
+  const schema = getSchema(buildEditorExtensions())
+  for (const [cloud, draft] of pairs) {
+    assert.equal(sameDraftContent(cloud, draft), false)
+    assert.equal(sameDraftContent(cloud, draft, schema), false)
+    const disk = storage()
+    writeDraft(disk, 'doc', 'user', draft)
+    clearSavedDraft(disk, 'doc', 'user', cloud)
+    assert.deepEqual(readDraft(disk, 'doc', 'user')?.body, draft)
+    clearSavedDraft(disk, 'doc', 'user', draft)
+    assert.equal(readDraft(disk, 'doc', 'user'), null)
+  }
+})
+
+test('default attrs and split text runs do not produce duplicate draft recovery', () => {
+  const merged = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'read this' }] }] }
+  const split = { type: 'doc', content: [{ type: 'paragraph', attrs: { indent: 0, textAlign: null }, content: [
+    { type: 'text', text: 'read ', marks: [] }, { type: 'text', text: 'this' },
+  ] }] }
+  assert.equal(sameDraftContent(merged, split), true)
+})
+
 test('a copy with nothing in it is not offered as unsaved work', () => {
   const blank = { type: 'doc', content: [{ type: 'paragraph' }] }
   assert.equal(isBlankDraft(blank), true)
@@ -80,6 +138,10 @@ test('a copy with nothing in it is not offered as unsaved work', () => {
   assert.equal(isBlankDraft({ type: 'doc', content: [{ type: 'horizontalRule' }] }), false)
   assert.equal(isBlankDraft({ type: 'doc', content: [{ type: 'image', attrs: { src: '/uploads/a.png' } }] }), false)
   assert.equal(isBlankDraft({ type: 'doc', content: [{ type: 'table', content: [] }] }), false)
+  assert.equal(isBlankDraft({ type: 'doc', content: [{ type: 'mathBlock', attrs: { latex: 'e^{i\\pi} = -1' } }] }), false)
+  assert.equal(isBlankDraft({ type: 'doc', content: [{ type: 'paragraph', content: [
+    { type: 'mathInline', attrs: { latex: 'x^2' } },
+  ] }] }), false)
   assert.equal(isBlankDraft({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: '写下的字' }] }] }), false)
 })
 

@@ -19,8 +19,39 @@ The service also runs a y-websocket-compatible Yjs collaboration endpoint on por
 | `CORS_ORIGIN` | no | Comma-separated allowed browser origins; defaults to any origin |
 | `APP_VERSION` | no | Version returned by the update checker; defaults to `0.1.0` |
 | `UPDATE_MANIFEST_URL` | no | HTTPS JSON manifest URL for checking newer releases |
+| `AI_API_BASE_URL` | no | OpenAI-compatible base URL for the optional AI assistant |
+| `AI_API_KEY` | no | Server-side API key; never sent to the browser |
+| `AI_CHAT_MODEL` | no | Text model for chat and the auto-mode classifier |
+| `AI_IMAGE_API_BASE_URL` | no | Independent image base URL; falls back to `AI_API_BASE_URL` |
+| `AI_IMAGE_API_KEY` | no | Independent image key; falls back to `AI_API_KEY` |
+| `AI_IMAGE_MODEL` | no | Image model; image actions stay disabled when empty |
+| `AI_TIMEOUT_MS` | no | Whole AI request ceiling, default `120000` |
+| `AI_CLASSIFIER_TIMEOUT_MS` | no | Auto-classifier ceiling, default `10000` |
 
 Legacy `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` are also accepted for bootstrap. Bootstrap only runs when the configured email does not already exist. Set secrets through the deployment environment; do not commit them.
+
+### 模型设置 (workspace AI providers)
+
+A workspace administrator may override chat and/or image from **设置 → 模型设置**
+without restarting the deployment. The override applies only to that workspace
+and to that kind: chat and image resolve independently. Without an override the
+deployment environment applies; image additionally falls back to the *original
+environment chat pair* when `AI_IMAGE_API_BASE_URL` / `AI_IMAGE_API_KEY` are
+absent, and never falls back to a workspace-managed chat pair. A managed chat
+also drops `AI_CHAT_MODELS` and `AI_RESPONSES_MODEL` unless the save supplies its
+own `responsesModel`.
+
+A saved base URL must be a public HTTPS address (no IP literal, `localhost`,
+single-label host, credentials, query, or fragment); it is normalized by removing
+trailing slashes. The managed transport refuses redirects and pins the
+connection to a public address. Keys are write-only: a save may omit the key only
+for the same normalized URL with a usable stored key. They are encrypted with
+AES-256-GCM under HKDF-SHA256 from `JWT_SECRET`; rotating that secret makes
+stored keys unreadable (`hasKey: false`, the managed provider fails closed), so
+administrators must save those keys again. `GET /ai/status` and
+`POST /system/ai-check` read the effective configuration. See
+[docs/API.md](../../docs/API.md#模型设置-workspace-ai-providers) for the full
+contract.
 
 ## API
 
@@ -45,6 +76,9 @@ All application routes use `/api/v1`; pass `Authorization: Bearer <token>` after
 - `POST /api/v1/documents/:id/versions/:versionId/restore` with `{ "expectedVersion" }`
 - `GET|PUT /api/v1/documents/:id/acl` (document owner)
 - `PUT /api/v1/uploads`, `GET /api/v1/uploads/:filename`
+- `GET /api/v1/ai/status` (authenticated capability flags for the effective configuration; no keys or base URLs)
+- `POST /api/v1/ai/respond` with `{ "mode": "auto|chat|image", "messages": [...] }`; authenticated, rate limited, and streamed as SSE events (`status`, `delta`, `image`, `done`, `error`)
+- `GET|PUT|DELETE /api/v1/system/ai-providers[/:kind]` (workspace admin) — safe provider snapshot, write-only key, no-store; `kind` is `chat` or `image`
 - `GET /healthz`
 - `GET /api/v1/system/version`
 - `GET /api/v1/system/update-check` (authenticated)

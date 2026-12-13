@@ -37,10 +37,12 @@ type TemplateMenuProps = {
   onImport: () => void
   onNewFolder: () => void
   onClose: () => void
+  onMouseEnter?: () => void
+  onMouseLeave?: () => void
 }
 
 /** Additional creation actions. The main New button creates a blank page. */
-export default function TemplateMenu({ open, onImport, onNewFolder, onClose }: TemplateMenuProps) {
+export default function TemplateMenu({ open, onImport, onNewFolder, onClose, onMouseEnter, onMouseLeave }: TemplateMenuProps) {
   const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const rows = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'))
@@ -52,7 +54,7 @@ export default function TemplateMenu({ open, onImport, onNewFolder, onClose }: T
     rows[next]?.focus()
   }
 
-  return <Popover open={open} onClose={onClose} label="更多新建方式" align="right" className="template-menu creation-menu sketch-frame">
+  return <Popover open={open} onClose={onClose} label="更多新建方式" align="right" className="template-menu creation-menu sketch-frame" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
     <div className="template-menu-body" onKeyDown={moveFocus}>
       <button type="button" role="menuitem" className="menu-item" onClick={() => { onClose(); onNewFolder() }}><ArtIcon name="folder" fallback={<FolderPlus size={15} />} /><span>新建文件夹</span></button>
       <button type="button" role="menuitem" className="menu-item" onClick={() => { onClose(); onImport() }}><Upload size={15} /><span>导入 Markdown</span></button>
