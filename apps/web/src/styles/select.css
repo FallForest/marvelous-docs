@@ -19,7 +19,7 @@
   overflow:hidden;padding:5px;gap:0;pointer-events:auto;
 }
 .select-panel.sketch-frame::after{inset:0}
-.select-options{display:flex;flex-direction:column;gap:2px;min-height:0;max-height:288px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.select-options{display:flex;flex-direction:column;gap:2px;min-height:0;max-height:288px;overflow-y:auto;overscroll-behavior:contain}
 .select-option{
   display:flex;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto;
   min-height:36px;padding:7px 9px;border:1px solid transparent;border-radius:5px;

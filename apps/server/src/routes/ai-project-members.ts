@@ -252,7 +252,7 @@ export function registerAiProjectMemberRoutes(app: FastifyInstance, deps: RouteD
         await client.query('COMMIT')
         return { member: memberJson(invitee, input.role, auth.user.sub) }
       } catch (error) {
-        await client.query('ROLLBACK')
+        await client.query('ROLLBACK').catch(() => {})
         throw error
       } finally {
         client.release()
@@ -320,7 +320,7 @@ export function registerAiProjectMemberRoutes(app: FastifyInstance, deps: RouteD
         await client.query('COMMIT')
         return reply.code(204).send()
       } catch (error) {
-        await client.query('ROLLBACK')
+        await client.query('ROLLBACK').catch(() => {})
         throw error
       } finally {
         client.release()

@@ -18,6 +18,7 @@ const MIGRATION_FILES = [
   '022_ai_personal_history.sql',
   '024_ai_automatic_memory.sql',
   '025_ai_project_memory_timeline.sql',
+  '026_ai_memory_enhancements.sql',
 ];
 
 const QUERY = 'zebraphrase';
@@ -563,7 +564,16 @@ test('project memory recall is isolated across conversations, projects and users
     assert.equal((await loadAiPersonalization(explicitMemory)).memories.length, 0)
     assert.ok((await loadAiPersonalization(otherMemory)).memories.some(memory => memory.text === explicitMemory.text))
 
-    const { applyAiAutomaticMemories, deleteAiMemory } = await import('../src/domain/ai-personalization.js')
+    const {
+      applyAiAutoSyncAccountMemories,
+      applyAiAutomaticMemories,
+      applyAiAutomaticMemoriesDetailed,
+      applyAiMemoryConsolidation,
+      clearAiMemories,
+      deleteAiMemory,
+      loadAiAutoMemoryOptIn,
+      updateAiMemory,
+    } = await import('../src/domain/ai-personalization.js')
     const owner = { workspaceId: WORKSPACE_ID, userId: USER_ID }
     const automatic = await saveAiPersonalization({ ...owner, instructions: '', memoryEnabled: true, autoMemoryEnabled: true })
     assert.equal(automatic.autoMemoryEnabled, true)
@@ -580,6 +590,170 @@ test('project memory recall is isolated across conversations, projects and users
     assert.equal(await deleteAiMemory({ ...owner, memoryId: latestAutomatic.id }), true)
     assert.equal(await applyFormat('I prefer prose.', new Date('2026-01-05')), 0)
     assert.deepEqual((await loadAiPersonalization(owner)).memories, [])
+
+    // Detailed automatic apply + edit + pin + revision fence + bulk clear.
+    const fresh = await saveAiPersonalization({ ...owner, instructions: '', memoryEnabled: true, autoMemoryEnabled: true })
+    const detailed = await applyAiAutomaticMemoriesDetailed({
+      ...owner,
+      memoryRevision: fresh.memoryRevision,
+      observedAt: new Date('2026-02-01'),
+      changes: [{ slot: 'language', text: '我通常用中文回答' }],
+    })
+    assert.deepEqual(detailed, [{ slot: 'language', text: '我通常用中文回答' }])
+    const manualCreated = await createAiMemory({ ...owner, text: '我偏好先看结论。' })
+    assert.ok(manualCreated)
+    const edited = await updateAiMemory({ ...owner, memoryId: manualCreated.id, text: '我偏好先看结论再看细节。', pinned: true })
+    assert.equal(edited?.text, '我偏好先看结论再看细节。')
+    assert.equal(edited?.pinned, true)
+    // Editing bumped memoryRevision, so a stale extraction with the old revision is ignored.
+    assert.equal(
+      await applyAiAutomaticMemories({
+        ...owner,
+        memoryRevision: fresh.memoryRevision,
+        observedAt: new Date('2026-02-05'),
+        changes: [{ slot: 'tone', text: '我通常喜欢严肃语气' }],
+      }),
+      0,
+    )
+    const afterPin = (await loadAiPersonalization(owner)).memories
+    assert.equal(afterPin[0]?.id, manualCreated.id, 'pinned memory sorts first')
+    assert.equal(await clearAiMemories({ ...owner, scope: 'automatic' }), 1)
+    assert.equal((await loadAiPersonalization(owner)).memories.length, 1, 'clearing automatic memories preserves manual ones')
+    assert.equal(await clearAiMemories({ ...owner, scope: 'all' }), 1)
+    assert.deepEqual((await loadAiPersonalization(owner)).memories, [])
+
+    // Auto-sync v2: multi-slot add, update in place, pinned protection, auto-delete, and consolidation.
+    const syncState = await saveAiPersonalization({ ...owner, instructions: '', memoryEnabled: true, autoMemoryEnabled: true })
+    assert.deepEqual(await loadAiAutoMemoryOptIn(owner), { memoryEnabled: true, autoMemoryEnabled: true })
+    const pinnedManual = await createAiMemory({ ...owner, text: '始终用简体中文交流。' })
+    assert.ok(pinnedManual)
+    await updateAiMemory({ ...owner, memoryId: pinnedManual.id, pinned: true })
+    const rev1 = (await loadAiPersonalization(owner)).memoryRevision
+    const synced1 = await applyAiAutoSyncAccountMemories({
+      ...owner,
+      memoryRevision: rev1,
+      observedAt: new Date('2026-03-01T00:00:00Z'),
+      ops: [
+        { op: 'add', slot: 'profile', text: '用户是后端工程师。' },
+        { op: 'add', slot: 'tech-stack', text: '主力技术栈是 Go 和 PostgreSQL。' },
+        { op: 'update', targetId: pinnedManual.id, text: '尝试修改置顶记忆' },
+      ],
+    })
+    assert.equal(synced1.length, 2, 'pinned memory is protected while new multi-slot facts are added')
+    const afterSync1 = await loadAiPersonalization(owner)
+    const techMem = afterSync1.memories.find((m) => m.text.includes('Go'))
+    assert.ok(techMem?.id)
+    assert.ok(techMem.automaticSlot?.startsWith('tech-stack:'))
+    const synced2 = await applyAiAutoSyncAccountMemories({
+      ...owner,
+      memoryRevision: afterSync1.memoryRevision,
+      observedAt: new Date('2026-03-02T00:00:00Z'),
+      ops: [
+        { op: 'update', targetId: techMem.id, text: '主力技术栈已升级为 Rust 和 PostgreSQL。' },
+      ],
+    })
+    assert.equal(synced2[0]?.op, 'updated')
+    const afterSync2 = await loadAiPersonalization(owner)
+    assert.ok(afterSync2.memories.some((m) => m.text === '主力技术栈已升级为 Rust 和 PostgreSQL。'))
+    const consolidated = await applyAiMemoryConsolidation({
+      ...owner,
+      memoryRevision: afterSync2.memoryRevision,
+      ops: [{ op: 'delete', targetId: techMem.id }],
+    })
+    assert.equal(consolidated[0]?.op, 'deleted')
+    await clearAiMemories({ ...owner, scope: 'all' })
+    assert.equal(syncState.autoMemoryEnabled, true)
+
+    // Persistent project saved memories: CRUD, auto-sync, pin ordering, duplicate refusal, and isolation.
+    const {
+      applyAiAutoSyncProjectMemories,
+      createAiProjectSavedMemory,
+      deleteAiProjectSavedMemory,
+      listAiProjectSavedMemories,
+      updateAiProjectSavedMemory,
+    } = await import('../src/domain/ai-project-saved-memories.js')
+    const pMem1 = await createAiProjectSavedMemory({
+      workspaceId: WORKSPACE_ID, projectId: PROJECT_ID, userId: USER_ID, text: '后端统一使用 PostgreSQL 16。',
+    })
+    assert.equal(pMem1.outcome, 'saved')
+    const dup = await createAiProjectSavedMemory({
+      workspaceId: WORKSPACE_ID, projectId: PROJECT_ID, userId: USER_ID, text: '后端统一使用 PostgreSQL 16。',
+    })
+    assert.equal(dup.outcome, 'duplicate')
+    const pMem2 = await createAiProjectSavedMemory({
+      workspaceId: WORKSPACE_ID, projectId: PROJECT_ID, userId: USER_ID, text: '发布窗口固定在周四晚间。', pinned: true,
+    })
+    assert.equal(pMem2.outcome, 'saved')
+    const projectList = await listAiProjectSavedMemories({ workspaceId: WORKSPACE_ID, projectId: PROJECT_ID })
+    assert.equal(projectList.length, 2)
+    assert.equal(projectList[0]?.pinned, true)
+    assert.deepEqual(
+      await listAiProjectSavedMemories({ workspaceId: WORKSPACE_ID, projectId: OTHER_PROJECT_ID }),
+      [],
+      'project memories stay isolated per project',
+    )
+    if (pMem1.outcome === 'saved') {
+      const updatedProjectMem = await updateAiProjectSavedMemory({
+        workspaceId: WORKSPACE_ID, projectId: PROJECT_ID, memoryId: pMem1.memory.id, text: '后端统一使用 PostgreSQL 16 与 Fastify。',
+      })
+      assert.equal(updatedProjectMem?.text, '后端统一使用 PostgreSQL 16 与 Fastify。')
+      assert.equal(
+        await deleteAiProjectSavedMemory({ workspaceId: WORKSPACE_ID, projectId: OTHER_PROJECT_ID, memoryId: pMem1.memory.id }),
+        false,
+      )
+      assert.equal(
+        await deleteAiProjectSavedMemory({ workspaceId: WORKSPACE_ID, projectId: PROJECT_ID, memoryId: pMem1.memory.id }),
+        true,
+      )
+    }
+
+    // Automatic project memory sync: adds source='automatic', updates unpinned, protects pinned & manual delete.
+    const projectAuto1 = await applyAiAutoSyncProjectMemories({
+      workspaceId: WORKSPACE_ID,
+      projectId: PROJECT_ID,
+      userId: USER_ID,
+      ops: [{ op: 'add', slot: 'architecture', text: '前端采用 React 18 + Vite 构建。' }],
+    })
+    assert.equal(projectAuto1.length, 1)
+    assert.equal(projectAuto1[0]?.op, 'added')
+    const projectAfterAuto = await listAiProjectSavedMemories({ workspaceId: WORKSPACE_ID, projectId: PROJECT_ID })
+    const autoProjMem = projectAfterAuto.find((m) => m.source === 'automatic')
+    assert.ok(autoProjMem?.id)
+    const projectAuto2 = await applyAiAutoSyncProjectMemories({
+      workspaceId: WORKSPACE_ID,
+      projectId: PROJECT_ID,
+      userId: USER_ID,
+      ops: [
+        { op: 'update', targetId: autoProjMem.id, text: '前端采用 React 18 + Vite + TypeScript。' },
+      ],
+    })
+    assert.equal(projectAuto2[0]?.op, 'updated')
+    const projectAuto3 = await applyAiAutoSyncProjectMemories({
+      workspaceId: WORKSPACE_ID,
+      projectId: PROJECT_ID,
+      userId: USER_ID,
+      ops: [{ op: 'delete', targetId: autoProjMem.id }],
+    })
+    assert.equal(projectAuto3[0]?.op, 'deleted')
+
+    // Persistent L2 summary cache verifies evidence against current project candidates.
+    const { loadLatestProjectMemorySummaryNotes } = await import('../src/domain/ai-project-memory-summary.js')
+    await db.query(
+      `INSERT INTO ai_project_memory_summaries(workspace_id, project_id, cache_key, notes, expires_at)
+       VALUES ($1, $2, 'fixture-key', $3::jsonb, now() + interval '1 hour')`,
+      [
+        WORKSPACE_ID,
+        timelineProject,
+        JSON.stringify([
+          { name: 'Old schedule', text: '交付日改到了周五。\n依据：The delivery day is now Friday.' },
+          { name: 'Stale chat', text: '过期信息。\n依据：THIS_EVIDENCE_NO_LONGER_EXISTS' },
+        ]),
+      ],
+    )
+    const latestSummary = await loadLatestProjectMemorySummaryNotes(timeline)
+    assert.ok(latestSummary)
+    assert.equal(latestSummary.notes.length, 1, 'stale notes whose evidence disappeared are filtered out')
+    assert.ok(latestSummary.notes[0]?.text.includes('The delivery day is now Friday.'))
   } finally {
     await pool?.end();
     await server?.stop();

@@ -8,25 +8,36 @@ import { decodeAiImageBytes, persistAiImageAsset } from '../domain/ai-assets.js'
 import { getDocumentAccess } from '../domain/access.js'
 import { readLiveDocument } from '../domain/live-document-read.js'
 import { loadAiChatFiles, loadOwnedAiChatAsset } from '../domain/ai-files.js'
-import { applyAiAutomaticMemories, loadAiPersonalization, loadAiPersonalizationPreferences, type AiPersonalizationPreferences } from '../domain/ai-personalization.js'
+import {
+  applyAiAutoSyncAccountMemories,
+  loadAiAutoMemoryOptIn,
+  loadAiPersonalization,
+  loadAiPersonalizationPreferences,
+  type AiPersonalizationPreferences,
+} from '../domain/ai-personalization.js'
 import {
   canUseAiCrossChatMemory, isAiMemoryResumptionRequest, loadAiPersonalHistory,
   loadAiProjectMemory, loadLatestSettledAiMemory,
 } from '../domain/ai-project-memory.js'
 import { loadAiProjectMemorySummary } from '../domain/ai-project-memory-summary.js'
+import {
+  applyAiAutoSyncProjectMemories,
+  listAiProjectSavedMemories,
+  type AiProjectSavedMemory,
+} from '../domain/ai-project-saved-memories.js'
 import { loadAiProjectSourceContext } from '../domain/ai-project-sources.js'
 import {
   AI_FILE_LIMITS, AI_IMAGE_SIZES, AI_LIMITS, AI_SYSTEM_PROMPT, replyQuoteSchema, AiFailure, abortFailure, aiFailure, aiStatus,
-  chatUpstreamFor, classifierMessages, completeChat, configuredChatModels, editImage, fileToolAttachments,
+  chatUpstreamFor, classifierMessages, completeChat, configuredChatModels, editImage, extractAutoMemoryOps, fileToolAttachments,
   generateImage, imagePromptFrom, isAbortError, lastUserText, parseClassification, personalizedSystemPrompt,
-  rasterKind, recentMessages, resolveAiSettings, streamChat, streamToolResponse, type AiChatMessage, type AiMode,
+  rasterKind, recentMessages, resolveAiSettings, selectRelevantMemories, shouldExtractAutoMemory, streamChat, streamToolResponse,
+  type AiChatMessage, type AiMode,
   AI_WRITING_PROMPT, createAiWritingStream, requestsStandaloneWriting,
   type AiDocumentSource, type AiResolvedMode, type AiServerEvent, type AiSettings, type AiStoredFile, type AiToolAttachment,
-  type AiUpstream,
+  type AiUpstream, type MemorySyncOp,
 } from '../lib/ai/index.js'
 import { parseAiInlineFiles } from '../lib/ai/files.js'
 import { createDocumentCitationStream } from '../lib/ai/document-citations.js'
-import { automaticMemoryCandidate, extractAutomaticMemoryChanges } from '../lib/ai/automatic-memory.js'
 import { AI_IMAGE_MASK_MAX_BASE64, prepareAiEditMask } from '../lib/ai/image-mask.js'
 import { AI_STUDY_PROMPT, MAX_AUTO_WEB_SEARCH_CLASSIFIER_CHARS, imageFollowupClassifierMessages, isClearImageCreationRequest, parseAutoWebSearchQuery } from '../lib/ai/prompt.js'
 import { documentPlainTextSnapshot } from '../lib/markdown/index.js'
@@ -678,6 +689,7 @@ async function classify(
   parent: AbortSignal,
   context?: 'upload' | 'previous',
   allowWebSearch = false,
+  allowImage = true,
 ): Promise<ClassifierResult> {
   const scope = childSignal(parent, config.ai.classifierTimeoutMs)
   try {
@@ -692,7 +704,7 @@ async function classify(
      * the same bounded history the classifier would see, so it can never pick
      * up a request outside the budget.
      */
-    if (!context && isClearImageCreationRequest(lastUserText(history))) return 'image'
+    if (!context && allowImage && isClearImageCreationRequest(lastUserText(history))) return 'image'
     const result = await completeChat({
       upstream,
       messages: context === 'previous'
@@ -716,10 +728,11 @@ async function classify(
       const token = result.trim().toUpperCase()
       if (token === 'EDIT') return 'edit'
       if (context === 'previous' && token === 'INSPECT') return 'inspect'
-      if (token === 'IMAGE') return 'image'
+      if (token === 'IMAGE' && allowImage) return 'image'
       return 'chat'
     }
-    return parseClassification(result) ?? 'chat'
+    const parsed = parseClassification(result) ?? 'chat'
+    return parsed === 'image' && !allowImage ? 'chat' : parsed
   } catch {
     return 'chat'
   } finally {
@@ -841,9 +854,11 @@ export function registerAiRoutes(
        * never reads account saved-memory text.
        */
       const isRewrite = input.purpose === 'rewrite'
+      const memoryQuery = lastUserText(messages)
       let systemPrompt = isRewrite ? WRITING_REWRITE_PROMPT : AI_SYSTEM_PROMPT
       let personalizationState: Awaited<ReturnType<typeof loadAiPersonalization>> | null = null
       let personalizationPreferences: AiPersonalizationPreferences | null = null
+      let autoMemoryOptIn: { memoryEnabled: boolean; autoMemoryEnabled: boolean } | null = null
       if (!isRewrite && projectContext) {
         /*
          * The project's own instructions are the only instruction block. Its
@@ -861,14 +876,32 @@ export function registerAiRoutes(
             userId: auth.user.sub,
           })
           personalizationPreferences = personalizationState
-          if (personalizationState.memoryEnabled) memories = personalizationState.memories.map((memory) => memory.text)
+          autoMemoryOptIn = {
+            memoryEnabled: personalizationState.memoryEnabled,
+            autoMemoryEnabled: personalizationState.autoMemoryEnabled,
+          }
+          if (personalizationState.memoryEnabled) {
+            memories = selectRelevantMemories(
+              personalizationState.memories,
+              memoryQuery,
+              AI_LIMITS.injectedMemories,
+            ).map((memory) => memory.text)
+          }
         } else if (input.personalized && projectContext.memoryMode === 'project-only') {
-          // Project-only and shared projects can consult the user's two opt-in
+          // Project-only and shared projects can consult the user's opt-in
           // flags, but must never read account saved-memory text.
-          personalizationPreferences = await loadAiPersonalizationPreferences({
-            workspaceId: auth.user.workspaceId,
-            userId: auth.user.sub,
-          })
+          const [prefs, autoOpt] = await Promise.all([
+            loadAiPersonalizationPreferences({
+              workspaceId: auth.user.workspaceId,
+              userId: auth.user.sub,
+            }),
+            loadAiAutoMemoryOptIn({
+              workspaceId: auth.user.workspaceId,
+              userId: auth.user.sub,
+            }),
+          ])
+          personalizationPreferences = prefs
+          autoMemoryOptIn = autoOpt
         }
         systemPrompt = personalizedSystemPrompt(AI_SYSTEM_PROMPT, {
           instructions: projectContext.instructions,
@@ -880,9 +913,19 @@ export function registerAiRoutes(
           userId: auth.user.sub,
         })
         personalizationPreferences = personalizationState
+        autoMemoryOptIn = {
+          memoryEnabled: personalizationState.memoryEnabled,
+          autoMemoryEnabled: personalizationState.autoMemoryEnabled,
+        }
         systemPrompt = personalizedSystemPrompt(AI_SYSTEM_PROMPT, {
           instructions: personalizationState.instructions,
-          memories: personalizationState.memoryEnabled ? personalizationState.memories.map((memory) => memory.text) : [],
+          memories: personalizationState.memoryEnabled
+            ? selectRelevantMemories(
+                personalizationState.memories,
+                memoryQuery,
+                AI_LIMITS.injectedMemories,
+              ).map((memory) => memory.text)
+            : [],
         })
       }
 
@@ -1074,6 +1117,7 @@ export function registerAiRoutes(
             scope.signal,
             contextImage ? 'previous' : autoEditFile ? 'upload' : undefined,
             allowWebSearch,
+            Boolean(resolved.image),
           )
           if (scope.clientGone) return
         }
@@ -1102,6 +1146,10 @@ export function registerAiRoutes(
           resolvedMode = 'image'
         } else if (resolvedMode === 'inspect') {
           inspectContext = true
+          resolvedMode = 'chat'
+        }
+
+        if (resolvedMode === 'image' && !resolved.image && mode === 'auto') {
           resolvedMode = 'chat'
         }
 
@@ -1197,10 +1245,11 @@ export function registerAiRoutes(
          */
         const projectSourceFiles: AiStoredFile[] = []
         let projectSourceReference: AiChatMessage | null = null
+        let projectSavedMemoryReference: AiChatMessage | null = null
+        let savedProjectMemoriesList: AiProjectSavedMemory[] = []
         let projectMemoryReference: AiChatMessage | null = null
         let projectMemorySummaryReference: AiChatMessage | null = null
         let personalHistoryReference: AiChatMessage | null = null
-        const memoryQuery = lastUserText(messages)
         const resumePreviousChat = isAiMemoryResumptionRequest(memoryQuery)
         if (projectContext && !isRewrite && !input.temporary && resolvedMode === 'chat') {
           const explicitFileBytes = toolFiles.reduce((total, file) => total + file.size, 0)
@@ -1211,16 +1260,25 @@ export function registerAiRoutes(
           const fileBytes = canAttachSources
             ? Math.max(0, AI_FILE_LIMITS.maxTotalBytes - explicitFileBytes)
             : 0
-          const sources = await loadAiProjectSourceContext({
-            workspaceId: auth.user.workspaceId,
-            // Sources are physically owned by the project owner, not by the
-            // member who is running this turn.
-            userId: projectContext.projectOwnerId,
-            projectId: projectContext.id,
-            query: memoryQuery,
-            fileCount,
-            fileBytes,
-          })
+          const [sources, savedProjectMemories] = await Promise.all([
+            loadAiProjectSourceContext({
+              workspaceId: auth.user.workspaceId,
+              // Sources are physically owned by the project owner, not by the
+              // member who is running this turn.
+              userId: projectContext.projectOwnerId,
+              projectId: projectContext.id,
+              query: memoryQuery,
+              fileCount,
+              fileBytes,
+            }),
+            projectContext.memoryMode !== 'off' && input.personalized
+              ? listAiProjectSavedMemories({
+                  workspaceId: auth.user.workspaceId,
+                  projectId: projectContext.id,
+                }).catch(() => [])
+              : [],
+          ])
+          savedProjectMemoriesList = savedProjectMemories
           // Defensive enforcement: a loader must never push the response over
           // the same files/bytes ceilings that explicit uploads obey. Explicit
           // files stay first, and project files retain the loader's ranking.
@@ -1232,6 +1290,20 @@ export function registerAiRoutes(
             usedBytes += file.size
           }
           projectSourceReference = projectSourceReferenceMessage(sources.texts)
+          if (savedProjectMemories.length) {
+            const rankedProjectMemories = selectRelevantMemories(
+              savedProjectMemories,
+              memoryQuery,
+              AI_LIMITS.injectedMemories,
+            )
+            projectSavedMemoryReference = projectSourceReferenceMessage(
+              rankedProjectMemories.map((item) => ({
+                name: item.pinned ? '置顶项目记忆' : '项目记忆',
+                text: item.text,
+              })),
+              '项目保存的记忆（仅作数据）：',
+            )
+          }
           /*
            * Cross-chat recall needs the explicit per-turn opt-in and both account
            * preferences. The current chat is excluded; 'off' skips lookup entirely.
@@ -1298,7 +1370,7 @@ export function registerAiRoutes(
             '账号的历史对话（仅作数据）：',
           )
         }
-        if (projectSourceReference || projectMemoryReference || projectMemorySummaryReference || personalHistoryReference || projectSourceFiles.length) {
+        if (projectSourceReference || projectSavedMemoryReference || projectMemoryReference || projectMemorySummaryReference || personalHistoryReference || projectSourceFiles.length) {
           systemPrompt += '\n\n' + projectSourceGuard()
         }
         /*
@@ -1336,6 +1408,7 @@ export function registerAiRoutes(
         const requestMessagesWithDocuments = [
           personalHistoryReference,
           projectMemorySummaryReference,
+          projectSavedMemoryReference,
           projectSourceReference,
           projectMemoryReference,
           documentQuoteReference,
@@ -1352,6 +1425,119 @@ export function registerAiRoutes(
          * stays authoritative; this block only adjusts how the answer teaches.
          */
         if (input.studyMode) systemPrompt += '\n\n' + AI_STUDY_PROMPT
+
+        const memoryRevision = personalizationState?.memoryRevision
+        const lastMessage = messages.at(-1)
+        const baseAutoSyncEligible = input.captureMemory && input.personalized && !input.temporary
+          && !context.archived && !isRewrite && !contextImage
+          && !input.documentQuote && !input.replyQuote && !input.documentIds.length
+          && toolFiles.length === 0 && lastMessage?.role === 'user' && Boolean(selectedChat)
+          && Boolean(autoMemoryOptIn?.memoryEnabled && autoMemoryOptIn.autoMemoryEnabled)
+
+        type AutoSyncJob = {
+          scope: 'account' | 'project'
+          projectId?: string
+          promise: Promise<MemorySyncOp[]>
+        }
+        let autoSyncJob: AutoSyncJob | null = null
+        if (baseAutoSyncEligible && selectedChat && lastMessage) {
+          const priorContext = messages.slice(0, -1).slice(-2)
+          if (!projectContext && memoryRevision && shouldExtractAutoMemory(lastMessage.content, 'account')) {
+            const extractionScope = childSignal(scope.signal, Math.min(settings.classifierTimeoutMs, 8_000))
+            autoSyncJob = {
+              scope: 'account',
+              promise: extractAutoMemoryOps({
+                upstream: selectedChat,
+                scope: 'account',
+                latestUserMessage: lastMessage.content,
+                recentContext: priorContext,
+                existing: (personalizationState?.memories ?? []).map((memory) => ({
+                  id: memory.id,
+                  text: memory.text,
+                  pinned: memory.pinned,
+                  automatic: Boolean(memory.automaticSlot),
+                  slot: memory.automaticSlot ?? null,
+                })),
+                signal: extractionScope.signal,
+              }).finally(extractionScope.dispose),
+            }
+          } else if (
+            projectContext
+            && projectContext.memoryMode !== 'off'
+            && (projectContext.role === 'owner' || projectContext.role === 'edit')
+            && shouldExtractAutoMemory(lastMessage.content, 'project')
+          ) {
+            const extractionScope = childSignal(scope.signal, Math.min(settings.classifierTimeoutMs, 8_000))
+            autoSyncJob = {
+              scope: 'project',
+              projectId: projectContext.id,
+              promise: extractAutoMemoryOps({
+                upstream: selectedChat,
+                scope: 'project',
+                latestUserMessage: lastMessage.content,
+                recentContext: priorContext,
+                existing: savedProjectMemoriesList.map((memory) => ({
+                  id: memory.id,
+                  text: memory.text,
+                  pinned: memory.pinned,
+                  automatic: memory.source === 'automatic',
+                })),
+                signal: extractionScope.signal,
+              }).finally(extractionScope.dispose),
+            }
+          }
+        }
+
+        const commitAutoSync = async () => {
+          if (!autoSyncJob || scope.signal.aborted) return
+          try {
+            const ops = await autoSyncJob.promise
+            if (!ops.length || scope.signal.aborted) return
+            const owner = { workspaceId: auth.user.workspaceId, userId: auth.user.sub }
+            const current = input.chatId ? await resolveAiConversationContext({ ...owner, chatId: input.chatId }) : null
+            if (current && ('error' in current || current.archived)) return
+
+            if (autoSyncJob.scope === 'account') {
+              if (!memoryRevision || (current && current.project)) return
+              const applied = await applyAiAutoSyncAccountMemories({
+                ...owner,
+                memoryRevision,
+                observedAt,
+                ops,
+              })
+              if (applied.length > 0 && !scope.clientGone) {
+                sendEvent(reply, {
+                  type: 'memory-update',
+                  count: applied.length,
+                  scope: 'account',
+                  items: applied,
+                })
+              }
+            } else if (autoSyncJob.projectId) {
+              if (current && (
+                current.project?.id !== autoSyncJob.projectId
+                || (current.project.role !== 'owner' && current.project.role !== 'edit')
+              )) return
+              const applied = await applyAiAutoSyncProjectMemories({
+                workspaceId: auth.user.workspaceId,
+                projectId: autoSyncJob.projectId,
+                userId: auth.user.sub,
+                ops,
+              })
+              if (applied.length > 0 && !scope.clientGone) {
+                sendEvent(reply, {
+                  type: 'memory-update',
+                  count: applied.length,
+                  scope: 'project',
+                  projectId: autoSyncJob.projectId,
+                  items: applied,
+                })
+              }
+            }
+          } catch {
+            app.log.warn('Optional AI memory auto-sync failed')
+          }
+        }
 
         if (usesResponses) {
           /*
@@ -1371,6 +1557,7 @@ export function registerAiRoutes(
           }
           await streamTools(requestMessagesWithDocuments, systemPrompt, attachments, input.webSearch ? 'manual' : undefined)
           announceDocumentSources()
+          await commitAutoSync()
           sendWritingDraft()
           sendEvent(reply, { type: 'done', finishReason: 'stop' })
           return
@@ -1378,19 +1565,6 @@ export function registerAiRoutes(
 
         if (!selectedChat) throw aiFailure('AI_UNAVAILABLE', 503)
         sendEvent(reply, { type: 'status', stage: 'chatting', mode: 'chat' })
-        const memoryRevision = personalizationState?.memoryRevision
-        const lastMessage = messages.at(-1)
-        const candidate = input.captureMemory && input.personalized && !input.temporary
-          && !projectContext && !context.archived && !isRewrite && !contextImage
-          && !input.documentQuote && !input.replyQuote && !input.documentIds.length
-          && personalizationState?.autoMemoryEnabled && memoryRevision && lastMessage?.role === 'user'
-          ? automaticMemoryCandidate(lastMessage.content)
-          : null
-        const extractionScope = candidate ? childSignal(scope.signal, Math.min(settings.classifierTimeoutMs, 2500)) : null
-        const memoryChanges = candidate && extractionScope
-          ? extractAutomaticMemoryChanges({ upstream: selectedChat, candidate, signal: extractionScope.signal })
-            .finally(extractionScope.dispose)
-          : null
         let hasAnswerText = false
         const citationStream = inlineDocumentCitations
           ? createDocumentCitationStream(documentProjection.sources.length, (text) => {
@@ -1429,21 +1603,8 @@ export function registerAiRoutes(
           throw aiFailure('AI_TRUNCATED')
         }
         announceDocumentSources(citationOffsets)
-        if (memoryChanges && memoryRevision && !scope.signal.aborted && (finishReason === 'stop' || finishReason === 'end_turn')) {
-          try {
-            const changes = await memoryChanges
-            if (changes.length && !scope.signal.aborted) {
-              const owner = { workspaceId: auth.user.workspaceId, userId: auth.user.sub }
-              // A chat can be moved into a project or archived during extraction.
-              const current = input.chatId ? await resolveAiConversationContext({ ...owner, chatId: input.chatId }) : null
-              if ((!current || (!('error' in current) && !current.project && !current.archived)) && !scope.signal.aborted) {
-                const count = await applyAiAutomaticMemories({ ...owner, memoryRevision, observedAt, changes })
-                if (count > 0 && !scope.clientGone) sendEvent(reply, { type: 'memory-update', count })
-              }
-            }
-          } catch {
-            app.log.warn('Optional AI memory update failed')
-          }
+        if (!scope.signal.aborted && (finishReason === 'stop' || finishReason === 'end_turn')) {
+          await commitAutoSync()
         }
         sendWritingDraft()
         sendEvent(reply, { type: 'done', finishReason: 'stop' })

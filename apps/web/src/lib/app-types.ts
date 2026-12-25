@@ -5,7 +5,7 @@ export type UpdateInfo = { version: string; url?: string; status: 'available' | 
 
 export type CollabStatus = 'connecting' | 'connected' | 'disconnected'
 
-export type RightTab = 'comments' | 'history'
+export type RightTab = 'workbench' | 'comments' | 'history'
 
 /**
  * Which surface the main column shows when no document is open.

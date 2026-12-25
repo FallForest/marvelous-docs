@@ -470,6 +470,11 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+.ai-section-collapse > .art-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
 
 .ai-project-bar {
   display: flex;
@@ -481,11 +486,6 @@
   min-height: 26px;
   padding: 0 8px;
   font-size: 10.5px;
-}
-.ai-project-bar > .ai-new-btn .art-icon {
-  width: 14px;
-  height: 14px;
-  flex-basis: 14px;
 }
 
 .ai-project-row > .art-icon {

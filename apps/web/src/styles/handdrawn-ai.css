@@ -13,7 +13,7 @@
 :root[data-theme='handdrawn'] .ai-dialog-frame,
 :root[data-theme='handdrawn'] .ai-project-dialog,
 :root[data-theme='handdrawn'] .ai-shortcut-panel{
-  animation:handdrawn-settle var(--duration-slow) var(--ease-decelerate) backwards;
+  animation:handdrawn-settle var(--duration-base) var(--ease-spring-snappy) backwards;
 }
 
 :root[data-theme='handdrawn'] .ai-shortcut-panel{
@@ -94,7 +94,8 @@
   .ai-image-viewer-header,
   .ai-image-mask-header,
   .ai-answer-table-dialog-header,
-  .ai-project-sources__header
+  .ai-project-sources__header,
+  .ai-project-memory__header
 ){
   border-bottom-color:transparent;
   background-color:var(--surface-soft);
@@ -285,7 +286,10 @@
   .ai-project-sources__meta-panel,
   .ai-project-sources__preview,
   .ai-project-sources__notice,
-  .ai-project-sources__text-form
+  .ai-project-sources__text-form,
+  .ai-project-memory__row,
+  .ai-project-memory__banner,
+  .ai-memory-update-pill
 ){
   border-color:var(--border);
   border-radius:7px 10px 6px 9px;
@@ -344,7 +348,7 @@
     .ai-writing-dialog,.ai-csv-preview-dialog,.ai-image-gallery,.ai-image-viewer,
     .ai-image-mask-dialog,.ai-answer-table-dialog,.ai-writing-header,.ai-writing-toolbar,
     .ai-csv-preview__header,.ai-gallery-header,.ai-image-viewer-header,.ai-image-mask-header,
-    .ai-answer-table-dialog-header,.ai-project-sources__header,.ai-starter:hover:not(:disabled),
+    .ai-answer-table-dialog-header,.ai-project-sources__header,.ai-project-memory__header,.ai-starter:hover:not(:disabled),
     .ai-gallery-tile:hover,.ai-message,.ai-thinking i,.ai-empty-eyebrow::after,.ai-starter-arrow
   ){animation:none}
   :root[data-theme='handdrawn'] :is(.ai-header h2::after,.shared-document-title>span){animation:none}

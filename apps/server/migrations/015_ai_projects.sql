@@ -35,10 +35,14 @@ CREATE INDEX IF NOT EXISTS ai_projects_owner_updated
 ALTER TABLE ai_chats ADD COLUMN IF NOT EXISTS project_id uuid;
 
 -- Idempotent guard: `ADD CONSTRAINT` has no IF NOT EXISTS form.
+-- Migration 018 replaces `ai_chats_project_owner` with
+-- `ai_chats_project_workspace` so shared-project members can create chats in
+-- projects they do not own; skip re-adding the old constraint once 018 has run.
 DO $$ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
-    WHERE conname = 'ai_chats_project_owner' AND conrelid = 'ai_chats'::regclass
+    WHERE conname IN ('ai_chats_project_owner', 'ai_chats_project_workspace')
+      AND conrelid = 'ai_chats'::regclass
   ) THEN
     ALTER TABLE ai_chats
       ADD CONSTRAINT ai_chats_project_owner

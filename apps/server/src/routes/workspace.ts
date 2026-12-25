@@ -1,22 +1,25 @@
 import type { FastifyInstance } from 'fastify'
 import { pool } from '../core/db.js'
 import { safeUser } from '../core/security.js'
+import { requireWorkspaceMember } from '../domain/guards.js'
 import { templates } from '../lib/templates.js'
 import type { AuthRequest } from '../core/types.js'
 import type { RouteDeps } from './deps.js'
 
 /** Workspace-level reads: members, stats, and the template catalogue. */
 export function registerWorkspaceRoutes(app: FastifyInstance, deps: RouteDeps) {
-  app.get('/api/v1/workspace/members', deps.authenticate, async (request) => {
+  app.get('/api/v1/workspace/members', deps.authenticate, async (request, reply) => {
     const auth = request as AuthRequest
+    if (!await requireWorkspaceMember(auth, reply)) return
     const result = await pool.query(
       'SELECT u.id,u.email,u.name,m.role FROM users u JOIN memberships m ON m.user_id=u.id WHERE m.workspace_id=$1 ORDER BY u.name',
       [auth.user.workspaceId])
     return { members: result.rows.map((row) => ({ ...safeUser(row), role: row.role })) }
   })
 
-  app.get('/api/v1/workspace/stats', deps.authenticate, async (request) => {
+  app.get('/api/v1/workspace/stats', deps.authenticate, async (request, reply) => {
     const auth = request as AuthRequest
+    if (!await requireWorkspaceMember(auth, reply)) return
     const result = await pool.query<Record<string, string>>(
       `SELECT
          (SELECT count(*) FROM documents WHERE workspace_id=$1 AND kind='document' AND deleted_at IS NULL) AS documents,

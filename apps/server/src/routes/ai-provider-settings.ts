@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { fail } from '../core/http.js'
 import type { AuthRequest } from '../core/types.js'
-import { aiProviderKeyForDiscovery, canStoreAiProviderKeys, listAiProviderSettings, resetAiProviderSettings, saveAiProviderSettings } from '../domain/ai-provider-settings.js'
+import { aiProviderKeyForDiscovery, canStoreAiProviderKeys, isEnvironmentAiBaseUrl, listAiProviderSettings, resetAiProviderSettings, saveAiProviderSettings } from '../domain/ai-provider-settings.js'
 import { requireWorkspaceAdmin } from '../domain/guards.js'
 import { AI_LIMITS } from '../lib/ai/messages.js'
 import { normalizeManagedAiBaseUrl } from '../lib/ai/provider-fetch.js'
@@ -44,7 +44,7 @@ export function registerAiProviderSettingsRoutes(app: FastifyInstance, deps: Rou
     if (!baseUrl) return fail(reply, 400, 'INVALID_INPUT', '请填写可公开访问的 HTTPS 服务商地址。')
     const apiKey = body.data.apiKey || await aiProviderKeyForDiscovery(auth.user.workspaceId, params.data.kind, baseUrl)
     if (!apiKey) return fail(reply, 400, 'AI_PROVIDER_KEY_REQUIRED', '请填写与当前服务商地址对应的 API Key。')
-    const upstream = { baseUrl, apiKey, model: '', workspaceManaged: true as const }
+    const upstream = { baseUrl, apiKey, model: '', workspaceManaged: !isEnvironmentAiBaseUrl(params.data.kind, baseUrl) }
     const pathOnly = new URL(baseUrl).pathname
     const candidates = body.data.apiKey && (!pathOnly || pathOnly === '/')
       ? ['v1/models', 'models']

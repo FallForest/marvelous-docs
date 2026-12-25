@@ -6,7 +6,7 @@ the point" outcomes came from editing the wrong copy of a rule, from guessing at
 behaviour instead of running the surface, or from handing back an unverified
 change.
 
-Read this file, then `docs/STRUCTURE.md`, before touching any source file.
+Read this file, `docs/STRUCTURE.md`, and `docs/DESIGN-SYSTEM.md` before touching any source file.
 
 ## The one rule
 
@@ -21,6 +21,7 @@ Concrete pairs that have already caused real bugs:
 | Route authorization | `domain/guards.ts` (`requireNode` / `requireDoc`) | an inline `SELECT … FROM memberships` check |
 | Attachment size limits | `lib/ai/limits.ts` | a local `MAX_FILE_BYTES` in a component |
 | Motion durations and easings | `styles/tokens.css` | a literal `0.12s` in another stylesheet |
+| Spacing, typography, radii & UI primitives | `docs/DESIGN-SYSTEM.md`, `styles/tokens.css`, `components/ui/` | ad-hoc button/badge/empty-state CSS or un-tokenized sizes |
 | API paths | `lib/endpoints.ts` | a path spelled inline at a call site |
 
 If you find yourself writing SQL that decides *who may do what*, stop: there is

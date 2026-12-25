@@ -73,7 +73,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: RouteDeps) {
       const token = app.jwt.sign({ sub: user.id, email: user.email, workspaceId: invite.workspace_id } satisfies Claims, { expiresIn: '12h' })
       return { token, user: safeUser({ ...user, role: invite.role }) }
     } catch (error) {
-      await client.query('ROLLBACK')
+      await client.query('ROLLBACK').catch(() => {})
       throw error
     } finally { client.release() }
   })

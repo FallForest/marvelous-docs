@@ -1419,7 +1419,7 @@ export function registerAiHistoryRoutes(app: FastifyInstance, deps: RouteDeps) {
         await client.query('COMMIT')
         return { chat: chatJson(updated.rows[0]!) }
       } catch (error) {
-        await client.query('ROLLBACK')
+        await client.query('ROLLBACK').catch(() => {})
         throw error
       } finally {
         client.release()

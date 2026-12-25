@@ -2,8 +2,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ComponentProps, DragEvent, FormEvent, ReactNode } from 'react'
 import {
   AlertCircle, Archive, ArchiveRestore, ArrowDown, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Copy, Download, FilePlus,
-  FileText, Folder, FolderMinus, FolderOpen, FolderPlus, GitBranch, History, Image as ImageIcon, Lightbulb, Link2,
-  Mic, MoreHorizontal, MoveRight, Pause, PanelLeftClose, PanelLeftOpen, PanelRight, Pencil, Pin, Play, Plus, RefreshCw, Search, Send, Settings2,
+  FileText, Folder, FolderMinus, FolderOpen, FolderPlus, GitBranch, History, Image as ImageIcon, LayoutGrid, Lightbulb, Link2,
+  Maximize2, Mic, MoreHorizontal, MoveRight, Pause, PanelLeftClose, PanelLeftOpen, PanelRight, Pencil, Pin, Play, Plus, RefreshCw, Search, Send, Settings2,
   Share2, SlidersHorizontal, Sparkles, Square, Table2, Trash2, Users, Volume2, X,
 } from 'lucide-react'
 import ArtIcon from '../ui/ArtIcon'
@@ -54,6 +54,7 @@ import AiFileLibraryPicker from './AiFileLibraryPicker'
 import AiMarkdown from './AiMarkdown'
 import AiProjectDialog from './AiProjectDialog'
 import { AiChatDocumentPicker } from './AiProjectDocumentPicker'
+import AiProjectMemoryDialog from './AiProjectMemoryDialog'
 import AiProjectShareDialog from './AiProjectShareDialog'
 import AiProjectSourcesDialog from './AiProjectSourcesDialog'
 import AiSharePanel from './AiSharePanel'
@@ -116,6 +117,8 @@ type AiAssistantDialogProps = {
   onInsertImage?: (image: AiImage, prompt: string) => Promise<void>
   /** Parent-owned dock switch; without it the header offers no dock row. */
   onToggleDock?: () => void
+  /** Switch from docked AI side panel to the unified right workbench panel. */
+  onOpenWorkbench?: () => void
   /**
    * Parent-owned entry to the app's settings surface. The dialog keeps no copy:
    * it only closes its menu, returns focus, and asks the parent to raise it.
@@ -361,15 +364,17 @@ function CitedMarkdown({
 
 export default function AiAssistantDialog({
   assistant, token, onClose, onSaveAssistantDocument,
-  presentation, dockAvailable = false, onPresentationChange,
+  docked, presentation, dockAvailable = false, onPresentationChange,
   compactViewport = false, wideViewport = false,
   documentTitle, activeDocumentId, documentQuote, documentImage, onConsumeDocumentImage,
-  onClearDocumentQuote, onInsertContent, onInsertImage, onToggleDock,
+  onClearDocumentQuote, onInsertContent, onInsertImage, onToggleDock, onOpenWorkbench,
   onOpenPersonalization, onOpenModelSettings, archivedChatsRequest, onConsumeArchivedChatsRequest,
   defaultImageSize, showWaitingGame = true,
 }: AiAssistantDialogProps) {
   const activePresentation = presentation ?? 'modal'
-  const isDocked = activePresentation === 'dock'
+  const isDocked = presentation !== undefined
+    ? presentation === 'dock' && (docked ?? true)
+    : Boolean(docked)
   const compactHeader = compactViewport || isDocked
   const isPage = activePresentation === 'page'
   const isThreadEmpty = !assistant.chatLoading && assistant.displayMessages.length === 0
@@ -464,9 +469,11 @@ export default function AiAssistantDialog({
   const menuDismissedAt = useRef(0)
   // Project surface: one modal, one scope switch, one move, one drag at a time.
   const [projectDialog, setProjectDialog] = useState<ProjectDialogState | null>(null)
-  // The sources surface is pinned to the project (and session) it was opened
-  // for, so a later scope change cannot leave another project's list on screen.
+  // The sources and memory surfaces are pinned to the project (and session)
+  // they were opened for, so a later scope change cannot leave another
+  // project's list on screen.
   const [sourcesProject, setSourcesProject] = useState<{ id: string; name: string } | null>(null)
+  const [memoryProject, setMemoryProject] = useState<{ id: string; name: string } | null>(null)
   // One reply snapshot at a time. The ref blocks a second click before the
   // pending state has rendered; the state only labels the affected row.
   const [addingSourceKey, setAddingSourceKey] = useState<string | null>(null)
@@ -904,8 +911,8 @@ export default function AiAssistantDialog({
       if (current?.kind !== 'settings' && current?.kind !== 'share') return current
       const latest = assistant.projects.find((project) => project.id === current.project.id)
       // Settings is a write surface: a chat-only role may not keep it open,
-      // and an owner/edit keeps reading the freshly refreshed role and flags.
-      if (!latest || (latest.role ?? 'owner') === 'chat') return null
+      // while share stays open so chat members can view members or leave.
+      if (!latest || (current.kind === 'settings' && (latest.role ?? 'owner') === 'chat')) return null
       return { ...current, project: latest }
     })
   }, [assistant.projects, assistant.projectsLoading])
@@ -915,6 +922,7 @@ export default function AiAssistantDialog({
   // the composer draft is untouched either way.
   useEffect(() => {
     setSourcesProject(null)
+    setMemoryProject(null)
   }, [assistant.projectId, token])
 
   useEffect(() => {
@@ -2320,7 +2328,7 @@ export default function AiAssistantDialog({
           title={temporary && !active ? '临时对话需要先保存或退出后才能切换' : saveBlocked ? '请先处理未保存的内容' : rowTitle}
           onClick={() => void chooseChat(chat.id, pinnedShortcut)}>
           <span className="ai-chat-title-line">
-            {pinned && <span className="ai-chat-pin" role="img" aria-label="已置顶" title="已置顶"><Pin size={11} aria-hidden="true" /></span>}
+            {pinned && <span className="ai-chat-pin" role="img" aria-label="已置顶" title="已置顶"><ArtIcon name="pin-tack" fallback={<Pin size={11} aria-hidden="true" />} /></span>}
             <span className="ai-chat-title">{chat.title || '新对话'}</span>
           </span>
           {chat.owned === false && <span className="ai-chat-time">{chat.ownerName || '共享对话'}</span>}
@@ -2353,13 +2361,13 @@ export default function AiAssistantDialog({
                 setChatMenuId(null)
                 const changed = await assistant.pinChat(chat.id, !pinned)
                 if (changed) focusMovedRow('chat', chat.id, '.ai-chat-more')
-              }}><Pin size={14} aria-hidden="true" /><span>{pinned ? '取消置顶' : '置顶'}</span></button>}
+              }}><ArtIcon name="pin-tack" fallback={<Pin size={14} aria-hidden="true" />} /><span>{pinned ? '取消置顶' : '置顶'}</span></button>}
             <button type="button" role="menuitem" className="menu-item" aria-label={'重命名对话「' + chat.title + '」'} disabled={assistant.busy}
               onClick={() => { setChatMenuId(null); startRename(chat) }}><Pencil size={14} aria-hidden="true" /><span>重命名</span></button>
             <button type="button" role="menuitem" className="menu-item"
               aria-label={(chat.archived ? '取消归档「' : '归档「') + chat.title + '」'} disabled={assistant.busy}
               onClick={() => { setChatMenuId(null); void assistant.archiveChat(chat.id, !chat.archived) }}>
-              {chat.archived ? <ArchiveRestore size={14} aria-hidden="true" /> : <Archive size={14} aria-hidden="true" />}
+              <ArtIcon name="archive-box" fallback={chat.archived ? <ArchiveRestore size={14} aria-hidden="true" /> : <Archive size={14} aria-hidden="true" />} />
               <span>{chat.archived ? '取消归档' : '归档'}</span>
             </button>
             {(chat.projectId || assistant.projects.length > 0) && <button type="button" role="menuitem" className="menu-item"
@@ -2416,13 +2424,19 @@ export default function AiAssistantDialog({
               setPinningProjectId(null)
               if (!pinned) setProjectRailError((pinnedShortcut ? '取消置顶' : '置顶') + '项目失败，请稍后重试。')
               else focusMovedRow('project', project.id, '.ai-project-more')
-            }}><Pin size={14} aria-hidden="true" /><span>{pinnedShortcut ? '取消置顶' : '置顶项目'}</span></button>
+            }}><ArtIcon name="pin-tack" fallback={<Pin size={14} aria-hidden="true" />} /><span>{pinnedShortcut ? '取消置顶' : '置顶项目'}</span></button>
           <button type="button" role="menuitem" className="menu-item"
             disabled={switchingScope || movingChatId !== null}
             onClick={() => {
               setProjectMenuId(null)
               setSourcesProject({ id: project.id, name: project.name })
             }}><ArtIcon name="folder" fallback={<FolderOpen size={14} aria-hidden="true" />} /><span>项目资料</span></button>
+          <button type="button" role="menuitem" className="menu-item"
+            disabled={switchingScope || movingChatId !== null}
+            onClick={() => {
+              setProjectMenuId(null)
+              setMemoryProject({ id: project.id, name: project.name })
+            }}><Sparkles size={14} aria-hidden="true" /><span>项目记忆</span></button>
           <button type="button" role="menuitem" className="menu-item"
             disabled={switchingScope || movingChatId !== null}
             onClick={() => {
@@ -2451,7 +2465,7 @@ export default function AiAssistantDialog({
     {pinnedTotal > 0 && <section className="ai-pinned-section" aria-label="置顶">
       <button type="button" className="ai-section-collapse" aria-expanded={pinnedSectionOpen} onClick={() => setPinnedSectionOpen((open) => !open)}>
         {pinnedSectionOpen ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
-        <Pin size={12} aria-hidden="true" />
+        <ArtIcon name="pin-tack" fallback={<Pin size={12} aria-hidden="true" />} />
         <span>置顶</span>
         <small>{pinnedTotal}</small>
       </button>
@@ -2480,7 +2494,7 @@ export default function AiAssistantDialog({
           onClick={() => setProjectDialog({ kind: 'create' })}
           disabled={switchingScope || projectDialog !== null}
         >
-          <FolderPlus size={13} aria-hidden="true" /><span>新建</span>
+          <ArtIcon name="folder" fallback={<FolderPlus size={13} aria-hidden="true" />} /><span>新建</span>
         </button>
       </div>
       {assistant.projectsError && <div className="ai-history-error" role="alert">
@@ -2604,7 +2618,7 @@ export default function AiAssistantDialog({
 
   const moveDialogChat = projectDialog?.kind === 'move' ? findChatSummary(projectDialog.chatId) : null
   const modelPicker = assistant.mode !== 'image' && service.chatModels.length > 1 ? <Select
-    className={'ai-model-picker ' + (compactHeader ? 'ai-composer-picker' : 'ai-header-model')}
+    className="ai-model-picker ai-composer-picker"
     label="模型"
     value={assistant.chatModel ?? ''}
     disabled={assistant.busy}
@@ -2743,7 +2757,7 @@ export default function AiAssistantDialog({
             aria-expanded={!pageHistoryCollapsed}
             aria-controls="ai-history-panel"
             onClick={() => togglePageHistory(true)}
-          ><PanelLeftClose size={16} aria-hidden="true" /></button>}
+          ><ArtIcon name="sidebar-collapse" fallback={<PanelLeftClose size={16} aria-hidden="true" />} /></button>}
         </div>}
 
         <nav className="ai-rail-primary-nav" aria-label="AI 快捷入口">
@@ -2836,7 +2850,7 @@ export default function AiAssistantDialog({
                 aria-expanded={false}
                 aria-controls="ai-history-panel"
                 onClick={() => togglePageHistory(false)}
-              ><PanelLeftOpen size={16} aria-hidden="true" /></button>
+              ><ArtIcon name="sidebar-collapse" fallback={<PanelLeftOpen size={16} aria-hidden="true" />} /></button>
               <button
                 type="button"
                 className="icon-btn ai-header-new-chat"
@@ -2846,7 +2860,6 @@ export default function AiAssistantDialog({
                 disabled={temporary || assistant.busy || assistant.chatLoading || saveBlocked || temporarySaving || (blank && !assistant.chatTitle)}
               ><ArtIcon name="new-document" fallback={<Plus size={16} aria-hidden="true" />} /></button>
             </>}
-            {!compactHeader && modelPicker}
           </div>
           <div className="ai-header-copy">
             <h2 id={titleId} className={assistant.displayMessages.length === 0 && !assistant.chatTitle && service.chatModels.length > 1 ? 'is-subtle-empty' : undefined}>
@@ -2867,6 +2880,15 @@ export default function AiAssistantDialog({
                 <ArtIcon name="folder" fallback={<Folder size={11} aria-hidden="true" />} />
                 <span>项目 · {activeProject?.name || '当前项目'}</span>
               </p>}
+              {activeProject && !temporary && <button
+                type="button"
+                className="ai-project-memory-chip"
+                onClick={() => setMemoryProject({ id: activeProject.id, name: activeProject.name })}
+                title="查看或管理当前项目的记忆"
+              >
+                <Sparkles size={11} aria-hidden="true" />
+                <span>项目记忆</span>
+              </button>}
             </div>
             {headerStatus && <span id={descriptionId} className="ai-header-status">{headerStatus}</span>}
           </div>
@@ -2884,6 +2906,30 @@ export default function AiAssistantDialog({
                 else void startTemporaryChat()
               }}
             ><ArtIcon name="recent" fallback={<Clock size={16} aria-hidden="true" />} /></button>}
+            {isDocked && onOpenWorkbench && <button
+              type="button"
+              className="icon-btn"
+              aria-label="切换到右侧工作台"
+              title="切换到右侧工作台"
+              onClick={onOpenWorkbench}
+            ><LayoutGrid size={15} aria-hidden="true" /></button>}
+            {isDocked && onPresentationChange && <button
+              type="button"
+              className="icon-btn"
+              aria-label="展开为全页对话"
+              title="展开为全页对话"
+              onClick={() => onPresentationChange('page')}
+            ><Maximize2 size={15} aria-hidden="true" /></button>}
+            {!isDocked && dockAvailable && (onPresentationChange || onToggleDock) && <button
+              type="button"
+              className="icon-btn ai-header-dock-btn"
+              aria-label="停靠到右侧栏"
+              title="停靠到右侧栏"
+              onClick={() => {
+                if (onPresentationChange) onPresentationChange('dock')
+                else onToggleDock?.()
+              }}
+            ><PanelRight size={16} aria-hidden="true" /></button>}
             {!compactHeader && <button
               type="button"
               className="icon-btn ai-header-share"
@@ -3353,6 +3399,46 @@ export default function AiAssistantDialog({
                           type="button" className="secondary-btn" onClick={() => regenerateFrom(message)}
                         ><RefreshCw size={14} aria-hidden="true" />重试</button>}
                       </div>}
+                      {message.role === 'assistant'
+                        && assistant.activeChatOwned
+                        && !assistant.viewingVersion
+                        && assistant.memoryUpdates[message.id]
+                        && (() => {
+                          const update = assistant.memoryUpdates[message.id]!
+                          const isProject = update.scope === 'project'
+                          const added = update.items.filter((item) => item.op === 'added').length
+                          const updated = update.items.filter((item) => item.op === 'updated').length
+                          const deleted = update.items.filter((item) => item.op === 'deleted').length
+                          const parts: string[] = []
+                          if (added > 0) parts.push(`新增 ${added} 条`)
+                          if (updated > 0) parts.push(`更新 ${updated} 条`)
+                          if (deleted > 0) parts.push(`清理 ${deleted} 条`)
+                          const summaryLabel = parts.length ? parts.join('、') : `${update.count} 条`
+                          const preview = update.items[0]?.text
+                          const targetProject = isProject
+                            ? assistant.projects.find((project) => project.id === (update.projectId ?? assistant.projectId)) ?? activeProject
+                            : null
+                          return (
+                            <div className="ai-memory-update-pill" role="status">
+                              <Sparkles size={12} aria-hidden="true" />
+                              <span className="ai-memory-update-pill-text">
+                                已自动{isProject ? '更新项目记忆' : '更新记忆'}（{summaryLabel}）
+                                {preview ? `：「${preview.length > 36 ? preview.slice(0, 36) + '…' : preview}」` : ''}
+                              </span>
+                              <button
+                                type="button"
+                                className="ai-memory-update-pill-action"
+                                onClick={() => {
+                                  if (isProject && targetProject) {
+                                    setMemoryProject({ id: targetProject.id, name: targetProject.name })
+                                  } else {
+                                    onOpenPersonalization()
+                                  }
+                                }}
+                              >{isProject ? '查看项目记忆' : '管理记忆'}</button>
+                            </div>
+                          )
+                        })()}
                     </div>
                     {!assistant.viewingVersion && <div className={'ai-message-actions' + (isLatestSettledAssistant ? ' is-latest' : '') + (messageMenuOpen || (readAloudActive && readAloud.status !== 'idle') || (readAloudErrorId === message.id && Boolean(readAloud.error)) ? ' is-open' : '')}>
                       <button type="button" className="is-icon" onClick={() => { setMessageMenuId(null); void handleCopy(message) }} aria-label="复制消息" title="复制消息"><ArtIcon name="copy" fallback={<Copy size={14} />} /></button>
@@ -3375,7 +3461,7 @@ export default function AiAssistantDialog({
                           }}
                         >{readAloudActive && readAloud.status === 'playing' ? <Pause size={14} aria-hidden="true" />
                           : readAloudActive && readAloud.status === 'paused' ? <Play size={14} aria-hidden="true" />
-                            : <Volume2 size={14} aria-hidden="true" />}</button>
+                            : <ArtIcon name="speaker-audio" fallback={<Volume2 size={14} aria-hidden="true" />} />}</button>
                         {readAloudActive && readAloud.status !== 'idle' && <span className="ai-read-aloud-controls">
                           {readAloud.status === 'starting' && <span className="ai-read-aloud-status" role="status">正在启动朗读…</span>}
                           {(readAloud.status === 'playing' || readAloud.status === 'paused' || readAloud.status === 'starting') && <button type="button" className="ai-read-aloud-stop" aria-label="停止朗读" title="停止朗读" onClick={(event) => {
@@ -3388,7 +3474,7 @@ export default function AiAssistantDialog({
                         {readAloudErrorId === message.id && readAloud.error && <span className="ai-read-aloud-error" role="alert">{readAloud.error}</span>}
                       </>}
                       {message.role === 'user' && <button type="button" className="is-icon" disabled={rewriteDisabled} onClick={() => { setMessageMenuId(null); startEdit(message) }} aria-label="编辑消息并重新回答" title="编辑消息并重新回答"><Pencil size={14} /></button>}
-                      {message.role === 'assistant' && <button type="button" className="is-icon" disabled={rewriteDisabled} onClick={() => { setMessageMenuId(null); regenerateFrom(message) }} aria-label="重新生成回答" title="重新生成回答"><RefreshCw size={14} /></button>}
+                      {message.role === 'assistant' && <button type="button" className="is-icon" disabled={rewriteDisabled} onClick={() => { setMessageMenuId(null); regenerateFrom(message) }} aria-label="重新生成回答" title="重新生成回答"><ArtIcon name="regenerate" fallback={<RefreshCw size={14} />} /></button>}
                       <span className="ai-msg-more-anchor">
                         <button
                           type="button"
@@ -3422,6 +3508,15 @@ export default function AiAssistantDialog({
                             className="menu-item"
                             onClick={() => {
                               setMessageMenuId(null)
+                              const update = assistant.memoryUpdates[message.id]
+                              if (update?.scope === 'project') {
+                                const targetId = update.projectId ?? assistant.projectId
+                                const project = assistant.projects.find((item) => item.id === targetId)
+                                if (project) {
+                                  setMemoryProject({ id: project.id, name: project.name })
+                                  return
+                                }
+                              }
                               onOpenPersonalization()
                             }}
                           ><ArtIcon name="settings-sliders" fallback={<SlidersHorizontal size={14} aria-hidden="true" />} /><span>已更新记忆 · 管理</span></button>}
@@ -3543,7 +3638,7 @@ export default function AiAssistantDialog({
                             setMessageMenuId(null)
                             void branchFrom(message)
                           }}
-                        ><GitBranch size={14} aria-hidden="true" /><span>分支</span></button>
+                        ><ArtIcon name="branch-fork" fallback={<GitBranch size={14} aria-hidden="true" />} /><span>分支</span></button>
                         </Popover>
                       </span>
                     </div>}
@@ -3641,8 +3736,8 @@ export default function AiAssistantDialog({
               editReference={editReference ?? undefined}
               onRemoveEditReference={() => setEditReference(null)}
               portalContainer={dialogRef.current}
+              afterPlus={modelPicker}
               actions={<>
-                {compactHeader && modelPicker}
                 <button
                   type="button"
                   className="icon-btn ai-voice-entry"
@@ -3868,14 +3963,30 @@ export default function AiAssistantDialog({
       onMove={(id) => moveChat(projectDialog.chatId, id)}
       onClose={() => setProjectDialog(null)}
     />}
-    {sourcesProject && <AiProjectSourcesDialog
-      token={token}
-      activeDocumentId={activeDocumentId}
-      project={sourcesProject}
-      toolsAvailable={service.toolsAvailable}
-      readOnly={activeProject?.role === 'chat'}
-      onClose={() => setSourcesProject(null)}
-    />}
+    {sourcesProject && (() => {
+      const liveProject = assistant.projects.find((project) => project.id === sourcesProject.id)
+      return (
+        <AiProjectSourcesDialog
+          token={token}
+          activeDocumentId={activeDocumentId}
+          project={liveProject ? { id: liveProject.id, name: liveProject.name } : sourcesProject}
+          toolsAvailable={service.toolsAvailable}
+          readOnly={(liveProject?.role ?? 'owner') === 'chat'}
+          onClose={() => setSourcesProject(null)}
+        />
+      )
+    })()}
+    {memoryProject && (() => {
+      const liveProject = assistant.projects.find((project) => project.id === memoryProject.id)
+      return (
+        <AiProjectMemoryDialog
+          token={token}
+          project={liveProject ? { id: liveProject.id, name: liveProject.name } : memoryProject}
+          readOnly={(liveProject?.role ?? 'owner') === 'chat'}
+          onClose={() => setMemoryProject(null)}
+        />
+      )
+    })()}
     {documentPickerOpen && <AiChatDocumentPicker
       token={token}
       activeDocumentId={activeDocumentId}

@@ -304,3 +304,40 @@ test('every trash route requires a session', async () => {
     assert.equal(response.statusCode, 401, method + ' ' + url)
   }
 })
+
+test('restoring a child inside a trashed restricted folder keeps it hidden and preserves protection after purge', async () => {
+  const folder = await createDocument('受限回收站文件夹', true)
+  const child = await createDocument('机密子节点')
+  await pool.query('UPDATE documents SET parent_id=$2 WHERE id=$1', [child.id, folder.id])
+  await trashIt(folder.id)
+
+  const restore = await app.inject({ method: 'POST', url: '/api/v1/documents/' + child.id + '/restore', headers: auth(adminToken) })
+  assert.equal(restore.statusCode, 200, restore.body)
+
+  const listed = await app.inject({ method: 'GET', url: '/api/v1/documents', headers: auth(memberToken) })
+  assert.equal(listed.statusCode, 200)
+  assert.ok(!listed.json().documents.some((row: { id: string }) => row.id === child.id))
+
+  const purged = await app.inject({ method: 'DELETE', url: '/api/v1/documents/' + folder.id + '/permanent', headers: auth(adminToken) })
+  assert.equal(purged.statusCode, 200)
+
+  const afterPurge = await app.inject({ method: 'GET', url: '/api/v1/documents/' + child.id, headers: auth(memberToken) })
+  assert.equal(afterPurge.statusCode, 403, 'materialized restriction survives folder purge')
+})
+
+test('emptying the bin skips hidden restricted children and refuses viewer-only grants', async () => {
+  const folder = await createDocument('公开回收站文件夹')
+  const hiddenChild = await createDocument('隐藏受限子文档', true)
+  await pool.query('UPDATE documents SET parent_id=$2 WHERE id=$1', [hiddenChild.id, folder.id])
+  await trashIt(folder.id)
+
+  const viewerDoc = await createDocument('仅可查看受限文档', true)
+  await pool.query("INSERT INTO document_acl(document_id,user_id,role) VALUES ($1,$2,'viewer')", [viewerDoc.id, await memberId()])
+  await trashIt(viewerDoc.id)
+
+  const asMember = await app.inject({ method: 'DELETE', url: '/api/v1/documents/trash', headers: auth(memberToken) })
+  assert.equal(asMember.statusCode, 200, asMember.body)
+
+  const surviving = await pool.query<{ id: string }>('SELECT id FROM documents WHERE id = ANY($1::uuid[])', [[hiddenChild.id, viewerDoc.id]])
+  assert.equal(surviving.rows.length, 2, 'both hidden restricted child and viewer-only restricted doc survive')
+})

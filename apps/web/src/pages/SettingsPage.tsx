@@ -1,6 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronDown, ChevronRight, FileText, LogOut, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, UserRound, X } from 'lucide-react'
-import AiConnectionCheck from '../components/ai/AiConnectionCheck'
 import AiPersonalizationPanel from '../components/ai/AiPersonalizationPanel'
 import AiProviderSettings from '../components/ai/AiProviderSettings'
 import ManagedChatShares from '../components/ai/ManagedChatShares'
@@ -60,8 +59,7 @@ const EXPORTS = [
 export default function SettingsPage(props: Props) {
   const { narrow, user, token, themeId, preferences, service, onClose, onPreferencesChange } = props
   const [section, setSection] = useState<SettingsSection | null>(() => narrow && props.initialSection === 'general' ? null : props.initialSection)
-  const [providerOpen, setProviderOpen] = useState(false)
-  const [checkKey, setCheckKey] = useState(0)
+  const [providerOpen, setProviderOpen] = useState(true)
   const dialog = useRef<HTMLDialogElement>(null)
   const detail = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
@@ -147,6 +145,29 @@ export default function SettingsPage(props: Props) {
             </section>
           </>}
           {active === 'models' && <>
+            {isAdmin && <section className="app-settings-card app-settings-provider-card">
+              <button
+                type="button"
+                className="app-settings-disclosure"
+                aria-expanded={providerOpen}
+                aria-controls={providerPanelId}
+                onClick={() => setProviderOpen(open => !open)}
+              >
+                <span className="app-settings-disclosure-copy">
+                  <b>模型服务商接入</b>
+                  <small>分别配置工作区的对话模型与生图模型地址、Key，并一键拉取与测试。</small>
+                </span>
+                <ChevronDown className="app-settings-disclosure-icon" size={18} aria-hidden="true" />
+              </button>
+              {providerOpen && <div id={providerPanelId} className="app-settings-provider-body">
+                <AiProviderSettings
+                  token={token}
+                  service={service}
+                  onRefreshService={props.onRefreshService}
+                  onChanged={props.onRefreshService}
+                />
+              </div>}
+            </section>}
             <section className="app-settings-card">
               <h3>新对话的默认选项</h3>
               <p>仅用于新对话；已有对话会保留各自的设置。</p>
@@ -163,7 +184,7 @@ export default function SettingsPage(props: Props) {
                 <Select label="默认画幅" value={preferences.defaultImageSize} options={IMAGE_SIZES} onValueChange={defaultImageSize => onPreferencesChange({ defaultImageSize: defaultImageSize as SettingsPreferences['defaultImageSize'] })} />
               </div>
             </section>
-            <section className="app-settings-card">
+            {!isAdmin && <section className="app-settings-card">
               <div className="app-settings-row">
                 <h3>服务状态</h3>
                 <button type="button" className="secondary-btn" disabled={service.loading} onClick={props.onRefreshService}>{service.loading ? '检查中…' : '刷新状态'}</button>
@@ -175,31 +196,6 @@ export default function SettingsPage(props: Props) {
                 <div><dt>搜索与附件</dt><dd>{service.toolsAvailable ? '可用' : '不可用'}</dd></div>
               </dl>}
               {service.error && <p role="status">{service.error}</p>}
-            </section>
-            {isAdmin && <section className="app-settings-card app-settings-provider-card">
-              <button
-                type="button"
-                className="app-settings-disclosure"
-                aria-expanded={providerOpen}
-                aria-controls={providerPanelId}
-                onClick={() => setProviderOpen(open => !open)}
-              >
-                <span className="app-settings-disclosure-copy">
-                  <b>工作区服务商</b>
-                  <small>分别设置工作区的对话和生图服务商。</small>
-                </span>
-                <ChevronDown className="app-settings-disclosure-icon" size={18} aria-hidden="true" />
-              </button>
-              {providerOpen && <div id={providerPanelId} className="app-settings-provider-body">
-                <AiProviderSettings
-                  token={token}
-                  onChanged={() => {
-                    props.onRefreshService()
-                    setCheckKey(key => key + 1)
-                  }}
-                />
-                <AiConnectionCheck key={checkKey} token={token} />
-              </div>}
             </section>}
           </>}
           {active === 'personalization' && <AiPersonalizationPanel token={token} embedded />}

@@ -93,6 +93,7 @@
 [data-theme='handdrawn'] .block-tool-iconbar button:disabled{background:none;color:var(--text-disabled);opacity:.55}
 [data-theme='handdrawn'] .block-tool-iconbar button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 [data-theme='handdrawn'] .block-tool-divider{background:url('/art/handdrawn-v1/decor/pencil-rule.webp') center / 100% 100% no-repeat}
+[data-theme='handdrawn'] .link-popover-open:hover{background-color:var(--tint-sage-softer);color:var(--accent-strong)}
 
 /* Upload reservations are stationery annotations, never saved document nodes.
  * A failed reservation keeps its error ink and an individually framed retry. */

@@ -5,9 +5,10 @@ import { EditorState, NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { history, redo, undo, undoDepth } from '@tiptap/pm/history'
 import { buildEditorExtensions } from '../src/lib/editor/index.ts'
 import {
-  canMoveBlock, deleteBlock, duplicateBlock, insertParagraphBelow, moveBlock,
-  moveBlockBefore, topLevelBlockAt,
+  appendParagraphAfterTrailingTable, canMoveBlock, continueAfterBlock, deleteBlock, duplicateBlock,
+  ensureTrailingParagraph, insertParagraphBelow, moveBlock, moveBlockBefore, topLevelBlockAt,
 } from '../src/lib/editor/blocks.ts'
+import { BlockShortcuts } from '../src/lib/editor/block-shortcuts.ts'
 
 const schema = getSchema(buildEditorExtensions({}))
 const paragraph = text => ({ type: 'paragraph', ...(text ? { content: [{ type: 'text', text }] } : {}) })
@@ -178,4 +179,112 @@ test('selected atom moves as a node selection; invalid/read-only operations stay
   assert.equal(duplicateBlock(editor, 0), false)
   assert.equal(insertParagraphBelow(editor, 0), false)
   assert.ok(editor.state.doc.eq(before))
+})
+
+const cell = (text, header = false) => ({ type: header ? 'tableHeader' : 'tableCell', content: [paragraph(text)] })
+const tableNode = (rows) => ({
+  type: 'table',
+  content: rows.map((cells, rowIdx) => ({
+    type: 'tableRow',
+    content: cells.map((text) => cell(text, rowIdx === 0)),
+  })),
+})
+
+function cellEndPos(doc, rowIndex, colIndex) {
+  let target = -1
+  let currentRow = -1
+  doc.descendants((node, pos) => {
+    if (node.type.name === 'tableRow') {
+      currentRow += 1
+      let col = 0
+      node.forEach((cellNode, offset) => {
+        if (currentRow === rowIndex && col === colIndex) {
+          const p = cellNode.lastChild
+          target = pos + 1 + offset + cellNode.nodeSize - 2
+          if (p) target = pos + 1 + offset + cellNode.nodeSize - 2
+        }
+        col += 1
+      })
+    }
+  })
+  return target
+}
+
+function cellStartPos(doc, rowIndex, colIndex) {
+  let target = -1
+  let currentRow = -1
+  doc.descendants((node, pos) => {
+    if (node.type.name === 'tableRow') {
+      currentRow += 1
+      let col = 0
+      node.forEach((_cellNode, offset) => {
+        if (currentRow === rowIndex && col === colIndex) {
+          target = pos + 1 + offset + 2
+        }
+        col += 1
+      })
+    }
+  })
+  return target
+}
+
+test('ensureTrailingParagraph and appendParagraphAfterTrailingTable let writers leave a trailing table', () => {
+  const trailing = fixture([tableNode([['H1', 'H2'], ['A1', 'A2']])])
+  assert.equal(ensureTrailingParagraph(trailing), true)
+  assert.deepEqual(shape(trailing).map(b => b[0]), ['table', 'paragraph'])
+  assert.equal(trailing.state.selection.$from.parent.type.name, 'paragraph')
+  assert.equal(ensureTrailingParagraph(trailing), false, 'already ends in a paragraph')
+
+  const inserted = fixture([tableNode([['H1', 'H2'], ['A1', 'A2']])], doc => TextSelection.create(doc, cellStartPos(doc, 0, 0)))
+  const tr = inserted.state.tr
+  assert.equal(appendParagraphAfterTrailingTable(tr), true)
+  inserted.view.dispatch(tr)
+  assert.deepEqual(shape(inserted).map(b => b[0]), ['table', 'paragraph'])
+  assert.equal(inserted.state.selection.$from.parent.type.name, 'paragraph', 'caret stays inside first cell paragraph')
+  assert.equal(topLevelBlockAt(inserted.state.doc, inserted.state.selection.from)?.node.type.name, 'table')
+})
+
+test('table keyboard shortcuts exit via Mod-Enter, ArrowDown on last row, and ArrowUp on leading table', () => {
+  const runShortcut = (editor, key) => {
+    const shortcuts = BlockShortcuts.config.addKeyboardShortcuts!.call({ editor } as never)
+    return shortcuts[key]!()
+  }
+
+  // Mod-Enter from inside a trailing table inserts a paragraph below and moves into it.
+  const trailing = fixture(
+    [tableNode([['H1', 'H2'], ['A1', 'A2']])],
+    doc => TextSelection.create(doc, cellStartPos(doc, 0, 0)),
+  )
+  assert.equal(runShortcut(trailing, 'Mod-Enter'), true)
+  assert.deepEqual(shape(trailing).map(b => b[0]), ['table', 'paragraph'])
+  assert.equal(topLevelBlockAt(trailing.state.doc, trailing.state.selection.from)?.node.type.name, 'paragraph')
+
+  // Mod-Enter when a paragraph already follows moves into that paragraph without inserting a duplicate.
+  const withNext = fixture(
+    [tableNode([['H1'], ['A1']]), paragraph('existing')],
+    doc => TextSelection.create(doc, cellStartPos(doc, 0, 0)),
+  )
+  assert.equal(continueAfterBlock(withNext, 0), true)
+  assert.deepEqual(shape(withNext), [['table', 'H1A1'], ['paragraph', 'existing']])
+  assert.equal(withNext.state.selection.$from.parent.textContent, 'existing')
+
+  // ArrowDown on row 0 stays in the table; ArrowDown at the end of the last row exits below.
+  const nav = fixture(
+    [tableNode([['H1'], ['A1']])],
+    doc => TextSelection.create(doc, cellEndPos(doc, 0, 0)),
+  )
+  assert.equal(runShortcut(nav, 'ArrowDown'), false, 'non-last row keeps normal table navigation')
+  nav.view.dispatch(nav.state.tr.setSelection(TextSelection.create(nav.state.doc, cellEndPos(nav.state.doc, 1, 0))))
+  assert.equal(runShortcut(nav, 'ArrowDown'), true, 'last row of trailing table exits into a new paragraph')
+  assert.deepEqual(shape(nav).map(b => b[0]), ['table', 'paragraph'])
+  assert.equal(topLevelBlockAt(nav.state.doc, nav.state.selection.from)?.node.type.name, 'paragraph')
+
+  // ArrowUp at the start of row 0 when the table is at pos 0 inserts a paragraph above.
+  const leading = fixture(
+    [tableNode([['H1'], ['A1']])],
+    doc => TextSelection.create(doc, cellStartPos(doc, 0, 0)),
+  )
+  assert.equal(runShortcut(leading, 'ArrowUp'), true)
+  assert.deepEqual(shape(leading).map(b => b[0]), ['paragraph', 'table'])
+  assert.equal(leading.state.selection.from, 1)
 })

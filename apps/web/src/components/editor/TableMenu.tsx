@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Columns3, Grid2X2, Rows3, Table2, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Columns3, CornerDownLeft, Grid2X2, Rows3, Table2, Trash2 } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
 import type { Selection } from '@tiptap/pm/state'
+import { continueAfterBlock } from '../../lib/editor/blocks'
 import { activeTable, type SelectedNode } from '../../lib/editor/selection-target'
 import type { BlockGeometry } from '../../hooks/useBlockGeometry'
 import { visualViewportRect } from '../../lib/viewport'
@@ -107,6 +108,16 @@ export default function TableMenu({ editor, table }: { editor: Editor | null; ta
             if (session?.editor === editor && stillTargets(session)) editor.chain().focus()[action.command]().run()
           }}
         >{action.icon}<span>{action.label}</span></button>)}
+        <button
+          type="button"
+          role="menuitem"
+          className="tb-menu-item"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            close()
+            if (session?.editor === editor && stillTargets(session)) continueAfterBlock(editor, target.pos)
+          }}
+        ><CornerDownLeft size={15} /><span>表格下方继续写作</span></button>
       </Popover>
     </div>
 }

@@ -190,11 +190,36 @@ export function OutlinePanel({ editor, onClose }: { editor: Editor | null; onClo
     return list
   }, [doc])
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return
+      event.preventDefault()
+      onClose()
+      editor?.commands.focus(undefined, { scrollIntoView: false })
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [editor, onClose])
+
+  const caretPos = editor?.state.selection.from ?? -1
+  let activePos = -1
+  for (const heading of headings) {
+    if (heading.pos <= caretPos) activePos = heading.pos
+  }
+
   return <div className="outline-panel motion-sink" role="dialog" aria-label="文档大纲">
-    <div className="find-head"><b>文档大纲</b><button type="button" className="icon-btn" aria-label="关闭大纲" onClick={onClose}><X size={15} /></button></div>
+    <div className="find-head"><b>文档大纲</b><button type="button" className="icon-btn" aria-label="关闭大纲" title="关闭大纲 (Esc)" onClick={() => { onClose(); editor?.commands.focus(undefined, { scrollIntoView: false }) }}><X size={15} /></button></div>
     {headings.length === 0 ? <p className="outline-empty">给段落设置标题样式后，这里会列出一键跳转的大纲。</p>
-      : <ol className="outline-list">{headings.map((heading, position) => <li key={position} style={{ paddingLeft: (heading.level - 1) * 12 }}>
-        <button type="button" onClick={() => { editor?.chain().focus().setTextSelection(heading.pos + 1).scrollIntoView().run(); onClose() }}>{heading.text || '未命名标题'}</button>
-      </li>)}</ol>}
+      : <ol className="outline-list">{headings.map((heading, position) => {
+        const active = heading.pos === activePos
+        return <li key={position} style={{ paddingLeft: (heading.level - 1) * 12 }}>
+          <button
+            type="button"
+            className={active ? 'is-active' : undefined}
+            aria-current={active ? 'location' : undefined}
+            onClick={() => { editor?.chain().focus().setTextSelection(heading.pos + 1).scrollIntoView().run(); onClose() }}
+          >{heading.text || '未命名标题'}</button>
+        </li>
+      })}</ol>}
   </div>
 }

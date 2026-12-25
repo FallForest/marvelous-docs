@@ -9,6 +9,18 @@ export {
   AI_LIMITS, MAX_REPLY_QUOTE_CHARS, cleanConversation, imagePromptFrom, lastUserText, recentMessages,
   replyQuoteSchema, replyQuoteTextSchema,
 } from './messages.js'
+export { selectRelevantMemories, type SelectableMemory } from './memory-selection.js'
+export {
+  SINGLE_VALUE_ACCOUNT_SLOTS,
+  extractAutoMemoryOps,
+  extractConsolidationOps,
+  extractProjectBackfillOps,
+  parseMemorySyncOps,
+  shouldExtractAutoMemory,
+  type AppliedMemoryChange,
+  type ExistingMemorySummary,
+  type MemorySyncOp,
+} from './memory-auto-sync.js'
 export {
   AI_CLASSIFIER_PROMPT, AI_SYSTEM_PROMPT, MAX_AUTO_WEB_SEARCH_QUERY_CHARS, classifierMessages,
   imageFollowupClassifierMessages, parseAutoWebSearchQuery, parseClassification, personalizedSystemPrompt,

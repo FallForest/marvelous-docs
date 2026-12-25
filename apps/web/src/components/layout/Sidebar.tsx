@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { BookOpen, CheckSquare, ChevronDown, ChevronRight, Clock3, Folder, Home, LogOut, PanelLeftClose, Plus, Search, Settings2, ShieldCheck, Sparkles, Star, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
+import { BookOpen, CheckSquare, ChevronDown, ChevronRight, Clock3, Folder, Home, LogOut, PanelLeftClose, Plus, Search, Settings2, ShieldCheck, Sparkles, Star, Trash2, X } from 'lucide-react'
 import TemplateMenu from '../layout/TemplateMenu'
 import TreeItem from '../tree/TreeItem'
 import ArtIcon from '../ui/ArtIcon'
+import Button from '../ui/Button'
+import IconButton from '../ui/IconButton'
 import { compositionGuard } from '../../lib/editor/ime'
 import type { Doc, DocNode, TreeAction, User } from '../../lib/types'
 import type { HomeView } from '../../lib/app-types'
@@ -51,7 +54,8 @@ type SidebarProps = {
   /** Multi-select state; null when the sidebar is not in selection mode. */
   checkedIds: Set<string> | null
   onToggleChecked: (doc: Doc) => void
-  onEnterSelection: () => void
+  onSetCheckedIds?: (next: Set<string> | null) => void
+  onEnterSelection: (initialDoc?: Doc) => void
   onExitSelection: () => void
   onBatchDelete: () => void
   onBatchFavorite: () => void
@@ -86,16 +90,83 @@ export default function Sidebar(props: SidebarProps) {
    */
   const [focusId, setFocusId] = useState<string | null>(null)
   const [teamExpanded, setTeamExpanded] = useState(true)
+  const [newMenuFocusOnOpen, setNewMenuFocusOnOpen] = useState(true)
   const treeRef = useRef<HTMLDivElement | null>(null)
   const creationMoreRef = useRef<HTMLButtonElement | null>(null)
   const searchRef = useRef<HTMLInputElement | null>(null)
   const newMenuTimer = useRef<number | null>(null)
+  const lastSelectionAnchorRef = useRef<string | null>(null)
   /** One composition tracker for the search field, shared by Enter and Escape. */
   const searchIme = useRef(compositionGuard())
 
   useEffect(() => () => {
     if (newMenuTimer.current !== null) window.clearTimeout(newMenuTimer.current)
   }, [])
+
+  const { user, tree, favoriteSet, activeId, selectedFolderId, expandedFolders, homeView, floating } = props
+
+  const visibleTreeDocs = useMemo(() => {
+    const flat: Doc[] = []
+    const walk = (nodes: DocNode[]) => {
+      for (const node of nodes) {
+        flat.push(node.doc)
+        if (node.doc.kind === 'folder' && expandedFolders.has(node.doc.id) && node.children.length > 0) {
+          walk(node.children)
+        }
+      }
+    }
+    walk(tree)
+    return flat
+  }, [tree, expandedFolders])
+
+  useEffect(() => {
+    if (!props.checkedIds) {
+      lastSelectionAnchorRef.current = null
+      return
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return
+      props.onExitSelection()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [props.checkedIds, props.onExitSelection])
+
+  const handleRowSelect = (doc: Doc, event: MouseEvent) => {
+    if (event.shiftKey && props.onSetCheckedIds) {
+      const anchorId = lastSelectionAnchorRef.current ?? props.activeId ?? doc.id
+      const fromIndex = visibleTreeDocs.findIndex((item) => item.id === anchorId)
+      const toIndex = visibleTreeDocs.findIndex((item) => item.id === doc.id)
+      if (fromIndex >= 0 && toIndex >= 0) {
+        const start = Math.min(fromIndex, toIndex)
+        const end = Math.max(fromIndex, toIndex)
+        const next = new Set(props.checkedIds ?? [])
+        for (let idx = start; idx <= end; idx += 1) {
+          next.add(visibleTreeDocs[idx]!.id)
+        }
+        props.onSetCheckedIds(next)
+        return
+      }
+    }
+    lastSelectionAnchorRef.current = doc.id
+    if (!props.checkedIds) {
+      props.onEnterSelection(doc)
+      return
+    }
+    props.onToggleChecked(doc)
+  }
+
+  const allVisibleSelected = visibleTreeDocs.length > 0 && visibleTreeDocs.every((doc) => props.checkedIds?.has(doc.id))
+  const toggleSelectAll = () => {
+    if (props.onSetCheckedIds) {
+      props.onSetCheckedIds(allVisibleSelected ? new Set() : new Set(visibleTreeDocs.map((doc) => doc.id)))
+      return
+    }
+    for (const doc of visibleTreeDocs) {
+      const isChecked = props.checkedIds?.has(doc.id) ?? false
+      if (allVisibleSelected ? isChecked : !isChecked) props.onToggleChecked(doc)
+    }
+  }
 
   const supportsFineHover = () =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -106,6 +177,7 @@ export default function Sidebar(props: SidebarProps) {
       window.clearTimeout(newMenuTimer.current)
       newMenuTimer.current = null
     }
+    setNewMenuFocusOnOpen(false)
     props.onNewMenu(true)
   }
 
@@ -129,7 +201,6 @@ export default function Sidebar(props: SidebarProps) {
     if (id) { setFocusId(id); next?.focus() }
   }
 
-  const { user, tree, favoriteSet, activeId, selectedFolderId, expandedFolders, homeView, floating } = props
   const initial = (user.name || user.email)[0]!.toUpperCase()
   const modifierKey = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
   /** Something to search for: the only state in which a results-page row is honest. */
@@ -176,6 +247,8 @@ export default function Sidebar(props: SidebarProps) {
             placeholder="搜索文档"
             value={props.query}
             onChange={(event) => props.onSearch(event.target.value)}
+            onCompositionStart={() => searchIme.current.start()}
+            onCompositionEnd={() => searchIme.current.end()}
             onKeyDown={(event) => {
               /*
                * Enter is the only key here that navigates. Everything else belongs
@@ -265,19 +338,23 @@ export default function Sidebar(props: SidebarProps) {
           className={'tree-select-toggle' + (props.checkedIds ? ' is-active' : '')}
           aria-pressed={Boolean(props.checkedIds)}
           aria-label={props.checkedIds ? '退出多选' : '多选文档'}
-          title={props.checkedIds ? '退出多选' : '多选文档'}
+          title={props.checkedIds ? '退出多选 (Esc)' : '批量选择文档（也支持 Ctrl/⌘ 或 Shift 点击）'}
           onClick={() => props.checkedIds ? props.onExitSelection() : props.onEnterSelection()}
-        ><span className="theme-decoration tree-action-art"><ArtIcon name="selection" fallback={<CheckSquare size={16} />} /></span><span>{props.checkedIds ? '完成' : '多选'}</span></button>
+        ><ArtIcon name="selection" size="sm" fallback={<CheckSquare size={15} />} /></button>
         <div className="new-menu-anchor creation-split" role="group" aria-label="新建文档及更多方式" onMouseEnter={openNewMenuOnHover} onMouseLeave={closeNewMenuSoon}>
           <button type="button" className="new-doc-btn creation-primary" aria-label="新建空白文档" title="新建空白文档" onClick={() => { props.onNewMenu(false); props.onCreateDocument() }}><ArtIcon name="new-document" fallback={<Plus size={14} />} /><span>新建</span></button>
-          <button ref={creationMoreRef} type="button" className="creation-more" aria-label="更多新建方式" title="更多新建方式" aria-haspopup="menu" aria-expanded={props.newMenuOpen} onClick={() => props.onNewMenu(!props.newMenuOpen)}><ChevronDown size={13} /></button>
+          <button ref={creationMoreRef} type="button" className="creation-more" aria-label="更多新建方式" title="更多新建方式" aria-haspopup="menu" aria-expanded={props.newMenuOpen} onClick={() => { setNewMenuFocusOnOpen(true); props.onNewMenu(!props.newMenuOpen) }}><ChevronDown size={13} /></button>
           <TemplateMenu
             open={props.newMenuOpen}
+            focusOnOpen={newMenuFocusOnOpen}
             onImport={props.onImport}
             onNewFolder={props.onCreateFolder}
             onMouseEnter={openNewMenuOnHover}
             onMouseLeave={closeNewMenuSoon}
-            onClose={() => { props.onNewMenu(false); creationMoreRef.current?.focus({ preventScroll: true }) }}
+            onClose={() => {
+              props.onNewMenu(false)
+              if (newMenuFocusOnOpen) creationMoreRef.current?.focus({ preventScroll: true })
+            }}
           />
         </div>
       </div>
@@ -339,6 +416,8 @@ export default function Sidebar(props: SidebarProps) {
           onAction={props.onDocumentAction}
           checkedIds={props.checkedIds}
           onToggleChecked={props.onToggleChecked}
+          onRowSelect={handleRowSelect}
+          onStartSelection={(doc) => { lastSelectionAnchorRef.current = doc.id; props.onEnterSelection(doc) }}
           focusId={focusId}
           onFocusRow={setFocusId}
           onDropInto={props.onMoveInto}
@@ -350,9 +429,30 @@ export default function Sidebar(props: SidebarProps) {
     </div>
 
     {props.checkedIds && <div className="batch-bar" role="toolbar" aria-label="批量操作">
-      <span className="batch-count">已选 {props.checkedIds.size} 项</span>
-      <button type="button" className="batch-action" onClick={props.onBatchFavorite} disabled={props.checkedIds.size === 0 || props.batchBusy}>收藏</button>
-      <button type="button" className="batch-action danger" onClick={props.onBatchDelete} disabled={props.checkedIds.size === 0 || props.batchBusy}>{props.batchBusy ? '处理中…' : '移到回收站'}</button>
+      <div className="batch-bar-head">
+        <label className="batch-select-all">
+          <input
+            type="checkbox"
+            className="batch-select-all-check"
+            checked={allVisibleSelected}
+            onChange={toggleSelectAll}
+            disabled={props.batchBusy || visibleTreeDocs.length === 0}
+          />
+          <span>{allVisibleSelected ? '取消全选' : '全选'}</span>
+        </label>
+        <span className="batch-count">已选 {props.checkedIds.size} 项</span>
+        <IconButton size="sm" label="退出多选" className="batch-close" onClick={props.onExitSelection} disabled={props.batchBusy}>
+          <X size={14} />
+        </IconButton>
+      </div>
+      <div className="batch-bar-actions">
+        <Button size="sm" className="batch-action" onClick={props.onBatchFavorite} disabled={props.checkedIds.size === 0 || props.batchBusy}>
+          <Star size={13} /><span>收藏</span>
+        </Button>
+        <Button size="sm" variant="danger" className="batch-action danger" onClick={props.onBatchDelete} disabled={props.checkedIds.size === 0 || props.batchBusy}>
+          <Trash2 size={13} /><span>{props.batchBusy ? '处理中…' : '移到回收站'}</span>
+        </Button>
+      </div>
     </div>}
 
     <div className="sidebar-bottom">

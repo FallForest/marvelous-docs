@@ -92,18 +92,11 @@ button.icon-btn:disabled,button.tiny-btn:disabled,button.tool-btn:disabled,butto
      block and then re-staggers its items reads as two animations, not one. */
 }
 /* Direction is owned by the placement class Popover.tsx writes (below/above),
-   so a menu always arrives from the edge it was anchored to. */
-.popover.popover-below{animation:motion-rise-in var(--duration-base) var(--ease-spring-snappy) backwards}
-.popover.popover-above{animation:motion-sink-in var(--duration-base) var(--ease-spring-snappy) backwards}
+   and only animates once positioned so it never plays while hidden. */
+.popover.is-positioned.popover-below{animation:motion-rise-in var(--duration-fast) var(--ease-decelerate) backwards}
+.popover.is-positioned.popover-above{animation:motion-sink-in var(--duration-fast) var(--ease-decelerate) backwards}
 .popover-left{left:0;right:auto}
 .popover[role="menu"]{pointer-events:auto}
-
-/* Rows fade in 20ms apart, capped at eight. The panel already moves as one
-   sheet. Translating rows by motion-enter's 8px extended the last row past the
-   6px padding and created a scrollbar for the first ~100ms of a short menu.
-   Opacity does not change scroll bounds, including under CSS zoom. Backwards
-   fill still releases the row's transform for its normal press feedback. */
-.popover-item-enter{animation:motion-fade-in var(--duration-fast) var(--ease-decelerate) backwards}
 
 /* the template picker is a scrollable list, not a tall menu */
 .template-menu{max-height:min(70vh,420px)}
@@ -271,9 +264,7 @@ button.icon-btn:disabled,button.tiny-btn:disabled,button.tool-btn:disabled,butto
   align-items:flex-start;
   gap:10px;
   padding:11px 12px;
-  background:var(--surface-glass);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
-  backdrop-filter:blur(20px) saturate(180%);
+  background:var(--surface);
   border:1px solid var(--border);
   border-radius:var(--radius-lg);
   font-size:12px;
@@ -566,3 +557,70 @@ html,body{max-width:100%}
   white-space:nowrap;
   border:0;
 }
+
+/* ── 12. unified design-system primitives ─────────────────────── */
+.ui-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text-secondary);
+  font-size:var(--text-sm);font-weight:500;line-height:1;white-space:nowrap;
+  transition:var(--transition-colors),transform var(--duration-instant) var(--ease-spring-snappy);
+}
+.ui-btn--sm{height:var(--control-sm);padding:0 var(--space-2);font-size:var(--text-xs)}
+.ui-btn--md{height:var(--control-md);padding:0 var(--space-3)}
+.ui-btn--lg{height:var(--control-lg);padding:0 var(--space-4);font-size:var(--text-md)}
+.ui-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--text-on-accent)}
+.ui-btn--primary:hover:not(:disabled){background:var(--accent-strong);border-color:var(--accent-strong)}
+.ui-btn--secondary:hover:not(:disabled){background:var(--surface-hover);border-color:var(--border-strong);color:var(--text)}
+.ui-btn--ghost{background:transparent;border-color:transparent;color:var(--text-muted)}
+.ui-btn--ghost:hover:not(:disabled){background:var(--surface-hover);color:var(--text)}
+.ui-btn--danger{background:var(--danger-soft);border-color:var(--danger-line);color:var(--danger-strong)}
+.ui-btn--danger:hover:not(:disabled){background:var(--danger);border-color:var(--danger);color:var(--text-on-accent)}
+.ui-btn.is-active{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong)}
+.ui-btn:active:not(:disabled){transform:var(--press-transform)}
+.ui-btn:disabled{background:var(--surface-sunken);border-color:var(--border);color:var(--text-muted)}
+
+.ui-icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0;
+  border:1px solid transparent;border-radius:var(--radius-sm);
+  background:transparent;color:var(--text-muted);
+  transition:var(--transition-colors),transform var(--duration-instant) var(--ease-spring-snappy);
+}
+.ui-icon-btn--sm{width:var(--control-sm);height:var(--control-sm)}
+.ui-icon-btn--md{width:var(--control-md);height:var(--control-md)}
+.ui-icon-btn--lg{width:var(--control-lg);height:var(--control-lg)}
+.ui-icon-btn--subtle{background:var(--surface-soft);border-color:var(--border)}
+.ui-icon-btn--ghost:hover:not(:disabled),.ui-icon-btn--subtle:hover:not(:disabled){
+  background:var(--surface-hover);color:var(--text);
+}
+.ui-icon-btn--danger:hover:not(:disabled){background:var(--danger-soft);color:var(--danger-strong)}
+.ui-icon-btn.is-active{background:var(--accent-soft);color:var(--accent-strong)}
+.ui-icon-btn:active:not(:disabled){transform:var(--press-transform)}
+.ui-icon-btn:disabled{color:var(--text-disabled);background:transparent}
+
+.ui-badge{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border:1px solid var(--border-subtle);border-radius:var(--radius-pill);
+  background:var(--surface-muted);color:var(--text-muted);
+  font-variant-numeric:tabular-nums;line-height:1.2;
+}
+.ui-badge--sm{padding:2px 6px;font-size:var(--text-xs)}
+.ui-badge--md{padding:3px 9px;font-size:var(--text-sm)}
+.ui-badge--accent{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-strong)}
+.ui-badge--success{background:var(--success-soft);border-color:var(--success-line);color:var(--success)}
+.ui-badge--warning{background:var(--warning-soft);border-color:var(--warning-line);color:var(--warning-strong)}
+.ui-badge--danger{background:var(--danger-soft);border-color:var(--danger-line);color:var(--danger-strong)}
+
+.ui-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  gap:var(--space-2);padding:var(--space-6) var(--space-4);max-width:100%;
+}
+.ui-empty.is-compact{padding:var(--space-4) var(--space-3);gap:var(--space-1)}
+.ui-empty-icon{display:grid;place-items:center;color:var(--text-muted)}
+.ui-empty-title{font-size:var(--text-md);font-weight:600;color:var(--text-secondary);overflow-wrap:anywhere}
+.ui-empty-desc{font-size:var(--text-sm);color:var(--text-muted);line-height:1.5;overflow-wrap:anywhere}
+.ui-empty-action{margin-top:var(--space-1)}
+
+:root[data-theme='handdrawn'] :is(.ui-btn,.ui-icon-btn){border-radius:var(--radius-hand-sm)}
+:root[data-theme='handdrawn'] .ui-btn--primary{box-shadow:1px 2px 0 rgba(var(--shadow-rgb),.1)}

@@ -140,3 +140,40 @@ test('an already-populated database is recorded rather than replayed blindly', a
   assert.ok(messages.some((entry) => entry.includes('CREATE TABLE IF NOT EXISTS workspace')));
   assert.ok(!messages.some((entry) => entry.startsWith('info:')), 'nothing to record without a dedicated connection');
 })
+
+test('replaying migrations succeeds after a non-owner creates a chat in a shared AI project', async () => {
+  const db = new PGlite();
+  await applyMigrations({
+    query: async (sql: string, params?: unknown[]) => {
+      if (params) return db.query(sql, params);
+      await db.exec(sql);
+      return { rows: [] };
+    },
+  }, { prepare: (sql) => sql.replace(/CREATE EXTENSION[^;]+;/gi, '') });
+
+  const ws = '11111111-1111-4111-8111-111111111111';
+  const owner = '22222222-2222-4222-8222-222222222222';
+  const member = '33333333-3333-4333-8333-333333333333';
+  const project = '44444444-4444-4444-8444-444444444444';
+  const chat = '55555555-5555-4555-8555-555555555555';
+
+  await db.query('INSERT INTO workspaces(id,name) VALUES ($1,$2)', [ws, 'Replay']);
+  await db.query("INSERT INTO users(id,email,name,password_hash) VALUES ($1,$2,$3,'x'),($4,$5,$6,'x')", [
+    owner, 'owner@replay.test', 'Owner', member, 'member@replay.test', 'Member',
+  ]);
+  await db.query("INSERT INTO memberships(workspace_id,user_id,role) VALUES ($1,$2,'admin'),($1,$3,'member')", [ws, owner, member]);
+  await db.query("INSERT INTO ai_projects(id,workspace_id,user_id,name,is_shared,memory_mode) VALUES ($1,$2,$3,'Shared',true,'project-only')", [project, ws, owner]);
+  await db.query("INSERT INTO ai_project_members(project_id,workspace_id,user_id,role) VALUES ($1,$2,$3,'chat')", [project, ws, member]);
+  await db.query("INSERT INTO ai_chats(id,workspace_id,user_id,project_id,title,mode) VALUES ($1,$2,$3,$4,'Member Chat','chat')", [chat, ws, member, project]);
+
+  // Second boot replay must not re-add ai_chats_project_owner over member-authored chats.
+  await applyMigrations({
+    query: async (sql: string, params?: unknown[]) => {
+      if (params) return db.query(sql, params);
+      await db.exec(sql);
+      return { rows: [] };
+    },
+  }, { prepare: (sql) => sql.replace(/CREATE EXTENSION[^;]+;/gi, '') });
+
+  await db.close();
+})

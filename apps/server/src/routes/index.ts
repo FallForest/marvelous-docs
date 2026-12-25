@@ -7,6 +7,7 @@ import { registerAiRoutes } from './ai.js'
 import { registerAiHistoryRoutes } from './ai-history.js'
 import { registerAiPersonalityRoutes } from './ai-personality.js'
 import { registerAiProjectMemberRoutes } from './ai-project-members.js'
+import { registerAiProjectMemoryRoutes } from './ai-project-memories.js'
 import { registerAiProjectSourceRoutes } from './ai-project-sources.js'
 import { registerAiProjectRoutes } from './ai-projects.js'
 import { registerAiShareRoutes } from './ai-shares.js'
@@ -45,7 +46,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps) {
   registerAiProjectRoutes(app, deps)
   registerAiProjectSourceRoutes(app, deps)
   registerAiProjectMemberRoutes(app, deps)
-  registerAiPersonalityRoutes(app, deps)
+  registerAiProjectMemoryRoutes(app, deps, effectiveAiSettings)
+  registerAiPersonalityRoutes(app, deps, effectiveAiSettings)
   registerWorkspaceRoutes(app, deps)
   registerMarkdownRoutes(app, deps)
 

@@ -27,9 +27,9 @@ const MEMORY_OPTIONS: ReadonlyArray<{ value: AiProjectMemoryMode; label: string 
 const AUTOMATIC_MEMORY_HELP = "同时开启全局设置中的“参考我保存的记忆”和“参考历史对话”后，文本提问会自动提炼本项目的历史对话，并随对话变化更新记忆。";
 
 const MEMORY_HELP: Record<AiProjectMemoryMode, string> = {
-  "project-only": "参考范围限于本项目。" + AUTOMATIC_MEMORY_HELP,
-  default: "也可按全局设置参考账号记忆和历史。" + AUTOMATIC_MEMORY_HELP,
-  off: "不参考跨对话内容；回答只使用当前对话、项目指令和项目资料。",
+  "project-only": "参考范围限于本项目（含已保存的项目记忆）。" + AUTOMATIC_MEMORY_HELP,
+  default: "包含已保存的项目记忆，也可按全局设置参考账号记忆和历史。" + AUTOMATIC_MEMORY_HELP,
+  off: "不参考跨对话内容和项目记忆；回答只使用当前对话、项目指令和项目资料。",
 };
 
 /** Older records have no stored choice, and the safest reading is no recall. */

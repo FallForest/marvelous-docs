@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { History, MessageCircle, Send, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { BookOpen, FileText, History, Info, LayoutGrid, Maximize2, MessageCircle, Search, Send, Settings2, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import HistoryPanel from './HistoryPanel'
 import ArtIcon from '../ui/ArtIcon'
+import Badge from '../ui/Badge'
 import { Dialog } from '../ui/Dialog'
+import EmptyState from '../ui/EmptyState'
+import IconButton from '../ui/IconButton'
 import Select from '../ui/Select'
 import { formatDate } from '../../lib/format'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
@@ -11,7 +15,7 @@ import type { RightTab } from '../../lib/app-types'
 import type { Comment, CommentAnchorLocation, Doc, Version } from '../../lib/types'
 
 type DocumentPanelProps = {
-  doc: Doc
+  doc?: Doc | null
   token: string
   open: boolean
   tab: RightTab
@@ -37,6 +41,20 @@ type DocumentPanelProps = {
   onReply: (comment: Comment) => void
   onCommentStatus: (comment: Comment, status: 'open' | 'resolved') => void
   onPreviewVersion: (version: Version) => void
+  /** Enable the unified right-side workbench launcher alongside comments/history. */
+  workbenchEnabled?: boolean
+  /** Mounted directly inside .app-shell when no document is open. */
+  shellStandalone?: boolean
+  onOpenAssistantDock?: () => void
+  onOpenAssistantPage?: () => void
+  onOpenDocumentInfo?: () => void
+  onOpenTemplates?: () => void
+  onOpenSettings?: () => void
+  onOpenSearch?: () => void
+  recentDocs?: Doc[]
+  onOpenDoc?: (doc: Doc) => void
+  aiChatModel?: string
+  dockAvailable?: boolean
 }
 
 /**
@@ -50,7 +68,11 @@ type DocumentPanelProps = {
  * as putting it away.
  */
 export default function DocumentPanel(props: DocumentPanelProps) {
-  const { doc, token, open, tab, comments, commentText, commentAnchor, activeCommentId } = props
+  const {
+    doc, token, open, tab, comments, commentText, commentAnchor, activeCommentId,
+    aiChatModel, dockAvailable, onTab, onOpenAssistantDock, onOpenAssistantPage,
+    onOpenDocumentInfo, onOpenSearch, onOpenSettings, onOpenTemplates, recentDocs,
+  } = props
   const reduced = useReducedMotion()
   const panelRef = useRef<HTMLElement | null>(null)
   /** Cards by comment id, so an opened thread can be scrolled to. */
@@ -60,12 +82,14 @@ export default function DocumentPanel(props: DocumentPanelProps) {
   const [filter, setFilter] = useState('all')
   const [author, setAuthor] = useState('all')
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [workbenchQuery, setWorkbenchQuery] = useState('')
   const hasActiveFilter = author !== 'all'
   const threads = commentThreads(comments)
   const visible = filterCommentThreads(threads, filter, author, props.commentLocations)
   const authors = [...new Map(comments.map((comment) => [comment.userId, comment.userName || '成员'])).entries()]
+  const activeTab: RightTab = doc ? tab : 'workbench'
 
-  useEffect(() => { setFilter('all'); setAuthor('all') }, [doc.id])
+  useEffect(() => { setFilter('all'); setAuthor('all') }, [doc?.id])
   // A marker press must reveal a thread even when the current filter hides it.
   useEffect(() => { if (activeCommentId) { setFilter('all'); setAuthor('all') } }, [activeCommentId])
 
@@ -116,21 +140,152 @@ export default function DocumentPanel(props: DocumentPanelProps) {
     else node.setAttribute('inert', '')
   }, [open])
 
+  const workbenchTools = useMemo(() => {
+    const q = workbenchQuery.trim().toLowerCase()
+    const items: Array<{
+      id: string
+      label: string
+      meta?: string
+      icon: ReactNode
+      onClick: () => void
+    }> = []
+    if (onOpenAssistantDock) {
+      items.push({
+        id: 'ai-dock',
+        label: dockAvailable === false ? 'AI 助手（浮窗对话）' : 'AI 助手（侧栏对话）',
+        meta: aiChatModel || undefined,
+        icon: <ArtIcon name="brand-spark" size="sm" fallback={<Sparkles size={15} />} />,
+        onClick: onOpenAssistantDock,
+      })
+    }
+    if (onOpenAssistantPage) {
+      items.push({
+        id: 'ai-page',
+        label: 'AI 助手（全页对话）',
+        icon: <Maximize2 size={14} aria-hidden="true" />,
+        onClick: onOpenAssistantPage,
+      })
+    }
+    if (doc) {
+      items.push({
+        id: 'comments',
+        label: '文档评论',
+        meta: comments.length > 0 ? String(comments.length) : undefined,
+        icon: <ArtIcon name="comment" fallback={<MessageCircle size={15} />} />,
+        onClick: () => onTab('comments'),
+      })
+      items.push({
+        id: 'history',
+        label: '版本历史',
+        icon: <ArtIcon name="history" fallback={<History size={15} />} />,
+        onClick: () => onTab('history'),
+      })
+      if (onOpenDocumentInfo) {
+        items.push({
+          id: 'doc-info',
+          label: '文档信息',
+          icon: <Info size={14} aria-hidden="true" />,
+          onClick: onOpenDocumentInfo,
+        })
+      }
+    }
+    if (onOpenSearch) {
+      items.push({
+        id: 'search',
+        label: '搜索文档',
+        meta: 'Ctrl K',
+        icon: <ArtIcon name="search" fallback={<Search size={15} />} />,
+        onClick: onOpenSearch,
+      })
+    }
+    if (onOpenTemplates) {
+      items.push({
+        id: 'templates',
+        label: '模板库',
+        icon: <ArtIcon name="notebook" fallback={<BookOpen size={15} />} />,
+        onClick: onOpenTemplates,
+      })
+    }
+    if (onOpenSettings) {
+      items.push({
+        id: 'settings',
+        label: '模型与外观设置',
+        icon: <ArtIcon name="settings-sliders" fallback={<Settings2 size={15} />} />,
+        onClick: onOpenSettings,
+      })
+    }
+    if (!q) return items
+    return items.filter((item) => item.label.toLowerCase().includes(q) || (item.meta?.toLowerCase().includes(q) ?? false))
+  }, [
+    workbenchQuery, doc, comments.length, aiChatModel, dockAvailable,
+    onOpenAssistantDock, onOpenAssistantPage, onOpenDocumentInfo,
+    onOpenSearch, onOpenSettings, onOpenTemplates, onTab,
+  ])
+
+  const filteredRecentDocs = useMemo(() => {
+    const q = workbenchQuery.trim().toLowerCase()
+    const list = (recentDocs ?? []).filter((entry) => entry.kind !== 'folder')
+    const matched = q ? list.filter((entry) => (entry.title || '未命名文档').toLowerCase().includes(q)) : list
+    return matched.slice(0, 5)
+  }, [recentDocs, workbenchQuery])
+
   return <aside
     ref={panelRef}
-    className={'right-panel' + (open ? ' is-open' : ' is-closed')}
-    aria-label="文档侧边栏"
+    className={'right-panel' + (open ? ' is-open' : ' is-closed') + (props.shellStandalone ? ' is-shell-workbench' : '')}
+    aria-label={doc ? '文档侧边栏' : '工作台侧边栏'}
     aria-hidden={open ? undefined : true}
   >
     <div className="panel-tabbar">
-      <div className="panel-tabs" role="tablist" aria-label="侧边栏标签">
-        <button type="button" role="tab" id="tab-comments" aria-controls="panel-comments" aria-selected={tab === 'comments'} className={tab === 'comments' ? 'active' : ''} onClick={() => props.onTab('comments')}><ArtIcon name="comment" fallback={<MessageCircle size={15} />} />评论</button>
-        <button type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected={tab === 'history'} className={tab === 'history' ? 'active' : ''} onClick={() => props.onTab('history')}><ArtIcon name="history" fallback={<History size={15} />} />历史</button>
+      <div className={'panel-tabs' + (props.workbenchEnabled ? ' is-workbench' : '')} role="tablist" aria-label="侧边栏标签">
+        {props.workbenchEnabled && <button type="button" role="tab" id="tab-workbench" aria-controls="panel-workbench" aria-selected={activeTab === 'workbench'} className={activeTab === 'workbench' ? 'active' : ''} onClick={() => props.onTab('workbench')}><LayoutGrid size={14} aria-hidden="true" />工作台</button>}
+        {doc && <button type="button" role="tab" id="tab-comments" aria-controls="panel-comments" aria-selected={activeTab === 'comments'} className={activeTab === 'comments' ? 'active' : ''} onClick={() => props.onTab('comments')}><ArtIcon name="comment" fallback={<MessageCircle size={15} />} />评论</button>}
+        {doc && <button type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'active' : ''} onClick={() => props.onTab('history')}><ArtIcon name="history" fallback={<History size={15} />} />历史</button>}
+        {props.workbenchEnabled && props.onOpenAssistantDock && <button type="button" className="panel-ai-switch" title="切换到 AI 助手侧栏" onClick={props.onOpenAssistantDock}><ArtIcon name="brand-spark" size="xs" fallback={<Sparkles size={14} />} /><span>AI</span></button>}
       </div>
-      <button type="button" className="icon-btn close-panel" aria-label="关闭面板" title="关闭面板" onClick={props.onClose}><X size={16} /></button>
+      <IconButton className="close-panel" label="关闭面板" onClick={props.onClose}><X size={16} /></IconButton>
     </div>
 
-    {tab === 'comments' ? <div className="panel-body motion-enter" key="comments" role="tabpanel" id="panel-comments" aria-labelledby="tab-comments">
+    {activeTab === 'workbench' ? <div className="panel-body workbench-body" key="workbench" role="tabpanel" id="panel-workbench" aria-labelledby="tab-workbench">
+      <label className="workbench-search">
+        <Search size={14} aria-hidden="true" />
+        <input
+          type="search"
+          value={workbenchQuery}
+          onChange={(event) => setWorkbenchQuery(event.target.value)}
+          placeholder="搜索工具或快捷操作…"
+          aria-label="搜索右侧工作台工具"
+        />
+      </label>
+      <div className="workbench-scroll">
+        <div className="workbench-list" role="list" aria-label="快捷工具">
+          {workbenchTools.map((item) => <button
+            key={item.id}
+            type="button"
+            className="workbench-row"
+            onClick={item.onClick}
+          >
+            <span className="workbench-row-icon" aria-hidden="true">{item.icon}</span>
+            <span className="workbench-row-label">{item.label}</span>
+            {item.meta && <Badge className="workbench-badge">{item.meta}</Badge>}
+          </button>)}
+          {workbenchTools.length === 0 && filteredRecentDocs.length === 0 && <EmptyState compact title="没有匹配的工具或文档" />}
+        </div>
+        {filteredRecentDocs.length > 0 && props.onOpenDoc && <section className="workbench-section" aria-label="最近文档">
+          <div className="workbench-section-label">最近文档<Badge>{filteredRecentDocs.length}</Badge></div>
+          <div className="workbench-list" role="list">
+            {filteredRecentDocs.map((entry) => <button
+              key={entry.id}
+              type="button"
+              className={'workbench-row' + (doc?.id === entry.id ? ' is-current' : '')}
+              onClick={() => props.onOpenDoc?.(entry)}
+            >
+              <span className="workbench-row-icon" aria-hidden="true"><ArtIcon name="document" fallback={<FileText size={14} />} /></span>
+              <span className="workbench-row-label">{entry.title || '未命名文档'}</span>
+            </button>)}
+          </div>
+        </section>}
+      </div>
+    </div> : activeTab === 'comments' && doc ? <div className="panel-body" key="comments" role="tabpanel" id="panel-comments" aria-labelledby="tab-comments">
       <div className="panel-intro">
         <div><b>讨论</b><span>{threads.length + ' 个讨论 · ' + comments.length + ' 条评论'}</span></div>
         {comments.length > 0 && authors.length > 0 && <button
@@ -149,8 +304,8 @@ export default function DocumentPanel(props: DocumentPanelProps) {
         ]} /></label>
       </div>}
       {comments.length === 0
-        ? <div className="panel-empty"><ArtIcon name="comment" fallback={<MessageCircle size={21} />} /><b>还没有评论</b><span>选中文本后点击评论开始讨论</span></div>
-        : <div className="comment-list">{visible.length === 0 && <div className="panel-empty"><b>没有符合条件的讨论</b><span>试试其他筛选条件</span></div>}{visible.map(({ root: comment, replies }) => <div
+        ? <EmptyState compact className="panel-empty" icon={<ArtIcon name="comment" fallback={<MessageCircle size={21} />} />} title="还没有评论" description="选中文本后点击评论开始讨论" />
+        : <div className="comment-list">{visible.length === 0 && <EmptyState compact className="panel-empty" title="没有符合条件的讨论" description="试试其他筛选条件" />}{visible.map(({ root: comment, replies }) => <div
           className={'comment'
             + (comment.status === 'resolved' ? ' comment-resolved' : '')
             + (comment.id === freshId ? ' stagger' : '')
@@ -209,7 +364,7 @@ export default function DocumentPanel(props: DocumentPanelProps) {
         />
         <div><span>{props.commentSending ? '发送中…' : 'Ctrl + Enter 发送'}</span><button type="button" className="send-btn sketch-frame" aria-label="发送评论" title="发送评论" onClick={props.onSubmitComment} disabled={!commentText.trim() || props.commentSending}><ArtIcon name="paper-plane" fallback={<Send size={15} />} /></button></div>
       </div>
-    </div> : <HistoryPanel token={token} documentId={doc.id} refreshKey={props.historyRefreshKey} active={open} onPreviewVersion={props.onPreviewVersion} />}
+    </div> : doc ? <HistoryPanel token={token} documentId={doc.id} refreshKey={props.historyRefreshKey} active={open} onPreviewVersion={props.onPreviewVersion} /> : null}
   </aside>
 }
 

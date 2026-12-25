@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { pool } from '../core/db.js'
+import { withTransaction } from '../core/transaction.js'
 import { fail, parse } from '../core/http.js'
 import { getDocumentAccess, recordActivity, ROLE_LEVEL, visibleDocumentsCte } from '../domain/access.js'
 import { requireNode } from '../domain/guards.js'
@@ -43,14 +44,29 @@ export function registerTrashRoutes(app: FastifyInstance, deps: RouteDeps) {
 
     const visibleOnly = member.rows[0]!.role !== 'admin'
     // The bin's visibility rule is the same one the list uses; only the scope
-    // differs ('any' because the rows here are all deleted).
+    // differs ('any' because the rows here are all deleted). Restricted rows
+    // require an owner grant so a viewer or editor cannot permanently destroy
+    // them, and the recursive step filters child rows too so hidden restricted
+    // children inside an unrestricted folder survive.
     const result = await pool.query<{ id: string }>(
-      `WITH RECURSIVE ${visibleDocumentsCte('any')}, subtree AS (
+      `WITH RECURSIVE ${visibleDocumentsCte('any')}, emptiable_documents AS (
+          SELECT d.id FROM documents d
+            LEFT JOIN restricted_tree rt ON rt.id = d.id
+           WHERE d.workspace_id = $2
+             AND (
+               rt.id IS NULL
+               OR EXISTS (
+                 SELECT 1 FROM grant_tree g
+                  WHERE g.id = d.id AND g.role = 'owner'
+               )
+             )
+        ), subtree AS (
           SELECT d.id FROM documents d WHERE d.workspace_id=$2 AND d.deleted_at IS NOT NULL
-             AND ($3::boolean = false OR d.id IN (SELECT id FROM visible_documents))
+             AND ($3::boolean = false OR d.id IN (SELECT id FROM emptiable_documents))
           UNION ALL
           SELECT child.id FROM documents child JOIN subtree s ON child.parent_id = s.id
            WHERE child.deleted_at IS NOT NULL
+             AND ($3::boolean = false OR child.id IN (SELECT id FROM emptiable_documents))
         )
         DELETE FROM documents WHERE id IN (SELECT id FROM subtree) RETURNING id`,
       [auth.user.sub, auth.user.workspaceId, visibleOnly])
@@ -80,12 +96,14 @@ export function registerTrashRoutes(app: FastifyInstance, deps: RouteDeps) {
       if (expired) return null
       trashStarted = true
       clearTimeout(timer)
-      const result = await pool.query(`WITH RECURSIVE subtree AS (
+      const result = await pool.query<{ id: string }>(`WITH RECURSIVE subtree AS (
           SELECT id FROM documents WHERE id=$1 AND workspace_id=$3
           UNION ALL SELECT d.id FROM documents d JOIN subtree s ON d.parent_id=s.id
         ) UPDATE documents SET deleted_at=now(),updated_at=now(),updated_by=$2
-          WHERE id IN (SELECT id FROM subtree) AND deleted_at IS NULL`, [params.id, auth.user.sub, auth.user.workspaceId])
+          WHERE id IN (SELECT id FROM subtree) AND deleted_at IS NULL
+          RETURNING id`, [params.id, auth.user.sub, auth.user.workspaceId])
       evictRoom(params.id)
+      for (const row of result.rows) evictRoom(row.id)
       return result
     })
     let removed: Awaited<typeof change>
@@ -115,11 +133,64 @@ export function registerTrashRoutes(app: FastifyInstance, deps: RouteDeps) {
     if (ROLE_LEVEL[access.role]! < ROLE_LEVEL.editor!) {
       return fail(reply, 403, 'FORBIDDEN', 'You do not have permission for this operation.')
     }
-    const restored = await pool.query(`WITH RECURSIVE subtree AS (
-        SELECT id FROM documents WHERE id=$1
-        UNION ALL SELECT d.id FROM documents d JOIN subtree s ON d.parent_id=s.id
-      ) UPDATE documents SET deleted_at=NULL,updated_at=now(),updated_by=$2
-        WHERE id IN (SELECT id FROM subtree) AND deleted_at IS NOT NULL`, [params.id, auth.user.sub])
+    const restored = await withTransaction(async (client) => {
+      // If restoring a child whose ancestor folder remains in the bin and is
+      // restricted, materialize that inherited protection onto the restored root
+      // so purging the trashed folder later cannot strip its ACL via SET NULL.
+      const inherited = await client.query<{ restricted: boolean; trashedAncestor: boolean }>(
+        `WITH RECURSIVE ancestors AS (
+           SELECT p.id, p.parent_id, p.acl_restricted, p.deleted_at
+             FROM documents self
+             JOIN documents p ON p.id = self.parent_id
+            WHERE self.id = $1
+           UNION ALL
+           SELECT d.id, d.parent_id, d.acl_restricted, d.deleted_at
+             FROM documents d
+             JOIN ancestors a ON d.id = a.parent_id
+         )
+         SELECT COALESCE(bool_or(acl_restricted), false) AS restricted,
+                COALESCE(bool_or(deleted_at IS NOT NULL), false) AS "trashedAncestor"
+           FROM ancestors`,
+        [params.id],
+      )
+      if (inherited.rows[0]?.trashedAncestor && inherited.rows[0]?.restricted) {
+        await client.query('UPDATE documents SET acl_restricted=true WHERE id=$1', [params.id])
+        await client.query(
+          `WITH RECURSIVE ancestors AS (
+             SELECT p.id, p.parent_id
+               FROM documents self
+               JOIN documents p ON p.id = self.parent_id
+              WHERE self.id = $1
+             UNION ALL
+             SELECT d.id, d.parent_id
+               FROM documents d
+               JOIN ancestors a ON d.id = a.parent_id
+           ),
+           strongest AS (
+             SELECT DISTINCT ON (da.user_id) da.user_id, da.role
+               FROM document_acl da
+               JOIN ancestors a ON a.id = da.document_id
+              ORDER BY da.user_id,
+                       CASE da.role WHEN 'owner' THEN 3 WHEN 'editor' THEN 2 WHEN 'viewer' THEN 1 ELSE 0 END DESC
+           )
+           INSERT INTO document_acl(document_id, user_id, role)
+           SELECT $1, user_id, role FROM strongest
+           ON CONFLICT (document_id, user_id) DO UPDATE
+             SET role = CASE
+               WHEN (CASE document_acl.role WHEN 'owner' THEN 3 WHEN 'editor' THEN 2 WHEN 'viewer' THEN 1 ELSE 0 END)
+                  < (CASE EXCLUDED.role WHEN 'owner' THEN 3 WHEN 'editor' THEN 2 WHEN 'viewer' THEN 1 ELSE 0 END)
+               THEN EXCLUDED.role
+               ELSE document_acl.role
+             END`,
+          [params.id],
+        )
+      }
+      return client.query(`WITH RECURSIVE subtree AS (
+          SELECT id FROM documents WHERE id=$1
+          UNION ALL SELECT d.id FROM documents d JOIN subtree s ON d.parent_id=s.id
+        ) UPDATE documents SET deleted_at=NULL,updated_at=now(),updated_by=$2
+          WHERE id IN (SELECT id FROM subtree) AND deleted_at IS NOT NULL`, [params.id, auth.user.sub])
+    })
     if (restored.rowCount) await recordActivity(params.id, auth.user.sub, 'trash_restore', app.log, { affectedCount: restored.rowCount })
     return { ok: true, retentionDays: config.trashRetentionDays }
   })
@@ -154,6 +225,7 @@ export function registerTrashRoutes(app: FastifyInstance, deps: RouteDeps) {
     const removed = await pool.query<{ id: string }>(`WITH RECURSIVE subtree AS (
         SELECT id FROM documents WHERE id=$1
         UNION ALL SELECT d.id FROM documents d JOIN subtree s ON d.parent_id=s.id
+         WHERE d.deleted_at IS NOT NULL
       ) DELETE FROM documents WHERE id IN (SELECT id FROM subtree) AND deleted_at IS NOT NULL RETURNING id`, [params.id])
     for (const row of removed.rows) evictRoom(row.id)
     return { ok: true }

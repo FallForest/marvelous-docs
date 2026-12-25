@@ -85,16 +85,66 @@
 .panel-intro-actions{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted)}
 .panel-intro-actions .icon-btn{width:22px;height:22px}
 /* the tab strip is chrome that sits over the scrolling body */
-.panel-tabbar{
-  background:var(--surface-glass);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
-  backdrop-filter:blur(20px) saturate(180%);
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .panel-tabbar{background:var(--surface)}
-}
+.panel-tabbar{background:var(--surface)}
 .panel-tabs>button:not(.icon-btn){transition:color var(--duration-fast) var(--ease-standard),border-color var(--duration-fast) var(--ease-standard)}
 .panel-tabs>button:not(.icon-btn):active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.panel-tabs.is-workbench{gap:2px;padding:0 6px}
+.panel-tabs.is-workbench>button:not(.icon-btn){padding:0 6px;gap:4px;white-space:nowrap;font-size:11px;flex:0 0 auto}
+:root .panel-tabbar .panel-tabs.is-workbench>button .art-icon{width:15px;height:15px;flex:0 0 15px}
+.panel-tabs>button.panel-ai-switch{
+  height:24px;padding:0 7px;margin-left:2px;border:1px solid var(--border);border-radius:var(--radius-pill);
+  background:var(--surface-soft);color:var(--accent-strong);font-size:11px;font-weight:600;gap:3px;white-space:nowrap;
+}
+.panel-tabs>button.panel-ai-switch:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+:root .panel-tabbar .panel-tabs>button.panel-ai-switch .art-icon{width:13px;height:13px;flex:0 0 13px}
+
+.right-panel.is-shell-workbench{height:100%;flex:0 0 304px;width:304px}
+.right-panel.is-shell-workbench.is-closed{display:none}
+.right-panel-toggle.is-active{background:var(--accent-soft);color:var(--accent-strong)}
+
+/* ── 2b. unified right workbench launcher ──────────────────────── */
+.workbench-body{padding:12px 12px 14px;gap:12px;overflow:hidden}
+.workbench-search{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;
+  border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-soft);
+  color:var(--text-muted);transition:border-color var(--duration-fast) var(--ease-standard),background var(--duration-fast) var(--ease-standard);
+}
+.workbench-search:focus-within{border-color:var(--accent-line);background:var(--surface)}
+.workbench-search input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:12px;
+}
+.workbench-scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:2px}
+.workbench-list{display:flex;flex-direction:column;gap:2px}
+.workbench-row{
+  width:100%;min-height:34px;display:flex;align-items:center;gap:9px;padding:6px 8px;
+  border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;
+  color:var(--text-secondary);font-size:12.5px;text-align:left;cursor:pointer;
+  transition:var(--transition-colors);
+}
+.workbench-row:hover{background:var(--surface-hover);color:var(--text)}
+.workbench-row.is-current{background:var(--surface-selected);color:var(--text);font-weight:600}
+.workbench-row:active{transform:var(--press-transform);transition-duration:var(--duration-instant)}
+.workbench-row-icon{
+  width:18px;height:18px;flex:0 0 18px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--text-muted);
+}
+.workbench-row-icon .art-icon{width:17px;height:17px;flex:0 0 17px}
+.workbench-row-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workbench-badge{
+  flex:0 0 auto;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:2px 6px;border-radius:var(--radius-pill);border:1px solid var(--border-subtle);
+  background:var(--surface-muted);color:var(--text-muted);font-size:10px;line-height:1.25;
+}
+.workbench-section{display:flex;flex-direction:column;gap:4px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.workbench-section-label{
+  display:flex;align-items:center;gap:6px;padding:0 8px 2px;
+  font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.03em;
+}
+.workbench-section-label span{
+  padding:1px 6px;border-radius:var(--radius-pill);background:var(--surface-muted);
+  font-size:10px;font-weight:500;font-variant-numeric:tabular-nums;
+}
+.workbench-empty{padding:16px 8px;font-size:12px;color:var(--text-muted);text-align:center}
 
 /* ── 3. comments ───────────────────────────────────────────────── */
 .comment-list,.version-list{overflow:auto;padding:0 15px;flex:1}

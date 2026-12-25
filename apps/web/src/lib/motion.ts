@@ -17,11 +17,11 @@ import type { CSSProperties } from 'react'
 
 /** Milliseconds, mirroring --duration-* in styles/tokens.css. */
 export const DURATION = {
-  instant: 80,
-  fast: 140,
-  base: 220,
-  slow: 320,
-  lazy: 420,
+  instant: 70,
+  fast: 120,
+  base: 160,
+  slow: 220,
+  lazy: 320,
 } as const
 
 export type DurationName = keyof typeof DURATION

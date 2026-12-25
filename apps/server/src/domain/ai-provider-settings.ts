@@ -118,6 +118,13 @@ export async function listAiProviderSettings(workspaceId: string) {
   }
 }
 
+/** True when `baseUrl` matches the deployment operator's configured .env upstream for `kind`. */
+export function isEnvironmentAiBaseUrl(kind: AiProviderKind, baseUrl: string): boolean {
+  const ai = config.ai
+  const envBase = kind === 'chat' ? ai.baseUrl : configuredImagePair(ai).imageBaseUrl
+  return usableBaseUrl(envBase) && envBase.trim().replace(/\/+$/, '') === baseUrl
+}
+
 /** Return a saved credential only for an exact normalized kind and base URL match. */
 export async function aiProviderKeyForDiscovery(workspaceId: string, kind: AiProviderKind, baseUrl: string): Promise<string> {
   const profile = (await profilesFor(workspaceId))[kind]
@@ -172,14 +179,14 @@ export async function effectiveAiSettings(workspaceId: string): Promise<AiSettin
       chatModel: chat.model,
       chatModels: [],
       responsesModel: chat.responses_model ?? '',
-      workspaceManagedChat: true,
+      workspaceManagedChat: !isEnvironmentAiBaseUrl('chat', chat.base_url),
     }),
     ...(image && {
       imageBaseUrl: image.base_url,
       imageApiKey: unseal(workspaceId, image),
       imageModel: image.model,
       imageEditEnabled: image.image_edit_enabled,
-      workspaceManagedImage: true,
+      workspaceManagedImage: !isEnvironmentAiBaseUrl('image', image.base_url),
     }),
   }
 }

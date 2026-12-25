@@ -178,7 +178,34 @@ export async function streamAiResponse(
     }
     if (type === 'memory-update') {
       const count = Number(payload.count)
-      if (Number.isSafeInteger(count) && count > 0) onEvent({ type: 'memory-update', count })
+      if (Number.isSafeInteger(count) && count > 0) {
+        const scope = payload.scope === 'project' || payload.scope === 'account' ? payload.scope : undefined
+        const projectId = typeof payload.projectId === 'string' && DOCUMENT_SOURCE_UUID.test(payload.projectId)
+          ? payload.projectId
+          : undefined
+        const items = Array.isArray(payload.items)
+          ? payload.items
+            .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
+            .map((entry) => {
+              const op: 'added' | 'updated' | 'deleted' | undefined =
+                entry.op === 'added' || entry.op === 'updated' || entry.op === 'deleted' ? entry.op : undefined
+              return {
+                ...(op ? { op } : {}),
+                ...(typeof entry.slot === 'string' && entry.slot.trim() ? { slot: entry.slot.trim().slice(0, 64) } : {}),
+                text: typeof entry.text === 'string' ? entry.text.trim().slice(0, 300) : '',
+              }
+            })
+            .filter((entry) => entry.text.length > 0)
+            .slice(0, 3)
+          : undefined
+        onEvent({
+          type: 'memory-update',
+          count,
+          ...(scope ? { scope } : {}),
+          ...(projectId ? { projectId } : {}),
+          ...(items?.length ? { items } : {}),
+        })
+      }
       return
     }
     if (type === 'writing-draft') {

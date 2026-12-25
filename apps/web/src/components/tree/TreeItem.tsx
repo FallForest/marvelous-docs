@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ChevronRight, Copy, FileText, Folder, FolderInput, MoreHorizontal, Star, Trash2 } from 'lucide-react'
+import type { MouseEvent } from 'react'
+import { CheckSquare, ChevronRight, Copy, FileText, Folder, FolderInput, MoreHorizontal, Star, Trash2 } from 'lucide-react'
 import Popover from '../ui/Popover'
 import ArtIcon from '../ui/ArtIcon'
 import DocumentCreatedTime from '../ui/DocumentCreatedTime'
@@ -24,9 +25,13 @@ type TreeItemProps = {
   onSelectFolder: (doc: Doc) => void
   onSelectDocument: (doc: Doc) => void
   onAction: (action: TreeAction, doc: Doc) => void
-  /** Multi-select: when non-null, rows render a checkbox instead of opening. */
+  /** Multi-select: when non-null, rows render a checkbox beside the chevron. */
   checkedIds: Set<string> | null
   onToggleChecked: (doc: Doc) => void
+  /** Row-level click handler for modifier-key / range selection in the tree. */
+  onRowSelect?: (doc: Doc, event: MouseEvent) => void
+  /** Enter multi-select mode with this row pre-checked from the row menu. */
+  onStartSelection?: (doc: Doc) => void
   /**
    * Roving tabindex: only one row in the tree is a tab stop, so Tab moves past
    * the tree instead of through three buttons per document. Arrow keys move
@@ -108,6 +113,7 @@ export default function TreeItem(props: TreeItemProps) {
     tabIndex={tabStop ? 0 : -1}
     draggable={!selecting}
     onDragStart={(event) => {
+      event.stopPropagation()
       event.dataTransfer.effectAllowed = 'move'
       event.dataTransfer.setData('application/x-mdocs-doc', node.doc.id)
       // Firefox will not begin a drag unless some text payload is present.
@@ -118,6 +124,7 @@ export default function TreeItem(props: TreeItemProps) {
       // Only react to our own payload, so dragging a file or text from outside
       // does not highlight rows as drop targets.
       if (!event.dataTransfer.types.includes('application/x-mdocs-doc')) return
+      event.stopPropagation()
       event.preventDefault()
       event.dataTransfer.dropEffect = 'move'
       if (!dragOver) setDragOver(true)
@@ -126,20 +133,23 @@ export default function TreeItem(props: TreeItemProps) {
     onDrop={(event) => {
       setDragOver(false)
       if (!canAcceptDrop) return
+      event.stopPropagation()
       event.preventDefault()
       const draggedId = event.dataTransfer.getData('application/x-mdocs-doc') || event.dataTransfer.getData('text/plain')
       if (!draggedId || draggedId === node.doc.id) return
       const source = findDoc(draggedId)
       if (!source) return
       // Refuse to move a folder into its own subtree; the server would 400.
-      if (source.kind === 'folder' && isDescendantOf(node.doc.id, source)) return
+      if (source.kind === 'folder' && isDescendantOf(source.id, node.doc)) return
       onDropInto?.(source, node.doc)
     }}
     onFocus={() => onFocusRow?.(node.doc.id)}
     onKeyDown={(event) => {
-        if (event.key === 'ArrowRight' && isFolder && !expanded) { event.preventDefault(); onToggle(node.doc.id); return }
-        if (event.key === 'ArrowLeft' && isFolder && expanded) { event.preventDefault(); onToggle(node.doc.id); return }
+      if (event.target !== event.currentTarget) return
+      if (event.key === 'ArrowRight' && isFolder && !expanded) { event.stopPropagation(); event.preventDefault(); onToggle(node.doc.id); return }
+      if (event.key === 'ArrowLeft' && isFolder && expanded) { event.stopPropagation(); event.preventDefault(); onToggle(node.doc.id); return }
       if (event.key === 'Enter' || event.key === ' ') {
+        event.stopPropagation()
         event.preventDefault()
         if (selecting) onToggleChecked(node.doc)
         else if (isFolder) onSelectFolder(node.doc)
@@ -148,16 +158,7 @@ export default function TreeItem(props: TreeItemProps) {
     }}
   >
     <div className={'tree-entry' + (selected ? ' is-selected' : '') + (checked ? ' is-checked' : '') + (selecting ? ' is-selecting' : '') + (dragOver ? ' is-drop-target' : '')}>
-      {selecting
-        ? <input
-          type="checkbox"
-          className="tree-check"
-          checked={checked}
-          aria-label={'选择 ' + title}
-          onChange={() => onToggleChecked(node.doc)}
-          onClick={(event) => event.stopPropagation()}
-        />
-        : isFolder
+      {isFolder
         ? <button
           type="button"
           className="tree-chevron"
@@ -167,13 +168,26 @@ export default function TreeItem(props: TreeItemProps) {
           onClick={(event) => { event.stopPropagation(); onToggle(node.doc.id) }}
         ><ChevronRight size={12} className="chevron-rotate" /></button>
         : <span className="tree-chevron is-leaf" aria-hidden="true" />}
+      {selecting && <input
+        type="checkbox"
+        className="tree-check"
+        checked={checked}
+        aria-label={'选择 ' + title}
+        onChange={() => onToggleChecked(node.doc)}
+        onClick={(event) => event.stopPropagation()}
+      />}
       <button
         type="button"
         className={'tree-doc' + (isFolder ? ' tree-folder' : '')}
         title={title + (createdTime ? ' · 创建于 ' + createdTime : '')}
         tabIndex={-1}
-        onClick={() => {
-          if (selecting) { onToggleChecked(node.doc); return }
+        onClick={(event) => {
+          if (selecting || event.ctrlKey || event.metaKey || event.shiftKey) {
+            event.preventDefault()
+            if (props.onRowSelect) props.onRowSelect(node.doc, event)
+            else onToggleChecked(node.doc)
+            return
+          }
           if (isFolder) onSelectFolder(node.doc)
           else onSelectDocument(node.doc)
         }}
@@ -206,6 +220,7 @@ export default function TreeItem(props: TreeItemProps) {
           {!isFolder && <button type="button" role="menuitem" className="menu-item" onClick={() => run('duplicate')}><ArtIcon name="copy" fallback={<Copy size={14} />} /><span>创建副本</span></button>}
           <button type="button" role="menuitem" className="menu-item" onClick={() => run('favorite')}><ArtIcon name="favorite-star" fallback={<Star size={14} />} /><span>{favoriteIds.has(node.doc.id) ? '取消收藏' : '收藏'}</span></button>
           <button type="button" role="menuitem" className="menu-item" onClick={() => run('move')}><ArtIcon name="move" fallback={<FolderInput size={14} />} /><span>移动到…</span></button>
+          {props.onStartSelection && <button type="button" role="menuitem" className="menu-item" onClick={() => { setMenuOpen(false); props.onStartSelection?.(node.doc) }}><ArtIcon name="selection" fallback={<CheckSquare size={14} />} /><span>批量选择</span></button>}
           <button type="button" role="menuitem" className="menu-item menu-item-danger" onClick={() => run('delete')}><ArtIcon name="trash" fallback={<Trash2 size={14} />} /><span>移到回收站</span></button>
         </Popover>
       </div>}
@@ -225,6 +240,8 @@ export default function TreeItem(props: TreeItemProps) {
       onAction={onAction}
       checkedIds={checkedIds}
       onToggleChecked={onToggleChecked}
+      onRowSelect={props.onRowSelect}
+      onStartSelection={props.onStartSelection}
       focusId={focusId}
       onFocusRow={onFocusRow}
       level={level + 1}

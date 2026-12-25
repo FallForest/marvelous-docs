@@ -150,18 +150,14 @@
 }
 .bubble-toolbar{
   position:fixed;z-index:var(--z-popover);display:flex;align-items:center;gap:1px;
-  padding:4px;background:var(--surface-glass);border:1px solid var(--border);border-radius:8px;
+  padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:8px;
   box-shadow:var(--shadow-popover);transform-origin:50% 100%;
-  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
-  animation:editor-bubble-in var(--duration-base) var(--ease-spring-snappy) backwards;
+  animation:editor-bubble-in var(--duration-fast) var(--ease-decelerate) backwards;
 }
 /* Flipped placement (bar pinned under the line) grows from its top edge. */
 .bubble-toolbar[data-origin="top"]{transform-origin:50% 0}
 /* Leaving is faster than arriving, per the shared duration rule. */
 .bubble-toolbar.is-leaving{animation:editor-bubble-out var(--duration-fast) var(--ease-accelerate) both;pointer-events:none}
-@supports not (backdrop-filter:blur(1px)){
-  .bubble-toolbar{background:var(--surface)}
-}
 .bubble-btn{
   height:28px;min-width:28px;padding:0 6px;border:0;border-radius:5px;background:transparent;color:var(--text-secondary);display:grid;place-items:center;cursor:pointer;
   transition:var(--transition-colors),transform var(--duration-instant) var(--ease-spring-snappy);
@@ -215,6 +211,7 @@
 .outline-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
 .outline-list button{width:100%;text-align:left;border:0;background:transparent;border-radius:5px;padding:6px 8px;font-size:12px;color:var(--text-secondary);cursor:pointer;transition:var(--transition-colors)}
 .outline-list button:hover{background:var(--surface-sunken);color:var(--text)}
+.outline-list button.is-active{background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
 .outline-empty{font-size:12px;color:var(--text-muted);line-height:1.6;margin:4px 0}
 @media (prefers-reduced-motion:reduce){
   .find-field.is-shaking{animation:none}
@@ -240,11 +237,7 @@
  */
 .slash-menu{
   position:fixed;z-index:var(--z-popover);width:280px;max-height:360px;display:flex;flex-direction:column;
-  background:var(--surface-glass);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-popover);overflow:hidden;
-  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
-}
-@supports not (backdrop-filter:blur(1px)){
-  .slash-menu{background:var(--surface)}
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-popover);overflow:hidden;
 }
 .slash-head{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text)}
 .slash-head small{font-size:11px;color:var(--text-muted);font-weight:400}
@@ -290,8 +283,33 @@
 /* Feishu-like heading anchor + code block language */
 .tiptap-content h1,.tiptap-content h2,.tiptap-content h3{position:relative}
 .tiptap-content h1:hover::before,.tiptap-content h2:hover::before,.tiptap-content h3:hover::before{content:"";position:absolute;left:-18px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--accent-soft)}
-.tiptap-content a{color:var(--accent-strong);text-decoration:none;border-bottom:1px solid currentColor}
+.tiptap-content a{color:var(--accent-strong);text-decoration:none;border-bottom:1px solid currentColor;cursor:pointer;transition:color var(--duration-fast) var(--ease-standard)}
 .tiptap-content a:hover{color:var(--accent)}
+
+/* Floating link popover */
+.link-popover{
+  position:fixed;
+  z-index:var(--z-popover);
+  max-width:min(360px,calc(100vw - 16px));
+  animation:motion-fade-in var(--duration-fast) var(--ease-standard) backwards;
+}
+.link-popover-open{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+  max-width:210px;
+  height:26px;
+  padding:0 7px;
+  border-radius:var(--radius-xs);
+  color:var(--accent-strong);
+  font-size:var(--text-sm);
+  text-decoration:none;
+  transition:var(--transition-colors);
+}
+.link-popover-open:hover{background:var(--accent-soft)}
+.link-popover-open svg{flex:0 0 auto}
+.link-popover-url{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ══ comment markers ══════════════════════════════════════════════
  * A decoration, not a mark: it never enters the document, so exports,
@@ -377,7 +395,6 @@
  */
 @media (max-width:1180px){
   .tb-group-insert .tb-anchor:last-child .tb-btn{padding:0}
-  .tb-group-extra{display:none}
 }
 @media (max-width:980px){
   .tb-separator:nth-of-type(n+7){display:none}
@@ -386,11 +403,7 @@
 @media (max-width:820px){
   .editor-toolbar{padding:0 6px;gap:0}
   .tb-separator{margin:0 3px}
-  .tb-group-extra{display:none}
   .find-panel,.outline-panel{right:12px;left:12px;width:auto;top:52px}
-}
-@media (max-width:760px){
-  .tb-group-history .tb-btn:last-child,.tb-group .tb-btn[aria-label="行内代码"]{display:none}
 }
 /* Desktop keeps the full row; the overflow menu is a phone affordance.
    Declared before the mobile block so the media query can override it. */
@@ -510,13 +523,7 @@
     max-height:min(78dvh,420px);
     overflow-y:auto;overflow-x:hidden;
     overscroll-behavior:contain;
-    scrollbar-width:thin;
-    scrollbar-color:var(--scroll-thumb) transparent;
   }
-  .popover.tb-more-menu::-webkit-scrollbar{width:6px}
-  .popover.tb-more-menu::-webkit-scrollbar-track{background:transparent}
-  .popover.tb-more-menu::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:3px}
-  .popover.tb-more-menu::-webkit-scrollbar-thumb:hover{background:var(--surface-scroll-hover)}
   .popover.tb-more-menu > *{flex:none}
 
   /* Menu rows are touch targets too: a 12-item list with 32px rows is a
@@ -553,6 +560,79 @@
     display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:2px 9px 6px;
   }
   .popover.tb-more-menu .tb-more-sizes .tb-menu-item{min-height:44px;justify-content:center;padding:0}
+}
+
+/*
+ * Container-based toolbar compaction (single source of truth).
+ *
+ * The editor column can narrow below the full desktop toolbar width for many
+ * reasons — a narrow desktop window, an open right workbench/comments panel, or
+ * a docked AI assistant. Measuring `.editor-column` directly lets the toolbar
+ * fold overflow groups into `.tb-more` before any control clips on the right.
+ */
+.editor-column{
+  container-type:inline-size;
+  container-name:editor-column;
+}
+.popover.tb-more-menu{
+  width:min(280px,calc(100vw - 24px));
+  min-width:0;
+  max-width:calc(100vw - 24px);
+  max-height:min(70vh,420px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+}
+.popover.tb-more-menu > *{flex:none}
+.popover.tb-more-menu .tb-more-section{
+  font-size:11px;font-weight:600;padding:8px 10px 4px;
+  color:var(--text-secondary);letter-spacing:.01em;
+}
+.popover.tb-more-menu .tb-more-sizes{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:2px 9px 6px;
+}
+.popover.tb-more-menu .tb-more-sizes .tb-menu-item{justify-content:center;padding:0}
+
+@container editor-column (max-width:860px){
+  .editor-toolbar{
+    overflow:visible;
+    mask-image:none;
+    padding:0 10px;
+    gap:1px;
+  }
+  .tb-separator{margin:0 4px}
+  .tb-group-extra{display:none}
+  .tb-more{display:flex}
+}
+
+@container editor-column (max-width:760px){
+  .tb-group-insert,
+  .tb-group-list + .tb-separator{display:none}
+  .tb-group-list .tb-btn:nth-child(n+4){display:none}
+}
+
+@container editor-column (max-width:610px){
+  .editor-toolbar{padding:0 8px}
+  .tb-separator{margin:0 3px}
+  .tb-group-history .tb-btn:not(:first-child){display:none}
+  .tb-group-inline .tb-btn:nth-child(n+4){display:none}
+  .tb-group-list .tb-btn:nth-child(n+3){display:none}
+}
+
+@container editor-column (max-width:525px){
+  .tb-group-block > .tb-anchor:last-child,
+  .tb-group-list,
+  .tb-group-color + .tb-separator{display:none}
+}
+
+@container editor-column (max-width:350px){
+  .editor-toolbar{padding:0 6px;gap:2px}
+  .tb-group-inline .tb-btn:not(:first-child),
+  .tb-group-color,
+  .tb-group-insert > .tb-btn:not(:first-child),
+  .tb-group-insert > .tb-anchor,
+  .tb-separator{display:none}
+  .tb-group-insert{display:flex}
 }
 
 
@@ -645,16 +725,11 @@ body.is-dragging-block{cursor:grabbing;user-select:none}
   width:208px;
   display:flex;
   flex-direction:column;
-  background:var(--surface-glass);
+  background:var(--surface);
   border:1px solid var(--border);
   border-radius:var(--radius-md);
   box-shadow:var(--shadow-popover);
   overflow:hidden;
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
-  backdrop-filter:blur(20px) saturate(180%);
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .block-menu{background:var(--surface)}
 }
 .block-menu-head{
   display:flex;align-items:center;justify-content:space-between;

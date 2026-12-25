@@ -7,7 +7,15 @@ import type {
 import type { AiChatSearchHit, AiProviderInput, AiProviderKind, AiProviderSettings } from './ai/types'
 import type { StarterSuggestion } from './ai/starter-suggestions'
 import { MAX_DOCUMENT_IMAGE_BYTES } from './ai/limits'
-import type { AiMemoryCommand, AiMemoryCommandOutcome, AiPersonalizationSettings, AiPersonalizationState, AiSavedMemory } from './ai/memory-command'
+import type {
+  AiMemoryCommand,
+  AiMemoryCommandOutcome,
+  AiPersonalizationSettings,
+  AiPersonalizationState,
+  AiProjectMemoriesState,
+  AiProjectSavedMemory,
+  AiSavedMemory,
+} from './ai/memory-command'
 import type {
   Comment, Doc, DocJson, DocumentPermission, SearchHit, SearchScope, ShareLinkPermission, Template, User,
   HistoryPage, Version, WorkspaceMember, WorkspaceStats,
@@ -157,7 +165,31 @@ export const api = {
     request<AiPersonalizationState>('/ai/personality', token, { method: 'PUT', body: JSON.stringify(input) }),
   addAiPersonalityMemory: (token: Token, text: string) =>
     request<{ memory: AiSavedMemory }>('/ai/personality/memories', token, { method: 'POST', body: JSON.stringify({ text }) }),
+  updateAiPersonalityMemory: (token: Token, id: string, input: { text?: string; pinned?: boolean }) =>
+    request<{ memory: AiSavedMemory }>('/ai/personality/memories/' + encodeURIComponent(id), token, { method: 'PATCH', body: JSON.stringify(input) }),
   deleteAiPersonalityMemory: (token: Token, id: string) => request<void>('/ai/personality/memories/' + encodeURIComponent(id), token, { method: 'DELETE' }),
+  clearAiPersonalityMemories: (token: Token, scope: 'all' | 'automatic' = 'all') =>
+    request<{ deleted: number }>('/ai/personality/memories?scope=' + encodeURIComponent(scope), token, { method: 'DELETE' }),
+  consolidateAiPersonalityMemories: (token: Token) =>
+    request<{ applied: Array<{ op: 'added' | 'updated' | 'deleted'; text: string; slot?: string }>; memories: AiSavedMemory[] }>(
+      '/ai/personality/memories/consolidate',
+      token,
+      { method: 'POST', body: '{}' },
+    ),
+  aiProjectMemories: (token: Token, projectId: string, signal?: AbortSignal) =>
+    request<AiProjectMemoriesState>('/ai/projects/' + encodeURIComponent(projectId) + '/memories', token, { cache: 'no-store', signal }),
+  addAiProjectMemory: (token: Token, projectId: string, input: { text: string; pinned?: boolean }) =>
+    request<{ memory: AiProjectSavedMemory }>('/ai/projects/' + encodeURIComponent(projectId) + '/memories', token, { method: 'POST', body: JSON.stringify(input) }),
+  updateAiProjectMemory: (token: Token, projectId: string, memoryId: string, input: { text?: string; pinned?: boolean }) =>
+    request<{ memory: AiProjectSavedMemory }>('/ai/projects/' + encodeURIComponent(projectId) + '/memories/' + encodeURIComponent(memoryId), token, { method: 'PATCH', body: JSON.stringify(input) }),
+  deleteAiProjectMemory: (token: Token, projectId: string, memoryId: string) =>
+    request<void>('/ai/projects/' + encodeURIComponent(projectId) + '/memories/' + encodeURIComponent(memoryId), token, { method: 'DELETE' }),
+  syncAiProjectMemories: (token: Token, projectId: string) =>
+    request<{ applied: Array<{ op: 'added' | 'updated' | 'deleted'; text: string; slot?: string }>; memories: AiProjectSavedMemory[] }>(
+      '/ai/projects/' + encodeURIComponent(projectId) + '/memories/sync',
+      token,
+      { method: 'POST', body: '{}' },
+    ),
   /** Generate starter cards for the visible scope using an enabled chat model. */
   aiSuggestions: (token: Token, scope: { projectId?: string; documentId?: string; model?: string }, signal?: AbortSignal) =>
     request<{ suggestions: StarterSuggestion[] }>('/ai/suggestions', token, { method: 'POST', body: JSON.stringify(scope), signal }),

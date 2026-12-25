@@ -1564,6 +1564,202 @@
       "partialAlphaFraction": 0.0013,
       "pngBytes": 53206,
       "webpBytes": 12194
+    },
+    {
+      "id": "speaker-audio",
+      "name": "手绘扬声器",
+      "category": "icons",
+      "usage": "AI 朗读回复 · 16–22 px",
+      "png": "icons/speaker-audio.png",
+      "webp": "icons/speaker-audio.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 321,
+        "top": 378,
+        "width": 382,
+        "height": 267
+      },
+      "crop": {
+        "left": 299,
+        "top": 356,
+        "width": 426,
+        "height": 311
+      },
+      "transparentFraction": 0.953,
+      "partialAlphaFraction": 0.0003,
+      "pngBytes": 41354,
+      "webpBytes": 10604
+    },
+    {
+      "id": "regenerate",
+      "name": "手绘刷新箭头",
+      "category": "icons",
+      "usage": "AI 重新生成回复 · 16–22 px",
+      "png": "icons/regenerate.png",
+      "webp": "icons/regenerate.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 271,
+        "top": 270,
+        "width": 482,
+        "height": 484
+      },
+      "crop": {
+        "left": 249,
+        "top": 248,
+        "width": 526,
+        "height": 528
+      },
+      "transparentFraction": 0.9236,
+      "partialAlphaFraction": 0.0006,
+      "pngBytes": 47049,
+      "webpBytes": 13250
+    },
+    {
+      "id": "paperclip",
+      "name": "手绘回形针",
+      "category": "icons",
+      "usage": "添加照片与文件附件 · 16–22 px",
+      "png": "icons/paperclip.png",
+      "webp": "icons/paperclip.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 297,
+        "top": 293,
+        "width": 428,
+        "height": 438
+      },
+      "crop": {
+        "left": 275,
+        "top": 271,
+        "width": 472,
+        "height": 482
+      },
+      "transparentFraction": 0.9571,
+      "partialAlphaFraction": 0.0007,
+      "pngBytes": 53976,
+      "webpBytes": 16280
+    },
+    {
+      "id": "pin-tack",
+      "name": "手绘图钉",
+      "category": "icons",
+      "usage": "置顶对话与项目 · 14–20 px",
+      "png": "icons/pin-tack.png",
+      "webp": "icons/pin-tack.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 353,
+        "top": 330,
+        "width": 318,
+        "height": 363
+      },
+      "crop": {
+        "left": 331,
+        "top": 308,
+        "width": 362,
+        "height": 407
+      },
+      "transparentFraction": 0.9582,
+      "partialAlphaFraction": 0.0003,
+      "pngBytes": 41320,
+      "webpBytes": 9206
+    },
+    {
+      "id": "archive-box",
+      "name": "手绘归档盒",
+      "category": "icons",
+      "usage": "归档与恢复对话 · 16–22 px",
+      "png": "icons/archive-box.png",
+      "webp": "icons/archive-box.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 284,
+        "top": 325,
+        "width": 457,
+        "height": 374
+      },
+      "crop": {
+        "left": 262,
+        "top": 303,
+        "width": 501,
+        "height": 418
+      },
+      "transparentFraction": 0.851,
+      "partialAlphaFraction": 0.0003,
+      "pngBytes": 52263,
+      "webpBytes": 6278
+    },
+    {
+      "id": "branch-fork",
+      "name": "手绘分支符号",
+      "category": "icons",
+      "usage": "从消息创建分支对话 · 16–22 px",
+      "png": "icons/branch-fork.png",
+      "webp": "icons/branch-fork.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 346,
+        "top": 250,
+        "width": 332,
+        "height": 524
+      },
+      "crop": {
+        "left": 324,
+        "top": 228,
+        "width": 376,
+        "height": 568
+      },
+      "transparentFraction": 0.9711,
+      "partialAlphaFraction": 0.0004,
+      "pngBytes": 21877,
+      "webpBytes": 8184
+    },
+    {
+      "id": "sidebar-collapse",
+      "name": "手绘侧栏收起",
+      "category": "icons",
+      "usage": "收起或展开 AI 历史侧栏 · 16–22 px",
+      "png": "icons/sidebar-collapse.png",
+      "webp": "icons/sidebar-collapse.webp",
+      "width": 256,
+      "height": 256,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "alphaBounds": {
+        "left": 328,
+        "top": 367,
+        "width": 369,
+        "height": 290
+      },
+      "crop": {
+        "left": 306,
+        "top": 345,
+        "width": 413,
+        "height": 334
+      },
+      "transparentFraction": 0.8995,
+      "partialAlphaFraction": 0.0003,
+      "pngBytes": 50636,
+      "webpBytes": 5402
     }
   ]
 }

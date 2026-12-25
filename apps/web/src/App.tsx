@@ -3,7 +3,6 @@ import type { ChangeEvent } from 'react'
 import { AlertCircle, X } from 'lucide-react'
 import { api } from './lib/endpoints'
 import { Dialog } from './components/ui/Dialog'
-import { withViewTransition } from './lib/motion'
 import { COLLAB_URL } from './lib/collab'
 import { ancestorsOf, buildDocTree, filterDocTree } from './lib/tree'
 import { useWorkspaceData } from './hooks/useWorkspaceData'
@@ -270,7 +269,7 @@ function App() {
   /** True only where the docked layout can exist (matchMedia is the source). */
   const [wideDock, setWideDock] = useState(() => typeof window === 'undefined'
     ? false
-    : window.matchMedia('(min-width: 1180px)').matches)
+    : window.matchMedia('(min-width: 960px)').matches)
   const pendingQuoteRef = useRef(pendingQuote)
   pendingQuoteRef.current = pendingQuote
   const tokenRef = useRef(token)
@@ -423,7 +422,7 @@ function App() {
     comments, setComments,
     favoriteSet, setFavorites,
     templates,
-    stats, refreshStats, refreshDocuments,
+    stats, refreshStats, refreshDocuments, refreshRecent,
     trashDocuments, setTrashDocuments,
     recentDocuments,
     trashRetentionDays,
@@ -448,7 +447,7 @@ function App() {
 
   /** A folder is not editable, so it can neither be quoted nor inserted into. */
   const activeDocument = active && active.kind !== 'folder' ? active : null
-  const dockAvailable = Boolean(activeDocument) && wideDock
+  const dockAvailable = wideDock
   const assistantDocked = assistantOpen && assistantPresentation === 'dock' && dockAvailable
   /** A quote only exists for the document it was taken from. */
   const documentQuote = pendingQuote && activeDocument && pendingQuote.documentId === activeDocument.id
@@ -495,14 +494,12 @@ function App() {
     // motion for "opened a folder" and "opened a document" is the same no matter
     // which list the reader used. No new animation system — this is the same
     // withViewTransition the sidebar already used, now applied once.
-    withViewTransition(() => {
-      setActive(next.active)
-      setSelectedFolderId(next.selectedFolderId)
-      setHomeView(next.homeView)
-      // The right panel belongs to the document that was open; carrying it across a
-      // switch would show another document's threads beside this one's text.
-      setShowRight(false)
-    })
+    setActive(next.active)
+    setSelectedFolderId(next.selectedFolderId)
+    setHomeView(next.homeView)
+    // The right panel belongs to the document that was open; carrying it across a
+    // switch would show another document's threads beside this one's text.
+    setShowRight(false)
   }, [setActive, setSelectedFolderId, setHomeView, setShowRight])
 
   const closeAssistant = useCallback(() => {
@@ -705,12 +702,10 @@ function App() {
     // The page needs a needle; the sidebar row only renders when there is one, but
     // Enter can also arrive from a field that was just cleared by an IME.
     if (!query.trim()) return
-    withViewTransition(() => {
-      setHomeView('search')
-      setActive(null)
-      setSelectedFolderId(null)
-      setShowRight(false)
-    })
+    setHomeView('search')
+    setActive(null)
+    setSelectedFolderId(null)
+    setShowRight(false)
     if (narrow) setSidebarOpen(false)
   }, [query, narrow, setActive, setSelectedFolderId, setHomeView, setShowRight, setSidebarOpen])
 
@@ -872,12 +867,37 @@ function App() {
    * remounted (a remount would drop the unsent draft).
    */
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 1180px)')
+    const media = window.matchMedia('(min-width: 960px)')
     const sync = () => setWideDock(media.matches)
     sync()
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
   }, [])
+
+  // Preload heavy lazy dialogs during idle time after sign-in so the first
+  // click on AI 助手 or 设置 opens immediately without a chunk-fetch pause.
+  useEffect(() => {
+    if (!token) return
+    const warm = () => {
+      void import('./components/ai/AiAssistantDialog')
+      void import('./pages/SettingsPage')
+    }
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (idleWindow.requestIdleCallback) {
+      const id = idleWindow.requestIdleCallback(warm, { timeout: 1500 })
+      return () => idleWindow.cancelIdleCallback?.(id)
+    }
+    const timer = window.setTimeout(warm, 800)
+    return () => window.clearTimeout(timer)
+  }, [token])
+
+  useEffect(() => {
+    if (!token) return
+    if (showRight && rightTab === 'workbench') void refreshRecent()
+  }, [token, showRight, rightTab, active?.id, refreshRecent])
 
   useEffect(() => {
     document.title = active ? (active.title || '未命名文档') + ' · Marvelous Docs' : 'Marvelous Docs'
@@ -1184,19 +1204,35 @@ function App() {
     if (batchBusy || !checkedIds || checkedIds.size === 0) return
     const ids = [...checkedIds]
     setBatchBusy(true)
+    const deletedIds = new Set<string>()
     let failed = 0
     // Sequential so a failure reports the exact document and the rest still go.
     for (const id of ids) {
-      try { await api.remove(token, id) } catch { failed += 1 }
+      try {
+        await api.remove(token, id)
+        deletedIds.add(id)
+      } catch {
+        failed += 1
+      }
     }
     setBatchBusy(false)
     setCheckedIds(null)
+    if (deletedIds.size > 0) {
+      if (active && (deletedIds.has(active.id) || ancestorsOf(active.id, documents).some((entry) => deletedIds.has(entry.id)))) {
+        setActive(null)
+      }
+      if (selectedFolderId && (deletedIds.has(selectedFolderId) || ancestorsOf(selectedFolderId, documents).some((entry) => deletedIds.has(entry.id)))) {
+        setSelectedFolderId(null)
+      }
+    }
     setNotice(failed
       ? `已移到回收站 ${ids.length - failed} 项，${failed} 项失败`
       : `已把 ${ids.length} 项移到回收站`)
     // The tree has to be re-read: the row that was just deleted is still in
     // `documents`, and this used to dispatch a 'mdoc-reload' event that no
     // component had ever listened for, so the deleted rows stayed visible.
+    void refreshStats()
+    void refreshRecent()
     await refreshDocuments()
   }
 
@@ -1422,13 +1458,13 @@ function App() {
       onSearchCancel={cancelSidebarSearch}
       searchPageOpen={showingSearch}
       onSettings={() => setSettingsSection('general')}
-      onHome={() => { withViewTransition(() => { setHomeView('home'); setActive(null); setSelectedFolderId(null); setQuery(''); setShowRight(false) }); if (narrow) setSidebarOpen(false) }}
+      onHome={() => { setHomeView('home'); setActive(null); setSelectedFolderId(null); setQuery(''); setShowRight(false); if (narrow) setSidebarOpen(false) }}
       onAssistant={openAssistantModal}
-      onAllDocuments={() => { withViewTransition(() => { setHomeView('all'); setActive(null); setSelectedFolderId(null); setShowRight(false) }); if (narrow) setSidebarOpen(false) }}
-      onAdmin={() => { withViewTransition(() => setWorkspaceView('admin')); if (narrow) setSidebarOpen(false) }}
-      onRecent={() => { withViewTransition(() => { setHomeView('recent'); setActive(null); setSelectedFolderId(null); setQuery('') }); if (narrow) setSidebarOpen(false) }}
-      onFavorites={() => { withViewTransition(() => { setHomeView('favorites'); setActive(null); setSelectedFolderId(null); setQuery('') }); if (narrow) setSidebarOpen(false) }}
-      onTrash={() => { withViewTransition(() => { setHomeView('trash'); setActive(null); setSelectedFolderId(null); setQuery('') }); if (narrow) setSidebarOpen(false) }}
+      onAllDocuments={() => { setHomeView('all'); setActive(null); setSelectedFolderId(null); setShowRight(false); if (narrow) setSidebarOpen(false) }}
+      onAdmin={() => { setWorkspaceView('admin'); if (narrow) setSidebarOpen(false) }}
+      onRecent={() => { setHomeView('recent'); setActive(null); setSelectedFolderId(null); setQuery(''); if (narrow) setSidebarOpen(false) }}
+      onFavorites={() => { setHomeView('favorites'); setActive(null); setSelectedFolderId(null); setQuery(''); if (narrow) setSidebarOpen(false) }}
+      onTrash={() => { setHomeView('trash'); setActive(null); setSelectedFolderId(null); setQuery(''); if (narrow) setSidebarOpen(false) }}
       onToggleTree={() => setExpanded((value) => !value)}
       onNewMenu={setNewMenuOpen}
       onCreateDocument={() => void createDocument('document')}
@@ -1441,7 +1477,8 @@ function App() {
       onDocumentAction={(action, doc) => void handleDocumentAction(action, doc)}
       checkedIds={checkedIds}
       onToggleChecked={toggleChecked}
-      onEnterSelection={() => setCheckedIds(new Set())}
+      onSetCheckedIds={setCheckedIds}
+      onEnterSelection={(initialDoc) => setCheckedIds(initialDoc ? new Set([initialDoc.id]) : new Set())}
       onExitSelection={() => setCheckedIds(null)}
       onBatchDelete={() => void batchDelete()}
       onBatchFavorite={() => void batchFavorite()}
@@ -1480,11 +1517,18 @@ function App() {
         onOpenSidebar={() => setSidebarOpen(true)}
         onFavorite={() => { if (active) void handleDocumentAction('favorite', active) }}
         onExport={(format) => void exportActive(format)}
-        onHistory={() => { setRightTab('history'); setShowRight(true) }}
-        onComments={() => { setRightTab('comments'); setShowRight(true) }}
+        onHistory={() => { if (assistantDocked) closeAssistant(); setRightTab('history'); setShowRight(true) }}
+        onComments={() => { if (assistantDocked) closeAssistant(); setRightTab('comments'); setShowRight(true) }}
         onShare={openShareDialog}
         onMove={() => { if (active) setMoveDoc(active) }}
         onInfo={() => setDocumentInfoOpen(true)}
+        rightPanelOpen={showRight || assistantDocked}
+        onToggleRightPanel={() => {
+          if (assistantDocked) { closeAssistant(); return }
+          if (showRight) { setShowRight(false); return }
+          setRightTab('workbench')
+          setShowRight(true)
+        }}
       />
       {active && COLLAB_URL && collabStatus === 'disconnected' && <div className="collab-banner motion-sink" role="status"><AlertCircle size={14} />实时协作连接已断开，正在尝试重连，期间的修改会保存在本地。</div>}
       {active ? <div className="workspace-content">
@@ -1571,6 +1615,27 @@ function App() {
           }}
           onCommentStatus={(comment, status) => void updateCommentStatus(comment, status)}
           onPreviewVersion={openVersionPreview}
+          workbenchEnabled
+          dockAvailable={dockAvailable}
+          aiChatModel={aiAssistant.chatModel ?? aiAssistant.service.chatModel ?? undefined}
+          recentDocs={recentDocuments}
+          onOpenDoc={(doc) => openDocTarget(doc)}
+          onOpenAssistantDock={() => {
+            setShowRight(false)
+            setAssistantPresentation(wideDock ? 'dock' : 'modal')
+            aiAssistant.refreshStatus()
+            setAssistantOpen(true)
+          }}
+          onOpenAssistantPage={() => {
+            setShowRight(false)
+            setAssistantPresentation('page')
+            aiAssistant.refreshStatus()
+            setAssistantOpen(true)
+          }}
+          onOpenDocumentInfo={() => setDocumentInfoOpen(true)}
+          onOpenTemplates={() => setTemplateLibraryOpen(true)}
+          onOpenSettings={() => setSettingsSection('models')}
+          onOpenSearch={() => setCommandOpen(true)}
         />}
       </div> : selectedFolder ? <FolderOverview
         // Remounting per folder replays the entry animation, so opening another
@@ -1623,11 +1688,16 @@ function App() {
         onImport={() => importInput.current?.click()}
         onCreateFolder={() => void createDocument('folder')}
         onRestore={async (doc) => {
-          await api.restoreFromTrash(token, doc.id)
-          setTrashDocuments((rows) => rows.filter((row) => row.id !== doc.id))
-          setNotice('文档已恢复')
-          void refreshStats()
-          await refreshDocuments()
+          try {
+            await api.restoreFromTrash(token, doc.id)
+            setTrashDocuments((rows) => rows.filter((row) => row.id !== doc.id))
+            setNotice('文档已恢复')
+            void refreshStats()
+            void refreshRecent()
+            await refreshDocuments()
+          } catch (error) {
+            setNotice('恢复失败：' + (error as Error).message)
+          }
         }}
         onPermanentDelete={async (doc) => { setPurgeDoc(doc) }}
         onEmptyTrash={() => setEmptyTrashOpen(true)}
@@ -1675,16 +1745,56 @@ function App() {
         <button aria-label="关闭提示" title="关闭提示" onClick={() => setNotice('')}><X size={13} /></button>
       </div>}
     </main>
+    {!active && showRight && <DocumentPanel
+      doc={null}
+      token={token}
+      open={showRight}
+      tab="workbench"
+      comments={[]}
+      commentText=""
+      commentAnchor={null}
+      activeCommentId={null}
+      onTab={setRightTab}
+      onClose={() => setShowRight(false)}
+      onCommentText={() => {}}
+      onClearAnchor={() => {}}
+      onSubmitComment={() => {}}
+      onActiveComment={() => {}}
+      onReply={() => {}}
+      onCommentStatus={() => {}}
+      onPreviewVersion={() => {}}
+      workbenchEnabled
+      shellStandalone
+      dockAvailable={dockAvailable}
+      aiChatModel={aiAssistant.chatModel ?? aiAssistant.service.chatModel ?? undefined}
+      recentDocs={recentDocuments}
+      onOpenDoc={(doc) => openDocTarget(doc)}
+      onOpenAssistantDock={() => {
+        setShowRight(false)
+        setAssistantPresentation(wideDock ? 'dock' : 'modal')
+        aiAssistant.refreshStatus()
+        setAssistantOpen(true)
+      }}
+      onOpenAssistantPage={() => {
+        setShowRight(false)
+        setAssistantPresentation('page')
+        aiAssistant.refreshStatus()
+        setAssistantOpen(true)
+      }}
+      onOpenTemplates={() => setTemplateLibraryOpen(true)}
+      onOpenSettings={() => setSettingsSection('models')}
+      onOpenSearch={() => setCommandOpen(true)}
+    />}
     {narrow && !sidebarOpen && workspaceView === 'documents' && <MobileTabBar
       active={!active && !selectedFolder && !showingSearch && !showRight
         ? (homeView === 'home' ? 'home' : homeView === 'all' ? 'all' : null)
         : null}
       onHome={() => {
-        withViewTransition(() => { setHomeView('home'); setActive(null); setSelectedFolderId(null); setQuery(''); setShowRight(false) })
+        setHomeView('home'); setActive(null); setSelectedFolderId(null); setQuery(''); setShowRight(false)
         setSidebarOpen(false)
       }}
       onAll={() => {
-        withViewTransition(() => { setHomeView('all'); setActive(null); setSelectedFolderId(null); setShowRight(false) })
+        setHomeView('all'); setActive(null); setSelectedFolderId(null); setShowRight(false)
         setSidebarOpen(false)
       }}
       onCreate={() => { setSidebarOpen(false); void createDocument('document') }}
@@ -1808,6 +1918,11 @@ function App() {
         presentation={assistantPresentation}
         dockAvailable={dockAvailable}
         onPresentationChange={changeAssistantPresentation}
+        onOpenWorkbench={() => {
+          closeAssistant()
+          setRightTab('workbench')
+          setShowRight(true)
+        }}
         documentTitle={activeDocument ? activeDocument.title?.trim() || '未命名文档' : undefined}
         activeDocumentId={activeDocument?.id ?? null}
         documentQuote={documentQuote?.text}
@@ -1855,7 +1970,7 @@ function App() {
         }}
         onOpenAdmin={() => {
           setSettingsSection(null)
-          withViewTransition(() => setWorkspaceView('admin'))
+          setWorkspaceView('admin')
           if (narrow) setSidebarOpen(false)
         }}
         onOpenHelp={() => { setSettingsSection(null); setHelpOpen(true) }}
@@ -1906,7 +2021,7 @@ function App() {
       }}
       onCancelEmptyTrash={() => setEmptyTrashOpen(false)}
       onCloseHelp={() => setHelpOpen(false)}
-      onInsertLink={(range, nextHref) => window.dispatchEvent(new CustomEvent('mdoc-insert-link', { detail: { ...range, nextHref } }))}
+      onInsertLink={(range, nextHref, nextText) => window.dispatchEvent(new CustomEvent('mdoc-insert-link', { detail: { ...range, nextHref, nextText } }))}
       onCancelLink={() => { window.dispatchEvent(new CustomEvent('mdoc-cancel-link', { detail: linkPrompt })); setLinkPrompt(null) }}
     />
   </div>

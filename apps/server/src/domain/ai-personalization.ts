@@ -1,7 +1,13 @@
+import { randomUUID } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '../core/db.js'
 import { withTransaction } from '../core/transaction.js'
-import { AI_LIMITS } from '../lib/ai/index.js'
+import {
+  AI_LIMITS,
+  SINGLE_VALUE_ACCOUNT_SLOTS,
+  type AppliedMemoryChange,
+  type MemorySyncOp,
+} from '../lib/ai/index.js'
 
 /**
  * Private AI personalization storage.
@@ -14,6 +20,7 @@ import { AI_LIMITS } from '../lib/ai/index.js'
 export type AiMemory = {
   id: string
   text: string
+  pinned: boolean
   createdAt: Date
   automaticSlot?: string | null
   automaticObservedAt?: Date | null
@@ -55,12 +62,12 @@ export async function loadAiPersonalization(input: {
       [input.workspaceId, input.userId],
     ),
     pool.query<AiMemory>(
-      `SELECT id, text, created_at AS "createdAt",
+      `SELECT id, text, pinned, created_at AS "createdAt",
               automatic_slot AS "automaticSlot",
               automatic_observed_at AS "automaticObservedAt"
        FROM ai_personalization_memories
        WHERE workspace_id = $1 AND user_id = $2
-       ORDER BY coalesce(automatic_observed_at, created_at) DESC, id DESC
+       ORDER BY pinned DESC, coalesce(automatic_observed_at, created_at) DESC, id DESC
        LIMIT $3`,
       [input.workspaceId, input.userId, AI_LIMITS.memories],
     ),
@@ -92,6 +99,25 @@ export async function loadAiPersonalizationPreferences(input: {
   return {
     memoryEnabled: row?.memoryEnabled ?? false,
     historyEnabled: row?.historyEnabled ?? false,
+  }
+}
+
+/** Read only the memory/auto-memory opt-in flags without touching saved memory text. */
+export async function loadAiAutoMemoryOptIn(input: {
+  workspaceId: string
+  userId: string
+}): Promise<{ memoryEnabled: boolean; autoMemoryEnabled: boolean }> {
+  const result = await pool.query<{ memoryEnabled: boolean; autoMemoryEnabled: boolean }>(
+    `SELECT memory_enabled AS "memoryEnabled",
+            automatic_memory_enabled AS "autoMemoryEnabled"
+     FROM ai_personalization
+     WHERE workspace_id = $1 AND user_id = $2`,
+    [input.workspaceId, input.userId],
+  )
+  const row = result.rows[0]
+  return {
+    memoryEnabled: row?.memoryEnabled ?? false,
+    autoMemoryEnabled: row?.autoMemoryEnabled ?? false,
   }
 }
 
@@ -175,7 +201,7 @@ function saveMemory(input: MemoryInput, source: 'settings' | 'conversation'): Pr
     const inserted = await client.query<AiMemory>(
       `INSERT INTO ai_personalization_memories(workspace_id, user_id, text)
        VALUES ($1, $2, $3)
-       RETURNING id, text, created_at AS "createdAt"`,
+       RETURNING id, text, pinned, created_at AS "createdAt"`,
       [...owner, input.text],
     )
     const memory = inserted.rows[0]
@@ -215,6 +241,80 @@ export function forgetAiMemory(input: MemoryInput): Promise<boolean> {
   })
 }
 
+/** Owner-scoped update: edit text and/or pin state while fencing stale extractions. */
+export async function updateAiMemory(input: {
+  workspaceId: string
+  userId: string
+  memoryId: string
+  text?: string
+  pinned?: boolean
+}): Promise<AiMemory | null> {
+  const nextText = input.text !== undefined ? input.text.trim() : undefined
+  if (nextText === undefined && input.pinned === undefined) return null
+  return withTransaction(async (client) => {
+    if (!await lockMemoryOwner(client, input)) return null
+    const existing = await client.query<AiMemory>(
+      `SELECT id, text, pinned, created_at AS "createdAt",
+              automatic_slot AS "automaticSlot",
+              automatic_observed_at AS "automaticObservedAt"
+       FROM ai_personalization_memories
+       WHERE id = $1 AND workspace_id = $2 AND user_id = $3`,
+      [input.memoryId, input.workspaceId, input.userId],
+    )
+    const row = existing.rows[0]
+    if (!row) return null
+    const textChanged = nextText !== undefined && nextText !== row.text
+    const updated = await client.query<AiMemory>(
+      `UPDATE ai_personalization_memories
+       SET text = coalesce($4, text),
+           pinned = coalesce($5, pinned),
+           automatic_observed_at = CASE
+             WHEN $6::boolean AND automatic_slot IS NOT NULL THEN now()
+             ELSE automatic_observed_at
+           END
+       WHERE id = $1 AND workspace_id = $2 AND user_id = $3
+       RETURNING id, text, pinned, created_at AS "createdAt",
+                 automatic_slot AS "automaticSlot",
+                 automatic_observed_at AS "automaticObservedAt"`,
+      [input.memoryId, input.workspaceId, input.userId, nextText ?? null, input.pinned ?? null, textChanged],
+    )
+    const memory = updated.rows[0]
+    if (!memory) return null
+    await client.query(
+      `UPDATE ai_personalization SET updated_at = now() WHERE workspace_id = $1 AND user_id = $2`,
+      [input.workspaceId, input.userId],
+    )
+    return memory
+  })
+}
+
+/** Owner-scoped bulk delete of all or automatic-only memories. */
+export async function clearAiMemories(input: {
+  workspaceId: string
+  userId: string
+  scope: 'all' | 'automatic'
+}): Promise<number> {
+  return withTransaction(async (client) => {
+    if (!await lockMemoryOwner(client, input)) return 0
+    const result = await client.query(
+      input.scope === 'automatic'
+        ? `DELETE FROM ai_personalization_memories
+           WHERE workspace_id = $1 AND user_id = $2 AND automatic_slot IS NOT NULL`
+        : `DELETE FROM ai_personalization_memories
+           WHERE workspace_id = $1 AND user_id = $2`,
+      [input.workspaceId, input.userId],
+    )
+    const deleted = result.rowCount ?? 0
+    if (deleted > 0) {
+      await client.query(
+        `UPDATE ai_personalization SET updated_at = now() WHERE workspace_id = $1 AND user_id = $2`,
+        [input.workspaceId, input.userId],
+      )
+    }
+    return deleted
+  })
+}
+
 /** Owner-scoped delete: a foreign id is indistinguishable from a missing id. */
 export async function deleteAiMemory(input: {
   workspaceId: string
@@ -237,15 +337,15 @@ export async function deleteAiMemory(input: {
   })
 }
 
-/** Apply an extraction only if its owner opt-in and source revision are current. */
-export async function applyAiAutomaticMemories(input: {
+/** Apply an extraction only if its owner opt-in and source revision are current, returning changed items. */
+export async function applyAiAutomaticMemoriesDetailed(input: {
   workspaceId: string
   userId: string
   memoryRevision: string
   observedAt: Date
   changes: readonly { slot: string; text: string }[]
-}): Promise<number> {
-  if (!Number.isFinite(input.observedAt.getTime())) return 0
+}): Promise<Array<{ slot: string; text: string }>> {
+  if (!Number.isFinite(input.observedAt.getTime())) return []
   const unique = new Set<string>()
   const changes = input.changes.filter(change => {
     const valid = /^[a-z0-9][a-z0-9:_-]{0,63}$/.test(change.slot) &&
@@ -253,26 +353,28 @@ export async function applyAiAutomaticMemories(input: {
     if (valid) unique.add(change.slot)
     return valid
   })
-  if (!changes.length) return 0
+  if (!changes.length) return []
   return withTransaction(async (client) => {
     const settings = await lockMemoryOwner(client, input)
-    if (!settings?.memoryEnabled || !settings.autoMemoryEnabled || settings.memoryRevision !== input.memoryRevision) return 0
-    let changed = 0
+    if (!settings?.memoryEnabled || !settings.autoMemoryEnabled || settings.memoryRevision !== input.memoryRevision) return []
+    const applied: Array<{ slot: string; text: string }> = []
     for (const item of changes) {
-      const current = await client.query<{ text: string; automaticObservedAt: Date | null }>(
-        `SELECT text, automatic_observed_at AS "automaticObservedAt"
+      const trimmed = item.text.trim()
+      const current = await client.query<{ text: string; pinned: boolean; automaticObservedAt: Date | null }>(
+        `SELECT text, pinned, automatic_observed_at AS "automaticObservedAt"
          FROM ai_personalization_memories
          WHERE workspace_id = $1 AND user_id = $2 AND automatic_slot = $3`,
         [input.workspaceId, input.userId, item.slot],
       )
       const prior = current.rows[0]
+      if (prior?.pinned) continue
       if (prior?.automaticObservedAt && prior.automaticObservedAt.getTime() >= input.observedAt.getTime()) continue
       if (prior) {
-        if (prior.text.trim() !== item.text.trim()) changed++
+        if (prior.text.trim() !== trimmed) applied.push({ slot: item.slot, text: trimmed })
         await client.query(
           `UPDATE ai_personalization_memories SET text = $4, automatic_observed_at = $5
            WHERE workspace_id = $1 AND user_id = $2 AND automatic_slot = $3`,
-          [input.workspaceId, input.userId, item.slot, item.text.trim(), input.observedAt],
+          [input.workspaceId, input.userId, item.slot, trimmed, input.observedAt],
         )
         continue
       }
@@ -285,10 +387,212 @@ export async function applyAiAutomaticMemories(input: {
         `INSERT INTO ai_personalization_memories
          (workspace_id, user_id, text, automatic_slot, automatic_observed_at)
          VALUES ($1, $2, $3, $4, $5)`,
-        [input.workspaceId, input.userId, item.text.trim(), item.slot, input.observedAt],
+        [input.workspaceId, input.userId, trimmed, item.slot, input.observedAt],
       )
-      changed++
+      applied.push({ slot: item.slot, text: trimmed })
     }
-    return changed
+    return applied
+  })
+}
+
+/** Apply an extraction only if its owner opt-in and source revision are current. */
+export async function applyAiAutomaticMemories(input: {
+  workspaceId: string
+  userId: string
+  memoryRevision: string
+  observedAt: Date
+  changes: readonly { slot: string; text: string }[]
+}): Promise<number> {
+  return (await applyAiAutomaticMemoriesDetailed(input)).length
+}
+
+/**
+ * Apply structured add/update/delete automatic-memory operations inside one
+ * revision-fenced transaction. Pinned memories are never overwritten or deleted.
+ */
+export async function applyAiAutoSyncAccountMemories(input: {
+  workspaceId: string
+  userId: string
+  memoryRevision: string
+  observedAt: Date
+  ops: readonly MemorySyncOp[]
+}): Promise<AppliedMemoryChange[]> {
+  if (!Number.isFinite(input.observedAt.getTime()) || !input.ops.length) return []
+  return withTransaction(async (client) => {
+    const settings = await lockMemoryOwner(client, input)
+    if (!settings?.memoryEnabled || !settings.autoMemoryEnabled || settings.memoryRevision !== input.memoryRevision) {
+      return []
+    }
+    const applied: AppliedMemoryChange[] = []
+    for (const op of input.ops) {
+      if (op.op === 'update') {
+        const text = op.text.trim()
+        if (!text || text.length > AI_LIMITS.memoryChars) continue
+        const updated = await client.query<{ text: string; automaticSlot: string | null }>(
+          `UPDATE ai_personalization_memories
+           SET text = $4,
+               automatic_observed_at = CASE
+                 WHEN automatic_slot IS NOT NULL THEN $5
+                 ELSE automatic_observed_at
+               END
+           WHERE id = $1 AND workspace_id = $2 AND user_id = $3 AND pinned = false AND text <> $4
+           RETURNING text, automatic_slot AS "automaticSlot"`,
+          [op.targetId, input.workspaceId, input.userId, text, input.observedAt],
+        )
+        const row = updated.rows[0]
+        if (row) {
+          applied.push({
+            op: 'updated',
+            text: row.text,
+            ...(row.automaticSlot ? { slot: row.automaticSlot } : {}),
+          })
+        }
+        continue
+      }
+
+      if (op.op === 'delete') {
+        const deleted = await client.query<{ text: string; automaticSlot: string | null }>(
+          `DELETE FROM ai_personalization_memories
+           WHERE id = $1 AND workspace_id = $2 AND user_id = $3 AND pinned = false AND automatic_slot IS NOT NULL
+           RETURNING text, automatic_slot AS "automaticSlot"`,
+          [op.targetId, input.workspaceId, input.userId],
+        )
+        const row = deleted.rows[0]
+        if (row) {
+          applied.push({
+            op: 'deleted',
+            text: row.text,
+            ...(row.automaticSlot ? { slot: row.automaticSlot } : {}),
+          })
+        }
+        continue
+      }
+
+      // op === 'add'
+      const text = op.text.trim()
+      if (!text || text.length > AI_LIMITS.memoryChars) continue
+      const isSingleSlot = SINGLE_VALUE_ACCOUNT_SLOTS.has(op.slot)
+
+      if (isSingleSlot) {
+        const current = await client.query<{ text: string; pinned: boolean; automaticObservedAt: Date | null }>(
+          `SELECT text, pinned, automatic_observed_at AS "automaticObservedAt"
+           FROM ai_personalization_memories
+           WHERE workspace_id = $1 AND user_id = $2 AND automatic_slot = $3`,
+          [input.workspaceId, input.userId, op.slot],
+        )
+        const prior = current.rows[0]
+        if (prior) {
+          if (prior.pinned) continue
+          if (prior.automaticObservedAt && prior.automaticObservedAt.getTime() >= input.observedAt.getTime()) continue
+          if (prior.text.trim() === text) continue
+          await client.query(
+            `UPDATE ai_personalization_memories
+             SET text = $4, automatic_observed_at = $5
+             WHERE workspace_id = $1 AND user_id = $2 AND automatic_slot = $3`,
+            [input.workspaceId, input.userId, op.slot, text, input.observedAt],
+          )
+          applied.push({ op: 'updated', slot: op.slot, text })
+          continue
+        }
+      } else {
+        const dup = await client.query(
+          `SELECT id FROM ai_personalization_memories
+           WHERE workspace_id = $1 AND user_id = $2 AND lower(btrim(text)) = lower($3)
+           LIMIT 1`,
+          [input.workspaceId, input.userId, text],
+        )
+        if (dup.rowCount) continue
+      }
+
+      const count = await client.query<{ count: number }>(
+        `SELECT count(*)::int AS count FROM ai_personalization_memories
+         WHERE workspace_id = $1 AND user_id = $2`,
+        [input.workspaceId, input.userId],
+      )
+      if ((count.rows[0]?.count ?? 0) >= AI_LIMITS.memories) continue
+
+      const slotKey = isSingleSlot ? op.slot : `${op.slot}:${randomUUID().slice(0, 8)}`
+      await client.query(
+        `INSERT INTO ai_personalization_memories
+         (workspace_id, user_id, text, automatic_slot, automatic_observed_at)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [input.workspaceId, input.userId, text, slotKey, input.observedAt],
+      )
+      applied.push({ op: 'added', slot: slotKey, text })
+    }
+
+    if (applied.length > 0) {
+      await client.query(
+        `UPDATE ai_personalization SET updated_at = now() WHERE workspace_id = $1 AND user_id = $2`,
+        [input.workspaceId, input.userId],
+      )
+    }
+    return applied
+  })
+}
+
+/**
+ * User-triggered consolidation of redundant/overlapping unpinned memories.
+ * Unlike background auto-sync, this does not require `autoMemoryEnabled` and
+ * may merge unpinned manual duplicates as well.
+ */
+export async function applyAiMemoryConsolidation(input: {
+  workspaceId: string
+  userId: string
+  memoryRevision: string
+  ops: readonly MemorySyncOp[]
+}): Promise<AppliedMemoryChange[]> {
+  if (!input.ops.length) return []
+  return withTransaction(async (client) => {
+    const settings = await lockMemoryOwner(client, input)
+    if (!settings || settings.memoryRevision !== input.memoryRevision) return []
+    const applied: AppliedMemoryChange[] = []
+    for (const op of input.ops) {
+      if (op.op === 'update') {
+        const text = op.text.trim()
+        if (!text || text.length > AI_LIMITS.memoryChars) continue
+        const updated = await client.query<{ text: string; automaticSlot: string | null }>(
+          `UPDATE ai_personalization_memories
+           SET text = $4,
+               automatic_observed_at = CASE
+                 WHEN automatic_slot IS NOT NULL THEN now()
+                 ELSE automatic_observed_at
+               END
+           WHERE id = $1 AND workspace_id = $2 AND user_id = $3 AND pinned = false AND text <> $4
+           RETURNING text, automatic_slot AS "automaticSlot"`,
+          [op.targetId, input.workspaceId, input.userId, text],
+        )
+        const row = updated.rows[0]
+        if (row) {
+          applied.push({
+            op: 'updated',
+            text: row.text,
+            ...(row.automaticSlot ? { slot: row.automaticSlot } : {}),
+          })
+        }
+      } else if (op.op === 'delete') {
+        const deleted = await client.query<{ text: string; automaticSlot: string | null }>(
+          `DELETE FROM ai_personalization_memories
+           WHERE id = $1 AND workspace_id = $2 AND user_id = $3 AND pinned = false
+           RETURNING text, automatic_slot AS "automaticSlot"`,
+          [op.targetId, input.workspaceId, input.userId],
+        )
+        const row = deleted.rows[0]
+        if (row) {
+          applied.push({
+            op: 'deleted',
+            text: row.text,
+            ...(row.automaticSlot ? { slot: row.automaticSlot } : {}),
+          })
+        }
+      }
+    }
+    if (applied.length > 0) {
+      await client.query(
+        `UPDATE ai_personalization SET updated_at = now() WHERE workspace_id = $1 AND user_id = $2`,
+        [input.workspaceId, input.userId],
+      )
+    }
+    return applied
   })
 }

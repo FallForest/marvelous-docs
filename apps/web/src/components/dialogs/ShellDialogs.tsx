@@ -21,7 +21,7 @@ type ShellDialogsProps = {
   onConfirmEmptyTrash: () => void
   onCancelEmptyTrash: () => void
   onCloseHelp: () => void
-  onInsertLink: (range: LinkPrompt, href: string | null) => void
+  onInsertLink: (range: LinkPrompt, href: string | null, text?: string) => void
   onCancelLink: () => void
 }
 
@@ -112,7 +112,7 @@ export default function ShellDialogs(props: ShellDialogsProps) {
     {linkPrompt && <LinkDialog
       key={linkPrompt.requestId}
       prompt={linkPrompt}
-      onSave={(href) => { props.onInsertLink(linkPrompt, href); props.onCancelLink() }}
+      onSave={(href, text) => { props.onInsertLink(linkPrompt, href, text); props.onCancelLink() }}
       onClose={props.onCancelLink}
     />}
   </>

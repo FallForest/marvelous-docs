@@ -119,6 +119,11 @@
   border-color:var(--tint-sage-line);
 }
 [data-theme='handdrawn'] .sidebar .tree-entry.is-selected .tree-label{color:var(--text)}
+[data-theme='handdrawn'] .sidebar .tree-entry.is-selecting.is-selected:not(.is-checked){
+  background-color:transparent;
+  background-image:none;
+  border-color:transparent;
+}
 [data-theme='handdrawn'] .sidebar .tree-entry.is-checked{background-color:var(--accent-soft);border-color:var(--accent-line)}
 /* Keep the native input and its 14px chevron slot; only the checkbox face
    changes, so Space and clicking the row retain their existing behavior.

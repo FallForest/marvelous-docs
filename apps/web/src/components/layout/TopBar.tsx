@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, FileText, Folder, MessageCircle, PanelLeftClose, Share2 } from 'lucide-react'
+import { ChevronRight, FileText, Folder, MessageCircle, PanelLeftClose, PanelRight, Share2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import DocumentMenu from '../layout/DocumentMenu'
 import ArtIcon from '../ui/ArtIcon'
+import IconButton from '../ui/IconButton'
 import Popover from '../ui/Popover'
 import type { CollabStatus } from '../../lib/app-types'
 import type { ExportTarget, SaveStatus } from '../../lib/types'
@@ -38,6 +39,9 @@ type TopBarProps = {
   onShare: () => void
   onMove: () => void
   onInfo: () => void
+  /** Unified right-side workbench / docked AI panel state and toggle. */
+  rightPanelOpen?: boolean
+  onToggleRightPanel?: () => void
 }
 
 /**
@@ -111,7 +115,7 @@ export default function TopBar(props: TopBarProps) {
   const collabLabel = props.collabStatus === 'connected' ? '实时协作已连接' : props.collabStatus === 'connecting' ? '实时协作连接中' : '实时协作已断开'
 
   return <header className="topbar">
-    {!props.sidebarOpen && <button type="button" className="icon-btn" aria-label="展开侧边栏" title="展开侧边栏" onClick={props.onOpenSidebar}><PanelLeftClose size={17} /></button>}
+    {!props.sidebarOpen && <IconButton label="展开侧边栏" onClick={props.onOpenSidebar}><PanelLeftClose size={17} /></IconButton>}
     <div className="breadcrumbs">
       {props.showRoot && <><span className="crumb-root">我的文档</span><ChevronRight size={13} className="crumb-sep" /></>}
       {/*
@@ -227,7 +231,7 @@ export default function TopBar(props: TopBarProps) {
          * press at every width because they are not duplicated in 更多.
          */}
         <div className="icon-group document-actions">
-          <button type="button" className="icon-btn" aria-label="评论" title="评论" onClick={props.onComments}><ArtIcon name="comment" fallback={<MessageCircle size={16} />} /></button>
+          <IconButton label="评论" onClick={props.onComments}><ArtIcon name="comment" fallback={<MessageCircle size={16} />} /></IconButton>
           <DocumentMenu
             open={props.documentMenuOpen}
             favorite={props.favorite}
@@ -242,6 +246,14 @@ export default function TopBar(props: TopBarProps) {
         </div>
         <button type="button" className="share-btn sketch-frame" onClick={props.onShare}><ArtIcon name="share" fallback={<Share2 size={14} />} />共享</button>
       </>}
+      {props.onToggleRightPanel && <IconButton
+        className="right-panel-toggle"
+        label={props.rightPanelOpen ? '收起右侧边栏' : '展开右侧边栏'}
+        title={props.rightPanelOpen ? '收起右侧边栏' : '展开右侧边栏（工作台 / AI 助手）'}
+        active={Boolean(props.rightPanelOpen)}
+        aria-pressed={Boolean(props.rightPanelOpen)}
+        onClick={props.onToggleRightPanel}
+      ><PanelRight size={17} aria-hidden="true" /></IconButton>}
     </div>
   </header>
 }

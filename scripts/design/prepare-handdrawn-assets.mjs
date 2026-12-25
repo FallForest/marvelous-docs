@@ -67,6 +67,13 @@ const definitions = [
   ['paper-plane', '手绘纸飞机', 'icons', '发送消息 / 评论发送 · 18–24 px'],
   ['web-globe', '手绘地球仪', 'icons', 'AI 联网搜索 · 18–24 px'],
   ['voice-mic', '手绘麦克风', 'icons', 'AI 语音对话 · 18–24 px'],
+  ['speaker-audio', '手绘扬声器', 'icons', 'AI 朗读回复 · 16–22 px'],
+  ['regenerate', '手绘刷新箭头', 'icons', 'AI 重新生成回复 · 16–22 px'],
+  ['paperclip', '手绘回形针', 'icons', '添加照片与文件附件 · 16–22 px'],
+  ['pin-tack', '手绘图钉', 'icons', '置顶对话与项目 · 14–20 px'],
+  ['archive-box', '手绘归档盒', 'icons', '归档与恢复对话 · 16–22 px'],
+  ['branch-fork', '手绘分支符号', 'icons', '从消息创建分支对话 · 16–22 px'],
+  ['sidebar-collapse', '手绘侧栏收起', 'icons', '收起或展开 AI 历史侧栏 · 16–22 px'],
 ]
 
 // --only=id,id adds or refreshes those explicitly named assets while preserving

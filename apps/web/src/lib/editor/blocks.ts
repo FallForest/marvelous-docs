@@ -233,3 +233,63 @@ export function insertParagraphBelow(editor: BlockEditor, pos: number): boolean 
   tr.setSelection(TextSelection.create(tr.doc, at + 1))
   return dispatchBlockChange(editor, tr)
 }
+
+/** Insert an empty paragraph directly above a top-level block and move focus into it. */
+export function insertParagraphAbove(editor: BlockEditor, pos: number): boolean {
+  if (!editor.isEditable) return false
+  const block = topLevelBlockAt(editor.state.doc, pos)
+  const paragraph = editor.state.schema.nodes.paragraph?.createAndFill()
+  if (!block || !paragraph) return false
+  const tr = editor.state.tr.insert(block.pos, paragraph)
+  tr.setSelection(TextSelection.create(tr.doc, block.pos + 1))
+  return dispatchBlockChange(editor, tr)
+}
+
+/**
+ * Move into an existing paragraph immediately after `pos`'s top-level block,
+ * or insert a fresh empty paragraph there so the writer can continue below
+ * tables, code blocks, images, or dividers without creating duplicate blanks.
+ */
+export function continueAfterBlock(editor: BlockEditor, pos: number): boolean {
+  if (!editor.isEditable) return false
+  const block = topLevelBlockAt(editor.state.doc, pos)
+  if (!block) return false
+  const after = block.pos + block.size
+  const next = editor.state.doc.nodeAt(after)
+  if (next?.type.name === 'paragraph') {
+    const tr = editor.state.tr.setSelection(TextSelection.create(editor.state.doc, after + 1))
+    editor.view.dispatch(tr.scrollIntoView())
+    editor.view.focus()
+    return true
+  }
+  return insertParagraphBelow(editor, block.pos)
+}
+
+/**
+ * If the document ends with a non-paragraph block (e.g. table, code block,
+ * divider, image, math block), append an empty paragraph and place the caret
+ * inside it. Returns false when the document already ends with a paragraph.
+ */
+export function ensureTrailingParagraph(editor: BlockEditor): boolean {
+  if (!editor.isEditable) return false
+  const last = editor.state.doc.lastChild
+  if (!last || last.type.name === 'paragraph') return false
+  const paragraph = editor.state.schema.nodes.paragraph?.createAndFill()
+  if (!paragraph) return false
+  const at = editor.state.doc.content.size
+  const tr = editor.state.tr.insert(at, paragraph)
+  tr.setSelection(TextSelection.create(tr.doc, at + 1))
+  return dispatchBlockChange(editor, tr)
+}
+
+/**
+ * Keep a trailing empty paragraph beneath a freshly inserted table inside the
+ * same transaction (and undo step), without moving the caret out of cell 1.
+ */
+export function appendParagraphAfterTrailingTable(tr: Transaction): boolean {
+  if (tr.doc.lastChild?.type.name === 'table') {
+    const paragraph = tr.doc.type.schema.nodes.paragraph?.createAndFill()
+    if (paragraph) tr.insert(tr.doc.content.size, paragraph)
+  }
+  return true
+}

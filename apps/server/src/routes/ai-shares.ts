@@ -352,7 +352,7 @@ export function registerAiShareRoutes(app: FastifyInstance, deps: RouteDeps) {
       await client.query('COMMIT')
       return reply.code(201).send({ share: { ...result.rows[0]!, token } })
     } catch (error) {
-      await client.query('ROLLBACK')
+      await client.query('ROLLBACK').catch(() => {})
       throw error
     } finally {
       client.release()

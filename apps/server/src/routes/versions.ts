@@ -55,16 +55,12 @@ export function registerVersionRoutes(app: FastifyInstance, deps: RouteDeps) {
     const auth = request as AuthRequest
     const params = parse(versionParams, request.params)
     if (!params) return fail(reply, 400, 'INVALID_ID', 'Document and version ids must be UUIDs.')
-
-    return withRoomMutation(params.id, async (room) => {
     const access = await requireDoc(auth, reply, params.id, 'editor')
     if (!access) return
 
+    return withRoomMutation(params.id, async (room) => {
     const input = parse(z.object({ expectedVersion: z.number().int().positive(), expectedStateVector: z.string().max(65536).regex(/^[A-Za-z0-9+/]+={0,2}$/).optional() }), request.body)
     if (!input) return fail(reply, 400, 'INVALID_INPUT', 'expectedVersion is required.')
-    if (input.expectedVersion !== access.row.version) {
-      return fail(reply, 409, 'VERSION_CONFLICT', `Document is at version ${access.row.version}; reload and retry.`)
-    }
     if (input.expectedStateVector) {
       let received: Map<number, number>, expected: Map<number, number>
       try {
@@ -127,7 +123,7 @@ export function registerVersionRoutes(app: FastifyInstance, deps: RouteDeps) {
       await recordActivity(params.id, auth.user.sub, 'history_restore', app.log, { sourceVersionId: params.versionId, sourceVersion: target.rows[0]!.version, fromVersion: old.version, toVersion: updated.rows[0]!.version })
       return { document: documentJson(updated.rows[0]!) }
     } catch (error) {
-      await client.query('ROLLBACK')
+      await client.query('ROLLBACK').catch(() => {})
       throw error
     } finally { client.release() }
     })

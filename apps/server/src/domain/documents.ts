@@ -1,6 +1,7 @@
 import type { FastifyReply } from 'fastify'
 import type * as Y from 'yjs'
 import { pool } from '../core/db.js'
+import { withTransaction } from '../core/transaction.js'
 import { fail } from '../core/http.js'
 import { yState } from '../collaboration/ydoc.js'
 import { getDocumentAccess } from './access.js'
@@ -49,9 +50,11 @@ export async function insertDocument(
   initialDoc: Y.Doc | null,
   titleMode: TitleMode = 'manual',
 ): Promise<DocumentRow> {
-  const result = await pool.query<DocumentRow>(
-    'INSERT INTO documents(workspace_id,parent_id,title,kind,content,yjs_state,created_by,updated_by,title_mode) VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8) RETURNING *',
-    [auth.user.workspaceId, parentId, title, kind, content, initialDoc ? yState(initialDoc) : null, auth.user.sub, titleMode])
-  await pool.query("INSERT INTO document_acl(document_id,user_id,role) VALUES ($1,$2,'owner')", [result.rows[0].id, auth.user.sub])
-  return result.rows[0]
+  return withTransaction(async (client) => {
+    const result = await client.query<DocumentRow>(
+      'INSERT INTO documents(workspace_id,parent_id,title,kind,content,yjs_state,created_by,updated_by,title_mode) VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8) RETURNING *',
+      [auth.user.workspaceId, parentId, title, kind, content, initialDoc ? yState(initialDoc) : null, auth.user.sub, titleMode])
+    await client.query("INSERT INTO document_acl(document_id,user_id,role) VALUES ($1,$2,'owner')", [result.rows[0]!.id, auth.user.sub])
+    return result.rows[0]!
+  })
 }

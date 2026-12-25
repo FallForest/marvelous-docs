@@ -11,7 +11,7 @@
         ".home-empty": {
           "tag": "DIV",
           "box": [
-            212.5,
+            215,
             341,
             840,
             94
@@ -32,7 +32,7 @@
         ".home-empty .art-icon": {
           "tag": "SPAN",
           "box": [
-            548.5,
+            551,
             374,
             28,
             28
@@ -63,12 +63,12 @@
         ".home-empty": {
           "tag": "DIV",
           "box": [
-            212.5,
+            215,
             341,
             840,
             94
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(251, 246, 232)",
           "border": "1px dashed rgb(140, 134, 104)",
           "borderImage": "none",
@@ -84,7 +84,7 @@
         ".home-empty .art-icon": {
           "tag": "SPAN",
           "box": [
-            548.5,
+            551,
             374,
             28,
             28
@@ -136,10 +136,10 @@
         ".tree-check": {
           "tag": "INPUT",
           "box": [
-            28,
-            109.75,
-            14,
-            14
+            48,
+            109.25,
+            15,
+            15
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -193,7 +193,7 @@
             278,
             900
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(243, 237, 220)",
           "border": "",
           "borderImage": "none",
@@ -209,12 +209,12 @@
         ".tree-check": {
           "tag": "INPUT",
           "box": [
-            28,
-            109.75,
-            14,
-            14
+            48,
+            109.25,
+            15,
+            15
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-filled.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/icons/check-filled.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "0px none rgba(0, 0, 0, 0)",
           "borderImage": "none",
@@ -267,12 +267,12 @@
             360
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.85)",
+          "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(213, 217, 224)",
           "borderImage": "none",
           "borderRadius": "10px",
           "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "none",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
@@ -284,7 +284,7 @@
           "box": [
             86,
             227,
-            253,
+            258,
             34
           ],
           "background": "none",
@@ -303,7 +303,7 @@
         ".tiptap-content hr": {
           "tag": "HR",
           "box": [
-            207.5,
+            210,
             179.1875,
             850,
             1
@@ -342,7 +342,7 @@
           "background": "none",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/menu-paper.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/menu-paper.webp\")",
           "borderRadius": "9px 12px 8px 10px",
           "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
           "backdrop": "none",
@@ -357,10 +357,10 @@
           "box": [
             86,
             227,
-            253,
+            258,
             34
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
@@ -376,12 +376,12 @@
         ".tiptap-content hr": {
           "tag": "HR",
           "box": [
-            207.5,
+            210,
             179.1875,
             850,
             1
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-rule.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-rule.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "",
           "borderImage": "none",
@@ -506,10 +506,10 @@
             460,
             138.25
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgb(140, 134, 104)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "13px 17px 11px 15px",
           "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
@@ -597,7 +597,7 @@
           "box": [
             330.796875,
             204.1875,
-            857.40625,
+            862.40625,
             257.390625
           ],
           "background": "none",
@@ -618,7 +618,7 @@
           "box": [
             331.796875,
             824.25,
-            855.40625,
+            860.40625,
             88
           ],
           "background": "none",
@@ -660,7 +660,7 @@
           "box": [
             414.796875,
             845.546875,
-            686.40625,
+            691.40625,
             20
           ],
           "background": "none",
@@ -679,7 +679,7 @@
         ".role-badge": {
           "tag": "SPAN",
           "box": [
-            1111.203125,
+            1116.203125,
             328.578125,
             54,
             29
@@ -700,7 +700,7 @@
         ".admin-status": {
           "tag": "SPAN",
           "box": [
-            1120.203125,
+            1125.203125,
             34,
             68,
             24
@@ -721,18 +721,18 @@
         ".notice-toast": {
           "tag": "DIV",
           "box": [
-            1013,
+            1018,
             836.609375,
             230,
             41.390625
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.85)",
+          "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "14px",
           "shadow": "rgba(17, 24, 39, 0.18) 0px 12px 28px 0px",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "none",
           "color": "rgb(75, 85, 99)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
@@ -754,13 +754,13 @@
           "box": [
             330.796875,
             204.1875,
-            857.40625,
+            862.40625,
             257.390625
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "10px 14px 8px 12px",
           "shadow": "rgba(43, 45, 36, 0.07) 2px 3px 0px 0px",
           "backdrop": "none",
@@ -775,7 +775,7 @@
           "box": [
             331.796875,
             824.25,
-            855.40625,
+            860.40625,
             88
           ],
           "background": "linear-gradient(100deg, rgb(248, 229, 218), rgba(0, 0, 0, 0))",
@@ -817,7 +817,7 @@
           "box": [
             414.796875,
             845.546875,
-            686.40625,
+            691.40625,
             20
           ],
           "background": "none",
@@ -836,7 +836,7 @@
         ".role-badge": {
           "tag": "SPAN",
           "box": [
-            1111.203125,
+            1116.203125,
             328.578125,
             54,
             29
@@ -857,7 +857,7 @@
         ".admin-status": {
           "tag": "SPAN",
           "box": [
-            1120.203125,
+            1125.203125,
             34,
             68,
             24
@@ -878,15 +878,15 @@
         ".notice-toast": {
           "tag": "DIV",
           "box": [
-            1013,
+            1018,
             836.609375,
             230,
             41.390625
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.15) 3px 4px 0px 0px",
           "backdrop": "none",
@@ -930,10 +930,10 @@
         ".admin-update-icon svg": {
           "tag": "svg",
           "box": [
-            354.9920654296875,
-            845.4451904296875,
-            45.609619140625,
-            45.609619140625
+            358.39385986328125,
+            848.8469848632812,
+            38.8060302734375,
+            38.8060302734375
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -953,7 +953,7 @@
           "box": [
             414.796875,
             845.546875,
-            750.40625,
+            755.40625,
             20
           ],
           "background": "none",
@@ -982,10 +982,10 @@
         ".admin-update-icon img": {
           "tag": "IMG",
           "box": [
-            354.99212646484375,
-            845.4452514648438,
-            45.6094970703125,
-            45.6094970703125
+            357.77960205078125,
+            848.2327270507812,
+            40.0345458984375,
+            40.0345458984375
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1026,7 +1026,7 @@
           "box": [
             414.796875,
             845.546875,
-            750.40625,
+            755.40625,
             20
           ],
           "background": "none",
@@ -1157,7 +1157,7 @@
           "background": "none",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "13px 9px 12px 8px",
           "shadow": "rgba(43, 45, 36, 0.1) 5px 6px 0px 0px",
           "backdrop": "none",
@@ -1175,10 +1175,10 @@
             334,
             44
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "7px 5px 8px 6px",
           "shadow": "none",
           "backdrop": "none",
@@ -1217,7 +1217,7 @@
             410,
             571.328125
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
@@ -1243,10 +1243,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            690.5816040039062,
-            587.6597290039062,
-            18.2117919921875,
-            18.2117919921875
+            690.5736083984375,
+            587.6517333984375,
+            18.227783203125,
+            18.227783203125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1295,10 +1295,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            690.5817260742188,
-            587.6598510742188,
-            18.2115478515625,
-            18.2115478515625
+            690.5742797851562,
+            587.6524047851562,
+            18.2264404296875,
+            18.2264404296875
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -1368,7 +1368,7 @@
         ".search-scope button.active": {
           "tag": "BUTTON",
           "box": [
-            92.5,
+            95,
             174.28125,
             52,
             34
@@ -1389,7 +1389,7 @@
         ".search-hit": {
           "tag": "BUTTON",
           "box": [
-            92.5,
+            95,
             233.28125,
             1080,
             84
@@ -1410,7 +1410,7 @@
         ".search-hit .art-icon": {
           "tag": "SPAN",
           "box": [
-            111.5,
+            114,
             255.28125,
             36,
             40
@@ -1462,7 +1462,7 @@
         ".search-scope button.active": {
           "tag": "BUTTON",
           "box": [
-            92.5,
+            95,
             174.28125,
             52,
             34
@@ -1483,12 +1483,12 @@
         ".search-hit": {
           "tag": "BUTTON",
           "box": [
-            92.5,
+            95,
             233.28125,
             1080,
             84
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.92), rgba(255, 253, 246, 0.92)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.92), rgba(255, 253, 246, 0.92)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
@@ -1504,7 +1504,7 @@
         ".search-hit .art-icon": {
           "tag": "SPAN",
           "box": [
-            111.5,
+            114,
             255.28125,
             36,
             40
@@ -1535,7 +1535,7 @@
         ".home-empty": {
           "tag": "DIV",
           "box": [
-            92.5,
+            95,
             233.28125,
             1080,
             94
@@ -1556,7 +1556,7 @@
         ".search-hero h1": {
           "tag": "H1",
           "box": [
-            92.5,
+            95,
             77,
             244.09375,
             52.1875
@@ -1587,12 +1587,12 @@
         ".home-empty": {
           "tag": "DIV",
           "box": [
-            92.5,
+            95,
             233.28125,
             1080,
             94
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(251, 246, 232)",
           "border": "1px dashed rgb(140, 134, 104)",
           "borderImage": "none",
@@ -1608,7 +1608,7 @@
         ".search-hero h1": {
           "tag": "H1",
           "box": [
-            92.5,
+            95,
             77,
             244.09375,
             52.1875
@@ -1639,7 +1639,7 @@
         ".shared-logo": {
           "tag": "DIV",
           "box": [
-            246.5,
+            249,
             60,
             36,
             36
@@ -1660,7 +1660,7 @@
         ".shared-content": {
           "tag": "ARTICLE",
           "box": [
-            246.5,
+            249,
             128,
             772,
             674.484375
@@ -1681,7 +1681,7 @@
         ".shared-document-title": {
           "tag": "H1",
           "box": [
-            311.5,
+            314,
             169,
             642,
             50.390625
@@ -1702,7 +1702,7 @@
         ".shared-content blockquote": {
           "tag": "BLOCKQUOTE",
           "box": [
-            311.5,
+            314,
             243.390625,
             642,
             54.390625
@@ -1723,7 +1723,7 @@
         ".shared-content pre": {
           "tag": "PRE",
           "box": [
-            311.5,
+            314,
             668.984375,
             642,
             79.5
@@ -1744,7 +1744,7 @@
         ".shared-content table": {
           "tag": "TABLE",
           "box": [
-            311.5,
+            314,
             558.203125,
             642,
             96.78125
@@ -1765,7 +1765,7 @@
         ".shared-content ul.task-list": {
           "tag": "UL",
           "box": [
-            311.5,
+            314,
             378.03125,
             642,
             125.171875
@@ -1786,7 +1786,7 @@
         ".shared-badge": {
           "tag": "SPAN",
           "box": [
-            965.5,
+            968,
             67,
             53,
             22
@@ -1818,7 +1818,7 @@
         ".shared-logo": {
           "tag": "DIV",
           "box": [
-            246.5,
+            249,
             60,
             36,
             36
@@ -1839,15 +1839,15 @@
         ".shared-content": {
           "tag": "ARTICLE",
           "box": [
-            246.5,
+            249,
             128,
             772,
             674.484375
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "10px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.08) 3px 4px 0px 0px",
           "backdrop": "none",
@@ -1860,7 +1860,7 @@
         ".shared-document-title": {
           "tag": "H1",
           "box": [
-            311.5,
+            314,
             169,
             642,
             50.390625
@@ -1881,12 +1881,12 @@
         ".shared-content blockquote": {
           "tag": "BLOCKQUOTE",
           "box": [
-            311.5,
+            314,
             243.390625,
             642,
             54.390625
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "",
           "borderImage": "none",
@@ -1902,15 +1902,15 @@
         ".shared-content pre": {
           "tag": "PRE",
           "box": [
-            311.5,
+            314,
             668.984375,
             642,
             79.5
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(251, 246, 232)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "7px 10px 6px 9px",
           "shadow": "rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
           "backdrop": "none",
@@ -1923,7 +1923,7 @@
         ".shared-content table": {
           "tag": "TABLE",
           "box": [
-            311.5,
+            314,
             558.203125,
             642,
             96.78125
@@ -1944,7 +1944,7 @@
         ".shared-content ul.task-list": {
           "tag": "UL",
           "box": [
-            311.5,
+            314,
             378.03125,
             642,
             125.171875
@@ -1965,12 +1965,12 @@
         ".shared-badge": {
           "tag": "SPAN",
           "box": [
-            965.5,
+            968,
             67,
             53,
             22
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/index-tab-blue.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/index-tab-blue.webp\")",
           "backgroundColor": "rgb(230, 238, 234)",
           "border": "0px none rgb(59, 100, 120)",
           "borderImage": "none",
@@ -2075,10 +2075,10 @@
             772,
             144
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "10px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.08) 3px 4px 0px 0px",
           "backdrop": "none",
@@ -2117,7 +2117,7 @@
             76,
             38
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
@@ -2164,10 +2164,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            584.8653564453125,
-            127.36531066894531,
-            18.269287109375,
-            18.269378662109375
+            585.2023315429688,
+            127.70233154296875,
+            17.5953369140625,
+            17.5953369140625
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2216,10 +2216,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            584.8658447265625,
-            127.36583709716797,
-            18.268310546875,
-            18.268333435058594
+            585.203125,
+            127.70309448242188,
+            17.59375,
+            17.59381103515625
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2253,12 +2253,12 @@
             407.390625
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.85)",
+          "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "10px",
           "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "none",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "page-palette-in",
@@ -2279,7 +2279,7 @@
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "blur(6px)",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-fade-in",
@@ -2325,10 +2325,10 @@
             560,
             407.390625
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "12px 16px 10px 14px",
           "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
@@ -2352,7 +2352,7 @@
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "blur(6px)",
           "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-fade-in",
@@ -2367,7 +2367,7 @@
             538,
             57
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgb(228, 234, 210)",
           "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
@@ -2471,10 +2471,10 @@
             460,
             280.78125
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
@@ -2545,12 +2545,12 @@
             46
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.85)",
+          "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "14px",
           "shadow": "rgba(17, 24, 39, 0.18) 0px 12px 28px 0px",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "none",
           "color": "rgb(75, 85, 99)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
@@ -2596,10 +2596,10 @@
             142,
             46
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.15) 3px 4px 0px 0px",
           "backdrop": "none",
@@ -2721,10 +2721,10 @@
             320,
             103.5
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
@@ -2742,7 +2742,7 @@
             278,
             4
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-rule.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-rule.webp\")",
           "backgroundColor": "rgb(234, 226, 204)",
           "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
@@ -2791,7 +2791,7 @@
           "box": [
             14,
             264,
-            347,
+            352,
             94
           ],
           "background": "none",
@@ -2810,7 +2810,7 @@
         ".home-empty .art-icon": {
           "tag": "SPAN",
           "box": [
-            103.5,
+            106,
             297,
             28,
             28
@@ -2843,10 +2843,10 @@
           "box": [
             14,
             264,
-            347,
+            352,
             94
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(251, 246, 232)",
           "border": "1px dashed rgb(140, 134, 104)",
           "borderImage": "none",
@@ -2862,7 +2862,7 @@
         ".home-empty .art-icon": {
           "tag": "SPAN",
           "box": [
-            103.5,
+            106,
             297,
             28,
             28
@@ -2914,10 +2914,10 @@
         ".tree-check": {
           "tag": "INPUT",
           "box": [
-            25,
-            112.75,
-            14,
-            14
+            51,
+            112.25,
+            15,
+            15
           ],
           "background": "none",
           "backgroundColor": "rgb(255, 255, 255)",
@@ -2971,7 +2971,7 @@
             258,
             844
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(243, 237, 220)",
           "border": "",
           "borderImage": "none",
@@ -2987,12 +2987,12 @@
         ".tree-check": {
           "tag": "INPUT",
           "box": [
-            25,
-            112.75,
-            14,
-            14
+            51,
+            112.25,
+            15,
+            15
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-filled.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/icons/check-filled.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "0px none rgba(0, 0, 0, 0)",
           "borderImage": "none",
@@ -3045,12 +3045,12 @@
             360
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.85)",
+          "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(213, 217, 224)",
           "borderImage": "none",
           "borderRadius": "10px",
           "shadow": "rgba(17, 24, 39, 0.16) 0px 12px 32px 0px, rgba(17, 24, 39, 0.08) 0px 3px 8px 0px",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "none",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
@@ -3062,7 +3062,7 @@
           "box": [
             76,
             227,
-            253,
+            258,
             44
           ],
           "background": "none",
@@ -3081,7 +3081,7 @@
         ".tiptap-content hr": {
           "tag": "HR",
           "box": [
-            33.5,
+            36,
             179.1875,
             308,
             1
@@ -3120,7 +3120,7 @@
           "background": "none",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/menu-paper.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/menu-paper.webp\")",
           "borderRadius": "9px 12px 8px 10px",
           "shadow": "rgba(43, 45, 36, 0.15) 4px 5px 0px 0px, rgba(43, 45, 36, 0.09) 0px 10px 28px 0px",
           "backdrop": "none",
@@ -3135,10 +3135,10 @@
           "box": [
             76,
             227,
-            253,
+            258,
             44
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
@@ -3154,12 +3154,12 @@
         ".tiptap-content hr": {
           "tag": "HR",
           "box": [
-            33.5,
+            36,
             179.1875,
             308,
             1
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-rule.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-rule.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "",
           "borderImage": "none",
@@ -3284,10 +3284,10 @@
             358,
             230.25
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.84), rgba(255, 253, 246, 0.84)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgb(140, 134, 104)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "13px 17px 11px 15px",
           "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
@@ -3375,7 +3375,7 @@
           "box": [
             18,
             484.59375,
-            339,
+            344,
             305.390625
           ],
           "background": "none",
@@ -3396,7 +3396,7 @@
           "box": [
             19,
             1164.65625,
-            337,
+            342,
             185.390625
           ],
           "background": "none",
@@ -3438,7 +3438,7 @@
           "box": [
             36,
             1239.65625,
-            303,
+            308,
             20
           ],
           "background": "none",
@@ -3457,7 +3457,7 @@
         ".role-badge": {
           "tag": "SPAN",
           "box": [
-            286,
+            291,
             656.984375,
             54,
             29
@@ -3478,7 +3478,7 @@
         ".admin-status": {
           "tag": "SPAN",
           "box": [
-            287,
+            292,
             338,
             68,
             24
@@ -3501,16 +3501,16 @@
           "box": [
             12,
             722.609375,
-            349,
+            354,
             41.390625
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.85)",
+          "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "14px",
           "shadow": "rgba(17, 24, 39, 0.18) 0px 12px 28px 0px",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "none",
           "color": "rgb(75, 85, 99)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
@@ -3532,13 +3532,13 @@
           "box": [
             18,
             484.59375,
-            339,
+            344,
             305.390625
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "10px 14px 8px 12px",
           "shadow": "rgba(43, 45, 36, 0.07) 2px 3px 0px 0px",
           "backdrop": "none",
@@ -3553,7 +3553,7 @@
           "box": [
             19,
             1164.65625,
-            337,
+            342,
             185.390625
           ],
           "background": "linear-gradient(100deg, rgb(248, 229, 218), rgba(0, 0, 0, 0))",
@@ -3595,7 +3595,7 @@
           "box": [
             36,
             1239.65625,
-            303,
+            308,
             20
           ],
           "background": "none",
@@ -3614,7 +3614,7 @@
         ".role-badge": {
           "tag": "SPAN",
           "box": [
-            286,
+            291,
             656.984375,
             54,
             29
@@ -3635,7 +3635,7 @@
         ".admin-status": {
           "tag": "SPAN",
           "box": [
-            287,
+            292,
             338,
             68,
             24
@@ -3658,13 +3658,13 @@
           "box": [
             12,
             722.609375,
-            349,
+            354,
             41.390625
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.15) 3px 4px 0px 0px",
           "backdrop": "none",
@@ -3708,10 +3708,10 @@
         ".admin-update-icon svg": {
           "tag": "svg",
           "box": [
-            37.10212707519531,
-            1182.7584228515625,
-            45.795745849609375,
-            45.795654296875
+            40.59796142578125,
+            1186.2542724609375,
+            38.8040771484375,
+            38.8040771484375
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3731,7 +3731,7 @@
           "box": [
             36,
             1239.65625,
-            303,
+            308,
             20
           ],
           "background": "none",
@@ -3760,10 +3760,10 @@
         ".admin-update-icon img": {
           "tag": "IMG",
           "box": [
-            37.12773132324219,
-            1182.783935546875,
-            45.744537353515625,
-            45.74462890625
+            40.59801483154297,
+            1186.2542724609375,
+            38.80397033691406,
+            38.803955078125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3804,7 +3804,7 @@
           "box": [
             36,
             1239.65625,
-            303,
+            308,
             20
           ],
           "background": "none",
@@ -3935,7 +3935,7 @@
           "background": "none",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "13px 9px 12px 8px",
           "shadow": "rgba(43, 45, 36, 0.1) 5px 6px 0px 0px",
           "backdrop": "none",
@@ -3953,10 +3953,10 @@
             298,
             44
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "7px 5px 8px 6px",
           "shadow": "none",
           "backdrop": "none",
@@ -3995,7 +3995,7 @@
             350,
             561.328125
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
@@ -4021,10 +4021,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            57.89977264404297,
-            559.1654052734375,
-            17.200454711914062,
-            17.200439453125
+            58.253257751464844,
+            559.5188598632812,
+            16.493484497070312,
+            16.4935302734375
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4073,10 +4073,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            57.39427185058594,
-            558.659912109375,
-            18.211456298828125,
-            18.21142578125
+            57.38627243041992,
+            558.6519165039062,
+            18.22745132446289,
+            18.2274169921875
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4169,7 +4169,7 @@
           "box": [
             22,
             234.59375,
-            331,
+            336,
             95.375
           ],
           "background": "none",
@@ -4263,10 +4263,10 @@
           "box": [
             22,
             234.59375,
-            331,
+            336,
             95.375
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.92), rgba(255, 253, 246, 0.92)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.92), rgba(255, 253, 246, 0.92)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
@@ -4315,7 +4315,7 @@
           "box": [
             22,
             234.59375,
-            331,
+            336,
             94
           ],
           "background": "none",
@@ -4367,10 +4367,10 @@
           "box": [
             22,
             234.59375,
-            331,
+            336,
             94
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(251, 246, 232)",
           "border": "1px dashed rgb(140, 134, 104)",
           "borderImage": "none",
@@ -4622,10 +4622,10 @@
             362.71875,
             599.328125
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "10px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.08) 3px 4px 0px 0px",
           "backdrop": "none",
@@ -4664,7 +4664,7 @@
             332.65625,
             47.75
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "border": "",
           "borderImage": "none",
@@ -4685,10 +4685,10 @@
             332.65625,
             79.5
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(251, 246, 232)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "7px 10px 6px 9px",
           "shadow": "rgba(43, 45, 36, 0.06) 1px 2px 0px 0px",
           "backdrop": "none",
@@ -4748,7 +4748,7 @@
             53,
             22
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/index-tab-blue.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/index-tab-blue.webp\")",
           "backgroundColor": "rgb(230, 238, 234)",
           "border": "0px none rgb(59, 100, 120)",
           "borderImage": "none",
@@ -4853,10 +4853,10 @@
             362.71875,
             108
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "10px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.08) 3px 4px 0px 0px",
           "backdrop": "none",
@@ -4895,7 +4895,7 @@
             76,
             38
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgb(140, 134, 104)",
           "borderImage": "none",
@@ -4942,10 +4942,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            139.80831909179688,
-            94.60518646240234,
-            18.38336181640625,
-            18.383377075195312
+            140.75613403320312,
+            95.5530014038086,
+            16.48773193359375,
+            16.48773956298828
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4994,10 +4994,10 @@
         ".login-spinner": {
           "tag": "SPAN",
           "box": [
-            140.06478881835938,
-            94.86166381835938,
-            17.87042236328125,
-            17.87042236328125
+            140.20115661621094,
+            94.99803161621094,
+            17.597686767578125,
+            17.597686767578125
           ],
           "background": "none",
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -5031,12 +5031,12 @@
             413.390625
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.85)",
+          "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "10px",
           "shadow": "rgba(17, 24, 39, 0.26) 0px 28px 70px 0px, rgba(17, 24, 39, 0.1) 0px 4px 10px 0px",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "none",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "page-palette-in",
@@ -5057,7 +5057,7 @@
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "blur(6px)",
           "color": "rgb(31, 41, 55)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-fade-in",
@@ -5103,10 +5103,10 @@
             370,
             413.390625
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0.9)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "12px 16px 10px 14px",
           "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
@@ -5130,7 +5130,7 @@
           "borderImage": "none",
           "borderRadius": "0px",
           "shadow": "none",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "blur(6px)",
           "color": "rgb(35, 36, 29)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-fade-in",
@@ -5145,7 +5145,7 @@
             348,
             57
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/marker-sage.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/marker-sage.webp\")",
           "backgroundColor": "rgb(228, 234, 210)",
           "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
@@ -5249,10 +5249,10 @@
             342,
             280.78125
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
@@ -5323,12 +5323,12 @@
             54
           ],
           "background": "none",
-          "backgroundColor": "rgba(255, 255, 255, 0.85)",
+          "backgroundColor": "rgb(255, 255, 255)",
           "border": "1px solid rgb(232, 234, 238)",
           "borderImage": "none",
           "borderRadius": "14px",
           "shadow": "rgba(17, 24, 39, 0.18) 0px 12px 28px 0px",
-          "backdrop": "blur(20px) saturate(1.8)",
+          "backdrop": "none",
           "color": "rgb(75, 85, 99)",
           "fontFamily": "\"DM Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
           "animation": "motion-rise-in",
@@ -5374,10 +5374,10 @@
             364,
             54
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.15) 3px 4px 0px 0px",
           "backdrop": "none",
@@ -5499,10 +5499,10 @@
             320,
             103.5
           ],
-          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:50135/art/handdrawn-v1/textures/paper-ivory.webp\")",
+          "background": "linear-gradient(rgba(255, 253, 246, 0.88), rgba(255, 253, 246, 0.88)), url(\"http://127.0.0.1:53014/art/handdrawn-v1/textures/paper-ivory.webp\")",
           "backgroundColor": "rgb(255, 253, 246)",
           "border": "1px solid rgba(0, 0, 0, 0)",
-          "borderImage": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-frame.webp\")",
+          "borderImage": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-frame.webp\")",
           "borderRadius": "9px 13px 8px 11px",
           "shadow": "rgba(43, 45, 36, 0.17) 6px 7px 0px 0px, rgba(43, 45, 36, 0.14) 0px 20px 55px 0px",
           "backdrop": "none",
@@ -5520,7 +5520,7 @@
             278,
             4
           ],
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/decor/pencil-rule.webp\")",
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/decor/pencil-rule.webp\")",
           "backgroundColor": "rgb(234, 226, 204)",
           "border": "0px none rgb(35, 36, 29)",
           "borderImage": "none",
@@ -5710,14 +5710,14 @@
       "data": [
         {
           "checked": true,
-          "width": 14,
-          "height": 14,
+          "width": 15,
+          "height": 15,
           "background": "none"
         },
         {
           "checked": false,
-          "width": 14,
-          "height": 14,
+          "width": 15,
+          "height": 15,
           "background": "none"
         }
       ]
@@ -5758,15 +5758,15 @@
       "data": [
         {
           "checked": true,
-          "width": 14,
-          "height": 14,
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-filled.webp\")"
+          "width": 15,
+          "height": 15,
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/icons/check-filled.webp\")"
         },
         {
           "checked": false,
-          "width": 14,
-          "height": 14,
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-empty.webp\")"
+          "width": 15,
+          "height": 15,
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/icons/check-empty.webp\")"
         }
       ]
     },
@@ -6793,14 +6793,14 @@
       "data": [
         {
           "checked": true,
-          "width": 14,
-          "height": 14,
+          "width": 15,
+          "height": 15,
           "background": "none"
         },
         {
           "checked": false,
-          "width": 14,
-          "height": 14,
+          "width": 15,
+          "height": 15,
           "background": "none"
         }
       ]
@@ -6841,15 +6841,15 @@
       "data": [
         {
           "checked": true,
-          "width": 14,
-          "height": 14,
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-filled.webp\")"
+          "width": 15,
+          "height": 15,
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/icons/check-filled.webp\")"
         },
         {
           "checked": false,
-          "width": 14,
-          "height": 14,
-          "background": "url(\"http://127.0.0.1:50135/art/handdrawn-v1/icons/check-empty.webp\")"
+          "width": 15,
+          "height": 15,
+          "background": "url(\"http://127.0.0.1:53014/art/handdrawn-v1/icons/check-empty.webp\")"
         }
       ]
     },
@@ -7899,13 +7899,13 @@
       "paper": [
         331.796875,
         824.25,
-        855.40625,
+        860.40625,
         88
       ],
       "handdrawn": [
         331.796875,
         824.25,
-        855.40625,
+        860.40625,
         88
       ],
       "delta": [
@@ -7921,13 +7921,13 @@
       "paper": [
         331.796875,
         824.25,
-        855.40625,
+        860.40625,
         88
       ],
       "handdrawn": [
         331.796875,
         824.25,
-        855.40625,
+        860.40625,
         88
       ],
       "delta": [
@@ -7985,13 +7985,13 @@
       "scene": "search-results",
       "width": 1280,
       "paper": [
-        92.5,
+        95,
         233.28125,
         1080,
         84
       ],
       "handdrawn": [
-        92.5,
+        95,
         233.28125,
         1080,
         84
@@ -8007,13 +8007,13 @@
       "scene": "search-empty",
       "width": 1280,
       "paper": [
-        92.5,
+        95,
         233.28125,
         1080,
         94
       ],
       "handdrawn": [
-        92.5,
+        95,
         233.28125,
         1080,
         94
@@ -8029,13 +8029,13 @@
       "scene": "shared-readonly",
       "width": 1280,
       "paper": [
-        311.5,
+        314,
         169,
         642,
         50.390625
       ],
       "handdrawn": [
-        311.5,
+        314,
         169,
         642,
         50.390625
@@ -8273,13 +8273,13 @@
       "paper": [
         19,
         1164.65625,
-        337,
+        342,
         185.390625
       ],
       "handdrawn": [
         19,
         1164.65625,
-        337,
+        342,
         185.390625
       ],
       "delta": [
@@ -8295,13 +8295,13 @@
       "paper": [
         19,
         1164.65625,
-        337,
+        342,
         137.390625
       ],
       "handdrawn": [
         19,
         1164.65625,
-        337,
+        342,
         137.390625
       ],
       "delta": [
@@ -8361,13 +8361,13 @@
       "paper": [
         22,
         234.59375,
-        331,
+        336,
         95.375
       ],
       "handdrawn": [
         22,
         234.59375,
-        331,
+        336,
         95.375
       ],
       "delta": [
@@ -8383,13 +8383,13 @@
       "paper": [
         22,
         234.59375,
-        331,
+        336,
         94
       ],
       "handdrawn": [
         22,
         234.59375,
-        331,
+        336,
         94
       ],
       "delta": [

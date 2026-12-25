@@ -9,6 +9,10 @@
 :root .document-list-head h1{font-family:var(--font-handwritten)}
 :root .theme-decoration{display:block}
 :root .art-icon{width:28px;height:28px}
+:root .art-icon.is-size-xs{width:var(--icon-xs);height:var(--icon-xs);flex-basis:var(--icon-xs)}
+:root .art-icon.is-size-sm{width:var(--icon-sm);height:var(--icon-sm);flex-basis:var(--icon-sm)}
+:root .art-icon.is-size-md{width:var(--icon-md);height:var(--icon-md);flex-basis:var(--icon-md)}
+:root .art-icon.is-size-lg{width:var(--icon-lg);height:var(--icon-lg);flex-basis:var(--icon-lg)}
 :root .mobile-tabbar button .art-icon{width:22px;height:22px;flex-basis:22px}
 :root .mobile-tabbar-create-mark .art-icon{width:22px;height:22px;flex-basis:22px}
 :root .bubble-toolbar .bubble-btn .art-icon{width:15px;height:15px;flex-basis:15px}
@@ -142,7 +146,7 @@
 :root .sidebar .tree-heading{
   display:grid;
   flex:0 0 auto;
-  grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr) auto auto;
   align-items:center;
   height:auto;
   gap:6px;
@@ -161,7 +165,24 @@
   height:2px;
 }
 :root .sidebar .tree-heading-toggle{grid-column:auto;justify-self:start;height:36px;padding:0 4px;font-family:var(--font-handwritten);font-size:15px;font-weight:400;gap:3px;letter-spacing:.05em}
-:root .sidebar :is(.tree-select-toggle,.new-doc-btn){
+:root .sidebar .tree-select-toggle{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:30px;
+  height:30px;
+  min-height:30px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:var(--radius-sm);
+  font-size:12px;
+  font-weight:600;
+  line-height:1;
+  white-space:nowrap;
+}
+:root .sidebar .tree-select-toggle.is-active{width:30px;padding:0}
+:root .sidebar .new-doc-btn{
   display:flex;
   align-items:center;
   justify-content:center;
@@ -237,9 +258,9 @@
 :root .sidebar .profile-row .icon-btn .art-icon{width:26px;height:26px}
 :root .sidebar .profile-copy b{font-size:13px}
 :root .sidebar .profile-copy small{font-size:11px;line-height:1.5}
-:root .sidebar .batch-bar{margin:2px 16px 10px;padding:9px 8px;gap:6px;flex-wrap:wrap}
-:root .sidebar .batch-count{font-size:12px}
-:root .sidebar .batch-action{min-height:32px;padding:0 9px;font-size:12px}
+:root .sidebar .batch-bar{margin:4px 12px 10px;padding:8px 10px;gap:8px;flex-direction:column;flex-wrap:nowrap}
+:root .sidebar .batch-count{font-size:var(--text-xs)}
+:root .sidebar .batch-action{min-height:var(--control-sm);padding:0 9px;font-size:var(--text-sm)}
 :root .main-area>.topbar{
   min-height:60px;
   height:60px;

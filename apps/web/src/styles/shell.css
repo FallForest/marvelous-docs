@@ -44,9 +44,6 @@
   padding:0 12px 8px;
   scrollbar-gutter:stable;
 }
-.sidebar-scroll::-webkit-scrollbar{width:8px}
-.sidebar-scroll::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:4px;border:2px solid var(--surface-muted)}
-.sidebar-scroll::-webkit-scrollbar-thumb:hover{background:var(--surface-active)}
 
 /* brand: one line, one weight, on the 12px padding grid */
 .brand-row{
@@ -530,6 +527,8 @@
 
 /* ══ topbar: bold surface, quiet internals ═══════════════════════ */
 .main-area>.topbar{
+  container-type:inline-size;
+  container-name:topbar;
   height:56px;
   flex:0 0 56px;
   padding:0 16px 0 18px;
@@ -541,6 +540,7 @@
 .main-area>.topbar .breadcrumbs{
   flex:1 1 auto;
   min-width:0;
+  overflow:hidden;
   gap:6px;
   font-size:12.5px;
   color:var(--text-muted);
@@ -559,10 +559,20 @@
 .breadcrumbs .crumb-link.is-folded{cursor:default;letter-spacing:1px;color:var(--text-disabled)}
 .breadcrumbs .crumb-link.is-folded:hover{background:none;color:var(--text-disabled)}
 .breadcrumbs strong{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
   font-size:13px;
   font-weight:600;
   color:var(--text);
   min-width:0;
+  overflow:hidden;
+}
+.breadcrumbs .crumb-title-copy{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
 .main-area>.topbar .top-actions{
   flex:0 0 auto;
@@ -671,6 +681,18 @@
 .admin-sidebar-footer{padding-top:10px;margin-top:auto}
 
 /* ── responsive: same rhythm, tighter column counts ───────────── */
+@container topbar (max-width:680px){
+  :root .main-area>.topbar{padding:0 12px;gap:8px}
+  .main-area>.topbar .breadcrumbs .crumb-root,
+  .main-area>.topbar .breadcrumbs .crumb-branch,
+  .main-area>.topbar .breadcrumbs .crumb-sep{display:none}
+}
+@container topbar (max-width:560px){
+  :root .main-area>.topbar .save-state,
+  :root .main-area>.topbar .top-divider{display:none}
+  :root .main-area>.topbar .top-actions{gap:6px}
+  :root .main-area>.topbar .share-btn{padding:0 9px;gap:5px}
+}
 @media (max-width:1024px){
   .app-shell{--side-w:248px}
 }

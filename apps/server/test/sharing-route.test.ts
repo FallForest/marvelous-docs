@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { FastifyInstance } from 'fastify'
 import type { Pool } from 'pg'
 import { PGlite } from '@electric-sql/pglite'
@@ -79,14 +81,19 @@ test.before(async () => {
   // before, and a killed-but-lingering process blocks the next run with EADDRINUSE.
   process.env.DATABASE_URL = socketUrl(server)
   process.env.JWT_SECRET = 'sharing-route-secret-that-is-long-enough'
+  process.env.UPLOAD_DIR = join(tmpdir(), 'mdocs-sharing-test-' + process.pid + '-' + Date.now())
   pool = (await import('../src/core/db.js')).pool
 
   const Fastify = (await import('fastify')).default
   const jwt = (await import('@fastify/jwt')).default
+  const { UPLOAD_MIME_TYPES } = await import('../src/routes/uploads.js')
   const { registerRoutes } = await import('../src/routes/index.js')
   const { fail } = await import('../src/core/http.js')
 
   app = Fastify({ logger: false })
+  for (const type of UPLOAD_MIME_TYPES) {
+    app.addContentTypeParser(type, { parseAs: 'buffer' }, (_request, body, done) => done(null, body))
+  }
   await app.register(jwt, { secret: process.env.JWT_SECRET })
   app.decorate('authenticate', async function (request, reply) {
     try { await request.jwtVerify() }
@@ -114,6 +121,7 @@ test.after(async () => {
   await settle('pool.end', pool?.end())
   await settle('stop(server)', server?.stop())
   await settle('close(db)', db?.close())
+  if (process.env.UPLOAD_DIR) await rm(process.env.UPLOAD_DIR, { recursive: true, force: true }).catch(() => {})
 })
 
 const auth = (bearer: string) => ({ authorization: 'Bearer ' + bearer })
@@ -291,4 +299,48 @@ test('every sharing route requires a session', async () => {
     const response = await app.inject({ method, url, ...(method === 'PUT' || method === 'POST' ? { payload: {} } : {}) })
     assert.equal(response.statusCode, 401, method + ' ' + url)
   }
+})
+
+test('moving a document into a restricted or trashed folder is refused', async () => {
+  const folder = await createDocument('受限目标文件夹')
+  await pool.query('UPDATE documents SET acl_restricted=true WHERE id=$1', [folder.id])
+  const doc = await createDocument('待移动文档', editorToken)
+
+  const moveIntoRestricted = await app.inject({
+    method: 'PUT',
+    url: '/api/v1/documents/' + doc.id,
+    headers: auth(editorToken),
+    payload: { parentId: folder.id, expectedVersion: 1 },
+  })
+  assert.equal(moveIntoRestricted.statusCode, 404, moveIntoRestricted.body)
+
+  await pool.query('UPDATE documents SET acl_restricted=false, deleted_at=now() WHERE id=$1', [folder.id])
+  const moveIntoTrashed = await app.inject({
+    method: 'PUT',
+    url: '/api/v1/documents/' + doc.id,
+    headers: auth(editorToken),
+    payload: { parentId: folder.id, expectedVersion: 1 },
+  })
+  assert.equal(moveIntoTrashed.statusCode, 404, moveIntoTrashed.body)
+})
+
+test('SVG uploads are served as sandboxed attachments rather than inline XML', async () => {
+  const upload = await app.inject({
+    method: 'PUT',
+    url: '/api/v1/uploads',
+    headers: {
+      ...auth(editorToken),
+      'content-type': 'application/octet-stream',
+      'x-file-name': 'xss.svg',
+    },
+    payload: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'),
+  })
+  assert.equal(upload.statusCode, 201, upload.body)
+  const url = upload.json().file.url as string
+
+  const download = await app.inject({ method: 'GET', url })
+  assert.equal(download.statusCode, 200)
+  assert.equal(download.headers['content-type'], 'application/octet-stream')
+  assert.equal(download.headers['content-disposition'], 'attachment')
+  assert.equal(download.headers['content-security-policy'], "default-src 'none'; sandbox")
 })

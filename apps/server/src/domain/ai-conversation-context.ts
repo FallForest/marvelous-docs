@@ -6,6 +6,7 @@ type ProjectRow = {
   memoryMode: string | null
   projectOwnerId: string
   isShared: boolean
+  projectRole: string | null
 }
 
 type ChatRow = {
@@ -14,6 +15,7 @@ type ChatRow = {
   memoryMode: string | null
   projectOwnerId: string | null
   isShared: boolean
+  projectRole: string | null
   archived: boolean
 }
 
@@ -21,12 +23,17 @@ function projectContext(row: ProjectRow) {
   // Shared projects are always isolated. An unknown legacy mode is isolated too.
   const memoryMode: 'off' | 'default' | 'project-only' = !row.isShared && (row.memoryMode === 'off' || row.memoryMode === 'default')
     ? row.memoryMode : 'project-only'
+  const role: 'owner' | 'edit' | 'chat' =
+    row.projectRole === 'owner' || row.projectRole === 'edit' || row.projectRole === 'chat'
+      ? row.projectRole
+      : 'chat'
   return {
     id: row.projectId,
     instructions: row.instructions ?? '',
     memoryMode,
     projectOwnerId: row.projectOwnerId,
     shared: row.isShared,
+    role,
   }
 }
 
@@ -51,7 +58,8 @@ export async function resolveAiConversationContext(input: {
               project.instructions,
               project.memory_mode AS "memoryMode",
               project.user_id AS "projectOwnerId",
-              project.is_shared AS "isShared"
+              project.is_shared AS "isShared",
+              access.role AS "projectRole"
        FROM ai_project_access AS access
        JOIN ai_projects AS project
          ON project.id = access.project_id
@@ -72,6 +80,7 @@ export async function resolveAiConversationContext(input: {
             project.memory_mode AS "memoryMode",
             project.user_id AS "projectOwnerId",
             coalesce(project.is_shared, false) AS "isShared",
+            access.role AS "projectRole",
             chat.archived
      FROM ai_chats AS chat
      LEFT JOIN ai_projects AS project

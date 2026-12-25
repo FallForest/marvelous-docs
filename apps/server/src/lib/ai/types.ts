@@ -166,7 +166,13 @@ export type AiServerEvent =
   | { type: 'sources'; sources: AiCitation[] }
   | { type: 'document-sources'; documents: AiDocumentSource[] }
   | { type: 'writing-draft' }
-  | { type: 'memory-update'; count: number }
+  | {
+      type: 'memory-update'
+      count: number
+      scope?: 'account' | 'project'
+      projectId?: string
+      items?: Array<{ op?: 'added' | 'updated' | 'deleted'; slot?: string; text: string }>
+    }
   | { type: 'done'; finishReason: 'stop' | 'image' }
   | { type: 'error'; code: string; message: string }
 

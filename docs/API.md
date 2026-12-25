@@ -625,7 +625,7 @@ Text, reply, and document sources are sent to the model as text. Sending a binar
 ## System
 
 - `GET /healthz` — `{ "status": "ok" } ` or `503 DATABASE_UNAVAILABLE`.
-- `GET /system/version` — `{ "version": "0.1.80" }`.
+- `GET /system/version` — `{ "version": "0.1.81" }`.
 - `GET /system/metrics` (workspace administrator) — operational counters: `{ "version", "uptimeSeconds", "workspace": { documents, versions, trashed, members }, "collaboration": { rooms, clients, dirtyRooms, roomsAwaitingProjection, queuedDocumentOperations, scheduledHistoryCheckpoints }, "database": { total, idle, waiting }, "migrations": [{ filename, applied_at }] }`. JSON rather than a Prometheus exposition, because the documented deployment is one compose stack and the operator reads this with `curl`.
 - `GET /system/update-check` (authenticated) — `{ "currentVersion", "latestVersion", "updateAvailable", "manifest" }`.
 - `POST /system/update` (workspace administrator) — starts the update agent; `202`.

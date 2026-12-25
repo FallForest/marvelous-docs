@@ -65,6 +65,7 @@ export function roomMetrics() {
 const roomLoads = new Map<string, Promise<Room>>()
 const documentQueues = new Map<string, Promise<unknown>>()
 const historyTimers = new Map<string, NodeJS.Timeout>()
+const projectionTimers = new Map<string, NodeJS.Timeout>()
 
 /** REST, socket updates and disk persistence share one per-document order. */
 export function queueDocumentOperation<T>(documentId: string, operation: () => Promise<T> | T): Promise<T> {
@@ -188,12 +189,24 @@ async function loadRoom(documentId: string): Promise<Room> {
   return room
 }
 
+function scheduleProjection(room: Room) {
+  if (projectionTimers.has(room.id)) return
+  const delay = Math.max(50, PROJECTION_INTERVAL_MS - (Date.now() - room.projectedAt))
+  const timer = setTimeout(() => {
+    projectionTimers.delete(room.id)
+    if (rooms.get(room.id) !== room || !room.projectionDirty) return
+    room.saveQueue = queueDocumentOperation(room.id, () => persistRoom(room, { forceProjection: true }))
+    void room.saveQueue.catch((error) => log.error(error, 'Deferred projection failed'))
+  }, delay)
+  timer.unref()
+  projectionTimers.set(room.id, timer)
+}
+
 function scheduleRoomSave(room: Room) {
   if (room.timer) clearTimeout(room.timer)
   room.timer = setTimeout(() => {
     room.timer = undefined
-    // A REST read may be about to look at `content`, so this one always projects.
-  room.saveQueue = queueDocumentOperation(room.id, () => persistRoom(room, { forceProjection: true }))
+    room.saveQueue = queueDocumentOperation(room.id, () => persistRoom(room))
     void room.saveQueue.catch((error) => log.error(error, 'Collaboration persistence queue failed'))
   }, 500)
 }
@@ -219,12 +232,17 @@ async function persistRoom(room: Room, options: { forceProjection?: boolean } = 
   try {
     await client.query('BEGIN')
     const current = await client.query<DocumentRow>('SELECT * FROM documents WHERE id=$1 FOR UPDATE', [room.id])
-    if (!current.rowCount) { await client.query('ROLLBACK'); return }
+    if (!current.rowCount || current.rows[0]!.deleted_at !== null) {
+      await client.query('ROLLBACK')
+      room.dirty = false
+      room.projectionDirty = false
+      return
+    }
     // Capture only after entering the shared queue and acquiring the row lock.
     const changeSeq = room.changeSeq
     const state = yState(room.doc)
     const row = current.rows[0]!
-    const projectNow = options.forceProjection === true || room.projectionDirty || Date.now() - room.projectedAt >= PROJECTION_INTERVAL_MS
+    const projectNow = options.forceProjection === true || Date.now() - room.projectedAt >= PROJECTION_INTERVAL_MS
     if (!projectNow) {
       /*
        * State only. `version` still advances: it is the optimistic-concurrency token
@@ -238,9 +256,12 @@ async function persistRoom(room: Room, options: { forceProjection?: boolean } = 
       await client.query('COMMIT')
       if (room.changeSeq === changeSeq) room.dirty = false
       room.projectionDirty = true
+      scheduleProjection(room)
       void scheduleDocumentHistory(room.id)
       return
     }
+    const pendingProjection = projectionTimers.get(room.id)
+    if (pendingProjection) { clearTimeout(pendingProjection); projectionTimers.delete(room.id) }
     const content = contentFromYDoc(room.doc)
     const naming = savedDocumentTitle(row.title, row.title_mode, content)
     const updated = await client.query<DocumentRow>('UPDATE documents SET content=$2,yjs_state=$3,title=$5,version=version+1,updated_by=$4,updated_at=now() WHERE id=$1 RETURNING *', [room.id, content, state, room.lastActor || row.updated_by, naming.title])
@@ -250,7 +271,7 @@ async function persistRoom(room: Room, options: { forceProjection?: boolean } = 
     room.projectedAt = Date.now()
     void scheduleDocumentHistory(room.id)
   } catch (error) {
-    await client.query('ROLLBACK')
+    await client.query('ROLLBACK').catch(() => {})
     log.error(error, 'Failed to persist collaborative document')
     throw error
   } finally { client.release() }
@@ -268,6 +289,8 @@ async function persistRoom(room: Room, options: { forceProjection?: boolean } = 
 export function evictRoom(documentId: string): boolean {
   const historyTimer = historyTimers.get(documentId)
   if (historyTimer) { clearTimeout(historyTimer); historyTimers.delete(documentId) }
+  const projectionTimer = projectionTimers.get(documentId)
+  if (projectionTimer) { clearTimeout(projectionTimer); projectionTimers.delete(documentId) }
   const room = rooms.get(documentId)
   if (!room) return false
   if (room.timer) { clearTimeout(room.timer); room.timer = undefined }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { getSchema } from '@tiptap/core'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
 import { buildEditorExtensions } from '../src/lib/editor/index.ts'
-import { linkEditTransaction, mapLinkEdit, safeHttpHref, startLinkEdit } from '../src/lib/editor/link-editing.ts'
+import { activeLinkAt, linkEditTransaction, mapLinkEdit, normalizeHttpHref, safeHttpHref, startLinkEdit } from '../src/lib/editor/link-editing.ts'
 
 const schema = getSchema(buildEditorExtensions())
 const root = () => schema.nodes.doc.create(null, schema.nodes.paragraph.create(null, [schema.text('before '), schema.text('linked words', [schema.marks.link.create({ href: 'https://example.com/old' })]), schema.text(' after')]))
@@ -68,4 +68,39 @@ test('unsafe or incomplete schemes cannot be saved or opened', () => {
     assert.equal(linkEditTransaction(state, startLinkEdit(state, 'doc', 'request'), href), null)
   }
   assert.equal(safeHttpHref(' https://example.com '), 'https://example.com/')
+})
+
+test('normalizeHttpHref prefixes bare domains while rejecting unsafe schemes', () => {
+  assert.equal(normalizeHttpHref('https://example.com/path'), 'https://example.com/path')
+  assert.equal(normalizeHttpHref('example.com/a/b'), 'https://example.com/a/b')
+  assert.equal(normalizeHttpHref('  docs.example.org  '), 'https://docs.example.org/')
+  for (const bad of ['', '   ', 'javascript:alert(1)', 'data:text/html,x', '//example.com', 'not a url', 'file:///C:/x']) {
+    assert.equal(normalizeHttpHref(bad), null)
+  }
+})
+
+test('activeLinkAt detects collapsed caret inside a link and ignores non-empty selection', () => {
+  const inside = at(11)
+  assert.deepEqual(activeLinkAt(inside), {
+    from: 8,
+    to: 20,
+    href: 'https://example.com/old',
+    text: 'linked words',
+  })
+  assert.equal(activeLinkAt(at(2)), null)
+  assert.equal(activeLinkAt(at(8, 15)), null)
+})
+
+test('linkEditTransaction supports custom display text on insert and update', () => {
+  const bare = at(2)
+  const inserted = linkEditTransaction(bare, startLinkEdit(bare, 'doc', 'req'), 'https://example.com', '官网入口')!
+  assert.ok(inserted.doc.textContent.includes('b官网入口efore'))
+  assert.equal(inserted.doc.resolve(3).nodeAfter?.marks[0].attrs.href, 'https://example.com')
+
+  const existing = at(11)
+  const session = startLinkEdit(existing, 'doc', 'req')
+  assert.equal(session.prompt.text, 'linked words')
+  const updated = linkEditTransaction(existing, session, 'https://example.com/v2', '新文字')!
+  assert.equal(updated.doc.textContent, 'before 新文字 after')
+  assert.equal(updated.doc.resolve(9).nodeAfter?.marks[0].attrs.href, 'https://example.com/v2')
 })

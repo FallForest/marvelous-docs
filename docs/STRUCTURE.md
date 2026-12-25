@@ -95,8 +95,14 @@ components/
     ShellDialogs.tsx      Rename / delete / purge / help / link prompts
     TemplateLibrary.tsx   Optional template catalogue, separate from blank creation
   ui/                     Generic, domain-agnostic primitives
+    ArtIcon.tsx           Dual-theme decorative icon slot (`xs | sm | md | lg`)
+    Badge.tsx             Status, count, and shortcut pill
+    Button.tsx            Shared action button (`primary | secondary | ghost | danger`)
     Dialog.tsx            Confirm/prompt dialog shells
+    EmptyState.tsx        Centered empty state for panels, lists, and search
+    IconButton.tsx        Accessible square icon button (`sm | md | lg`)
     Popover.tsx           Portalled, collision-aware popover
+    Select.tsx            Shared combobox/listbox primitive
     StatsCards.tsx        Metric cards
     DocumentCreatedTime.tsx Creation-time annotation for untitled drafts
     ErrorBoundary.tsx     Top-level error boundary

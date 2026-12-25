@@ -11,6 +11,7 @@ import { Fragment } from '@tiptap/pm/model'
 import { Check, FileText } from 'lucide-react'
 import EditorToolbar from './EditorToolbar'
 import BubbleToolbar from './BubbleToolbar'
+import LinkPopover from './LinkPopover'
 import { FindReplace, OutlinePanel } from './FindReplace'
 import SlashMenu, { SLASH_ITEMS } from './SlashMenu'
 import TableMenu from './TableMenu'
@@ -42,6 +43,7 @@ import { compositionGuard } from '../../lib/editor/ime'
 import { activeSlashTrigger } from '../../lib/editor/slash-trigger'
 import { isFindShortcut } from '../../lib/editor/find-replace'
 import { activeTable, selectedImage } from '../../lib/editor/selection-target'
+import { ensureTrailingParagraph } from '../../lib/editor/blocks'
 import { addUpload, failUpload, uploadPlaceholderKey, uploadPosition } from '../../lib/editor/upload-placeholder'
 import type { AiWritingRewriteSettings } from '../../lib/ai/writing-rewrite'
 import { captureWritingSelection, mapWritingSelection, replaceWritingSelection, resolveWritingSelection } from '../../lib/ai/writing-selection'
@@ -223,6 +225,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
     findField.current?.select()
   }
   const [imageUrl, setImageUrl] = useState('')
+  const [imageUrlError, setImageUrlError] = useState('')
   /*
    * The image open in the shared viewer, together with the document it belongs
    * to. The id is stored rather than inferred so a render between a document
@@ -588,7 +591,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         // the event is not, and a false claim would swallow a text paste whose
         // clipboard also carries a stale image.
         void (async () => {
-          for (const file of files) await insertImageFile(file)
+          for (const file of files) await insertImageFileRef.current(file)
         })()
         return files.some((file) => file.type.startsWith('image/'))
       },
@@ -596,7 +599,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         const files = Array.from((event as DragEvent).dataTransfer?.files || [])
         if (!files.length) return false
         void (async () => {
-          for (const file of files) await insertImageFile(file)
+          for (const file of files) await insertImageFileRef.current(file)
         })()
         return files.some((file) => file.type.startsWith('image/'))
       },
@@ -612,6 +615,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
    * question that matters before a write: is that still the live editor?
    */
   const mountedEditor = useRef<Editor | null>(null)
+  const insertImageFileRef = useRef<(file: File) => Promise<boolean>>(async () => false)
   useEffect(() => {
     mountedEditor.current = editor ?? null
     return () => {
@@ -891,8 +895,11 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
     return () => { editor.off('transaction', onTransaction) }
   }, [editor])
 
-  const rangeSelection = useCallback(() => {
+  const rangeSelection = useCallback((atPos?: number) => {
     if (!editor || !editor.isEditable || restoreLock.current) return
+    if (typeof atPos === 'number' && atPos >= 0 && atPos <= editor.state.doc.content.size) {
+      editor.commands.setTextSelection(atPos)
+    }
     const session = startLinkEdit(editor.state, doc.id, doc.id + ':' + (++linkSequence.current))
     linkSession.current = session
     onLink(session.prompt)
@@ -904,11 +911,11 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
       if (linkSession.current) linkSession.current = mapLinkEdit(linkSession.current, transaction)
     }
     const handler = (event: Event) => {
-      const detail = (event as CustomEvent<LinkPrompt & { nextHref: string | null }>).detail
+      const detail = (event as CustomEvent<LinkPrompt & { nextHref: string | null; nextText?: string }>).detail
       if (!detail || detail.documentId !== doc.id) return
       const session = linkSession.current
       if (!session || session.prompt.requestId !== detail.requestId || restoreLock.current || !editor.isEditable) return
-      const tr = linkEditTransaction(editor.state, session, detail.nextHref)
+      const tr = linkEditTransaction(editor.state, session, detail.nextHref, detail.nextText)
       linkSession.current = null
       if (!tr) {
         window.dispatchEvent(new CustomEvent('mdoc-notice', { detail: '原来的文字已被删除或替换，请重新选择后再设置链接。' }))
@@ -1021,10 +1028,10 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
      * The reservation is a decoration (lib/editor/upload-placeholder), so it is
      * remapped through every later edit and never reaches the saved body.
      */
-    const instance = editor
+    const instance = mountedEditor.current
     const id = 'upload-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)
-    const at = instance ? instance.state.selection.from : null
-    if (instance && at !== null) {
+    const at = instance && !instance.isDestroyed ? instance.state.selection.from : null
+    if (instance && !instance.isDestroyed && at !== null) {
       instance.view.dispatch(addUpload(instance.state, {
         id,
         pos: at,
@@ -1036,6 +1043,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
     await runUpload(id, uploads.current.get(id) ?? { file })
     return true
   }
+  insertImageFileRef.current = insertImageFile
 
   /**
    * Uploads one reserved image and settles its placeholder.
@@ -1072,7 +1080,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
       // A retry after a rejected insertion must not upload the same bytes twice.
       const url = source.url ?? await putImage(named, source.controller?.signal)
       source.url = url
-      const instance = editor
+      const instance = mountedEditor.current
       if (!instance || instance.isDestroyed) return { ok: false, message: '编辑器已关闭，图片未插入。' }
       /*
        * The room may have started syncing while the bytes were in flight. The
@@ -1125,7 +1133,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
       const aborted = source.controller?.signal.aborted === true
       const message = aborted ? '图片插入已取消。' : '图片上传失败：' + ((error as Error).message || '未知错误')
       if (!aborted) {
-        const instance = editor
+        const instance = mountedEditor.current
         if (instance && !instance.isDestroyed && uploadPosition(instance.state, id) !== null) {
           instance.view.dispatch(failUpload(instance.state, id, message))
         } else if (!source.assistant) {
@@ -1454,6 +1462,7 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
         // Right and middle click belong to the context menu, not to the caret.
         if (event.button !== 0) return
         event.preventDefault()
+        if (ensureTrailingParagraph(editor)) return
         editor.chain().focus('end').run()
       }}
     >
@@ -1543,19 +1552,56 @@ const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorProps>(fun
       onAskAssistant={askAssistant}
       onRewrite={canCaptureRewrite ? openRewrite : undefined}
     />
+    <LinkPopover
+      editor={editor}
+      hidden={Boolean(bubbleAnchor || rewriteSession)}
+      onEdit={(from) => rangeSelection(from)}
+    />
     {imagePrompt && <Dialog
       title="插入图片"
       description="粘贴图片地址，或上传本地图片（20 MB 以内）。"
       confirmLabel="插入"
-      onConfirm={() => { if (imageUrl.trim()) { editor?.chain().focus().setImage({ src: imageUrl.trim() }).run(); setImageUrl(''); setBubbleAnchor(null) } setImagePrompt(false) }}
-      onClose={() => setImagePrompt(false)}
+      onConfirm={() => {
+        const clean = safeDocumentImageSource(imageUrl.trim())
+        if (!clean) {
+          setImageUrlError('请输入有效的 http/https 或本站图片地址')
+          return
+        }
+        editor?.chain().focus().setImage({ src: clean }).run()
+        setImageUrl('')
+        setImageUrlError('')
+        setBubbleAnchor(null)
+        setImagePrompt(false)
+      }}
+      onClose={() => { setImageUrlError(''); setImagePrompt(false) }}
     >
       <div className="dialog-field">
         <label htmlFor="image-url">图片地址</label>
         <div className="image-insert-row">
-          <input id="image-url" placeholder="https://example.com/image.png" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} />
+          <input
+            id="image-url"
+            autoFocus
+            placeholder="https://example.com/image.png"
+            value={imageUrl}
+            onChange={(event) => { setImageUrl(event.target.value); setImageUrlError('') }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return
+              event.preventDefault()
+              const clean = safeDocumentImageSource(imageUrl.trim())
+              if (!clean) {
+                setImageUrlError('请输入有效的 http/https 或本站图片地址')
+                return
+              }
+              editor?.chain().focus().setImage({ src: clean }).run()
+              setImageUrl('')
+              setImageUrlError('')
+              setBubbleAnchor(null)
+              setImagePrompt(false)
+            }}
+          />
           <label className="image-upload-btn secondary-btn">上传<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="visually-hidden" onChange={(event) => void uploadImage(event)} /></label>
         </div>
+        {imageUrlError && <p className="dialog-error" role="alert">{imageUrlError}</p>}
       </div>
     </Dialog>}
     {navigationPanel === 'find' && <FindReplace editor={editor} searchInput={findField} onClose={() => setNavigationPanel(null)} />}

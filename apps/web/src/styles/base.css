@@ -19,6 +19,33 @@
 
 *{box-sizing:border-box}
 
+/*
+ * Unified scrollbar styling across all themes and scroll containers.
+ *
+ * Chromium 121+ ignores ::-webkit-scrollbar whenever standard scrollbar-width
+ * or scrollbar-color is declared on the same element, which makes Windows
+ * Chrome fall back to OS tracks/arrows. Keep standard properties behind
+ * @supports not selector(::-webkit-scrollbar) so Firefox gets thin themed
+ * scrollbars while Chromium/Safari render the pill thumb without arrow buttons.
+ */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-thumb{
+  background-color:var(--scroll-thumb);
+  background-clip:content-box;
+  border:2px solid transparent;
+  border-radius:var(--radius-pill);
+  min-height:28px;
+  min-width:28px;
+}
+*::-webkit-scrollbar-thumb:hover{background-color:var(--surface-scroll-hover)}
+*::-webkit-scrollbar-thumb:active{background-color:var(--text-soft)}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+}
+
 body{margin:0;min-width:320px;min-height:100vh}
 
 button,input,textarea{font:inherit}

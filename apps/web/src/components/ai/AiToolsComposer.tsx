@@ -75,6 +75,8 @@ export type AiToolsComposerProps = {
   portalContainer?: HTMLElement | null
   /** The textarea, rendered above the control row. */
   children?: ReactNode
+  /** Inline control rendered directly to the right of the + trigger (e.g. model picker). */
+  afterPlus?: ReactNode
   /** Right-hand composer controls (send, stop, voice...). */
   actions?: ReactNode
 }
@@ -131,6 +133,7 @@ export default function AiToolsComposer({
   canChooseLibraryFiles = false,
   portalContainer = null,
   children,
+  afterPlus,
   actions,
 }: AiToolsComposerProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -354,7 +357,7 @@ export default function AiToolsComposer({
               disabled={attachDisabled}
               onClick={openFilePicker}
             >
-              <span className="ai-composer-tool-icon" aria-hidden="true"><Paperclip size={15} /></span>
+              <span className="ai-composer-tool-icon" aria-hidden="true"><ArtIcon name="paperclip" fallback={<Paperclip size={15} />} /></span>
               <span className="ai-composer-tool-copy">
                 <span className="ai-composer-tool-label">添加照片和文件</span>
                 <small className="ai-composer-tool-hint">图片、PDF 与文档</small>
@@ -522,6 +525,7 @@ export default function AiToolsComposer({
             </button>
           </Popover>
         </div>
+        {afterPlus}
 
         {hasActiveTools && <div className="ai-composer-active-tools" role="group" aria-label="正在使用的工具">
           {mode === 'image' && <button

@@ -6,7 +6,7 @@ import { fail, parse } from '../core/http.js'
 import { withTransaction } from '../core/transaction.js'
 import { requireDoc } from '../domain/guards.js'
 import { recordActivity } from '../domain/access.js'
-import { revokeRoomWriters } from '../collaboration/rooms.js'
+import { flushRoom, revokeRoomWriters, rooms } from '../collaboration/rooms.js'
 import { idParams } from './schemas.js'
 import type { AuthRequest } from '../core/types.js'
 import type { RouteDeps } from './deps.js'
@@ -62,8 +62,9 @@ export function registerSharingRoutes(app: FastifyInstance, deps: RouteDeps) {
     let beforeRole: string | null = null
     let beforeRestricted = false
     const afterRestricted = input.restricted ?? true
-    await withTransaction(async (client) => {
+    const missing = await withTransaction(async (client) => {
       const current = await client.query<{ acl_restricted: boolean }>('SELECT acl_restricted FROM documents WHERE id=$1 FOR UPDATE', [params.id])
+      if (!current.rowCount) return true
       beforeRestricted = current.rows[0]!.acl_restricted
       const previous = await client.query<{ role: string }>('SELECT role FROM document_acl WHERE document_id=$1 AND user_id=$2', [params.id, input.userId])
       beforeRole = previous.rows[0]?.role ?? null
@@ -75,7 +76,9 @@ export function registerSharingRoutes(app: FastifyInstance, deps: RouteDeps) {
           'INSERT INTO document_acl(document_id,user_id,role) VALUES ($1,$2,$3) ON CONFLICT(document_id,user_id) DO UPDATE SET role=EXCLUDED.role',
           [params.id, input.userId, input.role])
       }
+      return false
     })
+    if (missing) return fail(reply, 404, 'NOT_FOUND', 'Document was not found.')
     /*
      * A grant that is removed - or a document that becomes restricted - has to
      * reach the live sockets, not only the next REST request. The room holds the
@@ -166,10 +169,17 @@ export function registerSharingRoutes(app: FastifyInstance, deps: RouteDeps) {
     const params = parse(z.object({ token: z.string().min(10).max(200) }), request.params)
     if (!params) return fail(reply, 400, 'INVALID_TOKEN', 'Invalid share token.')
 
-    const result = await pool.query(
-      'SELECT d.id,d.title,d.title_mode AS "titleMode",d.content,d.created_at AS "createdAt",d.updated_at AS "updatedAt",sl.permission FROM document_share_links sl JOIN documents d ON d.id=sl.document_id WHERE sl.token=$1 AND (sl.expires_at IS NULL OR sl.expires_at>now()) AND d.deleted_at IS NULL',
-      [shareLinkHash(params.token)])
+    const tokenHash = shareLinkHash(params.token)
+    const sql = 'SELECT d.id,d.title,d.title_mode AS "titleMode",d.content,d.created_at AS "createdAt",d.updated_at AS "updatedAt",sl.permission FROM document_share_links sl JOIN documents d ON d.id=sl.document_id WHERE sl.token=$1 AND (sl.expires_at IS NULL OR sl.expires_at>now()) AND d.deleted_at IS NULL'
+    const result = await pool.query<{ id: string }>(sql, [tokenHash])
     if (!result.rowCount) return fail(reply, 404, 'SHARE_NOT_FOUND', 'Share link is invalid or expired.')
+    const liveRoom = rooms.get(result.rows[0]!.id)
+    if (liveRoom) {
+      await flushRoom(liveRoom)
+      const refreshed = await pool.query(sql, [tokenHash])
+      if (!refreshed.rowCount) return fail(reply, 404, 'SHARE_NOT_FOUND', 'Share link is invalid or expired.')
+      return { document: refreshed.rows[0] }
+    }
     return { document: result.rows[0] }
   })
 }

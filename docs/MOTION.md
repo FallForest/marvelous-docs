@@ -57,25 +57,24 @@ here animates layout, and the paint-only rules keep the skin free of geometry.
 
 ## Choosing a motion
 
-Popover rows use staggered `motion-fade-in`, while their panel uses the shared
-rise animation. Do not reuse `motion-enter` on the rows: its 8px vertical travel
-extends the last row beyond the menu's padding and briefly creates a scrollbar.
+Popover panels animate on `.is-positioned` once measured (`--duration-fast`),
+without per-row stagger delays that cause opacity flashing.
 
 | The user… | Use | Duration |
 | --- | --- | --- |
-| pressed a control | `:active{transform:scale(.97)}` | `--duration-instant` |
-| hovered a row | background/colour cross-fade | `--duration-fast` |
-| opened a menu | `.motion-rise` / `.motion-sink` (below / above the trigger) | `--duration-base` |
-| opened a dialog | `.motion-sheet` from 0.97 scale | `--duration-base` |
-| switched screen | `.motion-enter` on the new screen's root | `--duration-base` |
-| saw a list appear | `.stagger` + `staggerStyle(i)` | `--duration-base`, 28ms steps |
-| expanded a folder | `.motion-disclose` on the children | `--duration-fast` |
-| got a toast | `.motion-rise` | `--duration-base` |
+| pressed a control | `:active{transform:var(--press-transform)}` | `--duration-instant` (70ms) |
+| hovered a row | background/colour cross-fade | `--duration-fast` (120ms) |
+| opened a menu | `.popover.is-positioned` rise/sink | `--duration-fast` (120ms) |
+| opened a dialog | `.motion-sheet` / `handdrawn-settle` | `--duration-base` (160ms) |
+| switched screen / panel tab | synchronous render (no blocking snapshot) | `0ms` |
+| saw a list appear | `.stagger` + `staggerStyle(i)` | `--duration-fast`, 16ms steps |
+| expanded a folder | `.motion-disclose` on the children | `--duration-fast` (120ms) |
+| got a toast | `.motion-rise` | `--duration-base` (160ms) |
 | waits on the network | `.motion-breathe` (status dot) / `.motion-sheen` | loop |
 
-Exit is always at least as fast as entry — 140ms for a dismissal against 220ms
+Exit is always at least as fast as entry — 120ms for a dismissal against 160ms
 for a presentation. A dialog that takes as long to leave as to arrive feels
-stuck.
+stuck. See `docs/DESIGN-SYSTEM.md` for the full motion & performance budget.
 
 ## The spring curves
 

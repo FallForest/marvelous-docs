@@ -47,6 +47,16 @@ export async function requireDoc(
   return access
 }
 
+/** Workspace membership check for routes that do not resolve a single document. */
+export async function requireWorkspaceMember(auth: AuthRequest, reply: FastifyReply) {
+  const result = await pool.query('SELECT 1 FROM memberships WHERE workspace_id=$1 AND user_id=$2', [auth.user.workspaceId, auth.user.sub])
+  if (!result.rowCount) {
+    fail(reply, 403, 'FORBIDDEN', 'You do not have permission for this operation.')
+    return false
+  }
+  return true
+}
+
 /** Workspace administrator check shared by every admin-only route. */
 export async function requireWorkspaceAdmin(auth: AuthRequest, reply: FastifyReply) {
   const result = await pool.query("SELECT 1 FROM memberships WHERE workspace_id=$1 AND user_id=$2 AND role='admin'", [auth.user.workspaceId, auth.user.sub])

@@ -78,42 +78,40 @@ export function accessRoleFor(row: { member_role?: string; role?: string | null;
  *
  * `scope` decides which rows the walks may pass through, not the rule itself:
  *
- *   - `'live'` is the tree, search, recent and favorites. A trashed row is not
- *     part of the live hierarchy, so it neither carries a restriction down nor
- *     counts as restricted itself.
+ *   - `'live'` is the tree, search, recent and favorites. Ancestor
+ *     restrictions and grants still walk through trashed ancestors so a
+ *     restored child cannot leak past a trashed restricted folder; only the
+ *     final `visible_documents` set filters `d.deleted_at IS NULL`.
  *   - `'any'` is the bin. A child trashed on its own must still be listed beside
- *     its trashed folder, so the walks see deleted rows too.
+ *     its trashed folder, so the final set includes deleted rows too.
  *
  * Expects `$1` to be the user id and `$2` the workspace id, so it drops into any
  * query that already passes them in that order.
  */
 export function visibleDocumentsCte(scope: 'live' | 'any') {
   const liveOnly = scope === 'live'
-  const rootFilter = liveOnly ? ' AND root.deleted_at IS NULL' : ''
-  const childFilter = liveOnly ? ' AND child.deleted_at IS NULL' : ''
-  const selfFilter = liveOnly ? ' AND d.deleted_at IS NULL' : ''
   return `restricted_tree AS (
     SELECT root.id FROM documents root
-     WHERE root.workspace_id = $2 AND root.acl_restricted${rootFilter}
+     WHERE root.workspace_id = $2 AND root.acl_restricted
     UNION ALL
     SELECT child.id FROM documents child
       JOIN restricted_tree rt ON child.parent_id = rt.id
-     WHERE true${childFilter}
   ),
   grant_tree AS (
     SELECT d.id, a.role FROM documents d
       JOIN document_acl a ON a.document_id = d.id AND a.user_id = $1
-     WHERE d.workspace_id = $2${selfFilter}
+     WHERE d.workspace_id = $2
     UNION
     SELECT child.id, grant_tree.role FROM documents child
       JOIN grant_tree ON child.parent_id = grant_tree.id
-     WHERE true${childFilter}
   ),
   visible_documents AS (
     SELECT d.id FROM documents d
       LEFT JOIN restricted_tree rt ON rt.id = d.id
       LEFT JOIN grant_tree g ON g.id = d.id
      WHERE d.workspace_id = $2${liveOnly ? ' AND d.deleted_at IS NULL' : ''}
+       AND EXISTS (SELECT 1 FROM memberships m
+                    WHERE m.workspace_id = $2 AND m.user_id = $1)
        AND (
          EXISTS (SELECT 1 FROM memberships m
                   WHERE m.workspace_id = $2 AND m.user_id = $1 AND m.role = 'admin')

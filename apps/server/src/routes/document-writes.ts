@@ -9,7 +9,7 @@ import { assertFolderParent, insertDocument } from '../domain/documents.js'
 import { createYDoc, yState } from '../collaboration/ydoc.js'
 import { applyPreparedRoomContent, prepareRoomContent, scheduleDocumentHistory, withRoomMutation } from '../collaboration/rooms.js'
 import { noteHistoryEdit } from '../domain/history.js'
-import { requireNode } from '../domain/guards.js'
+import { requireNode, requireWorkspaceMember } from '../domain/guards.js'
 import { readLiveDocument } from '../domain/live-document-read.js'
 import { firstHeadingTitle, markdownToTiptap } from '../lib/markdown/index.js'
 import { getTemplate } from '../lib/templates.js'
@@ -45,6 +45,7 @@ export function registerDocumentWriteRoutes(app: FastifyInstance, deps: RouteDep
     if (kind === 'folder' && (input.content || input.templateId)) return fail(reply, 400, 'INVALID_INPUT', 'Folder content is managed by the server and must not be supplied.')
     if (kind === 'document' && !input.content && !input.templateId) return fail(reply, 400, 'INVALID_INPUT', 'Documents require schemaVersion 1 content or a templateId.')
     if (input.content && input.templateId) return fail(reply, 400, 'INVALID_INPUT', 'Provide either content or templateId, not both.')
+    if (!await requireWorkspaceMember(auth, reply)) return
 
     let content: unknown = input.content
     let title = input.title
@@ -81,6 +82,7 @@ export function registerDocumentWriteRoutes(app: FastifyInstance, deps: RouteDep
     if (!input) return fail(reply, 400, 'INVALID_INPUT', 'Provide format "markdown", the markdown source, and an optional title and parentId.')
     if (!input.markdown.trim()) return fail(reply, 400, 'INVALID_INPUT', 'markdown must not be empty.')
     if (Buffer.byteLength(input.markdown, 'utf8') > MAX_IMPORT_CHARS) return fail(reply, 400, 'INVALID_INPUT', 'Markdown imports are limited to 2 MB.')
+    if (!await requireWorkspaceMember(auth, reply)) return
 
     const document = markdownToTiptap(input.markdown)
     let initialDoc: Y.Doc
@@ -147,13 +149,9 @@ export function registerDocumentWriteRoutes(app: FastifyInstance, deps: RouteDep
       }
     }
 
-    if (input.expectedVersion !== access.row.version) {
-      return fail(reply, 409, 'VERSION_CONFLICT', `Document is at version ${access.row.version}; reload and retry.`)
-    }
     if (input.parentId) {
       if (input.parentId === params.id) return fail(reply, 400, 'INVALID_PARENT', 'A folder cannot be moved into itself.')
-      const parent = await pool.query('SELECT id,kind FROM documents WHERE id=$1 AND workspace_id=$2 AND id<>$3', [input.parentId, auth.user.workspaceId, params.id])
-      if (!parent.rowCount || parent.rows[0]!.kind !== 'folder') return fail(reply, 400, 'INVALID_PARENT', 'Parent must be a folder in this workspace.')
+      if (!await assertFolderParent(auth, input.parentId, reply)) return
       if (access.row.kind === 'folder') {
         const cycle = await pool.query(`WITH RECURSIVE subtree AS (
           SELECT id FROM documents WHERE parent_id=$1

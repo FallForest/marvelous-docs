@@ -7,6 +7,7 @@ import { staggerStyle } from '../../lib/motion'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { compositionGuard, isComposingEvent } from '../../lib/editor/ime'
 import { activeSlashTrigger } from '../../lib/editor/slash-trigger'
+import { appendParagraphAfterTrailingTable } from '../../lib/editor/blocks'
 
 type Range = { from: number; to: number }
 type SlashItem = {
@@ -49,7 +50,7 @@ export const SLASH_ITEMS: SlashItem[] = [
   { id: 'task', label: '任务列表', keywords: 'task todo checkbox renwu daiban'.split(' '), hint: '带勾选框的待办', icon: CheckSquare, art: 'check-filled', run: (editor, range) => editor.chain().focus().deleteRange(range).toggleTaskList().run() },
   { id: 'quote', label: '引用', keywords: 'quote blockquote yinyong'.split(' '), hint: '引用一段内容', icon: Quote, run: (editor, range) => editor.chain().focus().deleteRange(range).toggleBlockquote().run() },
   { id: 'code', label: '代码块', keywords: 'code pre snippet daima'.split(' '), hint: '等宽代码区域', icon: Code2, art: 'code', run: (editor, range) => editor.chain().focus().deleteRange(range).toggleCodeBlock().run() },
-  { id: 'table', label: '表格', keywords: 'table grid biaoge'.split(' '), hint: '3×3 表格', icon: Table2, art: 'table', run: (editor, range) => editor.chain().focus().deleteRange(range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+  { id: 'table', label: '表格', keywords: 'table grid biaoge'.split(' '), hint: '3×3 表格', icon: Table2, art: 'table', run: (editor, range) => editor.chain().focus().deleteRange(range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).command(({ tr }) => appendParagraphAfterTrailingTable(tr)).run() },
   { id: 'divider', label: '分割线', keywords: 'divider hr rule fengexian'.split(' '), hint: '一条分隔线', icon: Minus, run: (editor, range) => editor.chain().focus().deleteRange(range).setHorizontalRule().run() },
   { id: 'image', label: '图片', keywords: 'image img picture tupian'.split(' '), hint: '从网址或上传插入', icon: ImagePlus, art: 'ai-create-image', run: (editor, range) => editor.chain().focus().deleteRange(range).run() },
 ]

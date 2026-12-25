@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
-import { markAnimating, staggerDelay } from '../../lib/motion'
+import { markAnimating } from '../../lib/motion'
 import { createFocusReturn } from '../../lib/focus'
 
 type PopoverProps = {
@@ -38,8 +38,6 @@ type PlacementInput = {
 
 const GAP = 6
 const EDGE = 8
-/** Rows past this index all share the last delay, so a long menu stays synchronous. */
-const STAGGER_LIMIT = 8
 
 /** Everything that can act as one navigable row of a menu. */
 const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .menu-item, .tb-menu-item'
@@ -167,7 +165,7 @@ export default function Popover({ open, onClose, children, align = 'right', clas
     }
   }, [open, align, children])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return
     /*
      * Record the trigger before the panel takes focus.
@@ -287,30 +285,19 @@ export default function Popover({ open, onClose, children, align = 'right', clas
     next.scrollIntoView?.({ block: 'nearest' })
   }
 
-  // The menu moves as one surface; rows only fade in 20ms apart. Translating
-  // the rows too would expand the scroll bounds during the entrance.
-  // Layout effect, so the class lands before the first paint and the rows never
-  // flash fully opaque for a frame before animating.
+  // Promote the panel only while it is arriving once positioned.
   useLayoutEffect(() => {
-    if (!open) return
+    if (!open || !positioned) return
     const node = panel.current
     if (!node) return
-    const rows = Array.from(node.querySelectorAll<HTMLElement>('.menu-item, .tb-menu-item, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]'))
-    rows.forEach((row, index) => {
-      if (index >= STAGGER_LIMIT) return
-      row.style.animationDelay = staggerDelay(index, 20, 140) + 'ms'
-      row.classList.add('popover-item-enter')
-    })
-    // Promote the panel only while it is arriving. A standing will-change on a
-    // menu would keep a layer alive for every popover the page has ever opened.
     return markAnimating(node)
-  }, [open])
+  }, [open, positioned])
 
   return <>
     <span ref={marker} hidden aria-hidden="true" />
     {open && createPortal(<div
       ref={panel}
-      className={'popover popover-' + align + ' popover-' + (position?.placement ?? 'below') + (className ? ' ' + className : '')}
+      className={'popover popover-' + align + ' popover-' + (position?.placement ?? 'below') + (positioned ? ' is-positioned' : '') + (className ? ' ' + className : '')}
       role={role}
       id={id}
       aria-label={label}

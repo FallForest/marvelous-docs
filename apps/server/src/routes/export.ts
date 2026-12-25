@@ -3,8 +3,8 @@ import type { FastifyInstance } from 'fastify'
 import { pool } from '../core/db.js'
 import { fail, parse } from '../core/http.js'
 import { activityDetails, getDocumentAccess } from '../domain/access.js'
-import { flushRoom, rooms } from '../collaboration/rooms.js'
 import { requireDoc } from '../domain/guards.js'
+import { readLiveDocument } from '../domain/live-document-read.js'
 import { exportResponse, type ExportFormat } from '../lib/markdown/index.js'
 import { idParams } from './schemas.js'
 import type { AuthRequest, Claims } from '../core/types.js'
@@ -59,12 +59,8 @@ export function registerExportRoutes(app: FastifyInstance, deps: RouteDeps) {
     const query = parse(z.object({ format: z.enum(['markdown', 'html', 'json']).default('markdown') }), request.query)
     if (!query) return fail(reply, 400, 'INVALID_INPUT', 'format must be markdown, html, or json.')
 
-    const room = rooms.get(params.id)
-    if (room) await flushRoom(room)
-
-    const access = await getDocumentAccess(auth.user, params.id)
-    if (!access) return fail(reply, 404, 'NOT_FOUND', 'Document was not found.')
-    if (access.role === 'none') return fail(reply, 403, 'FORBIDDEN', 'You do not have permission for this operation.')
+    const access = await readLiveDocument(params.id, () => requireDoc(auth, reply, params.id))
+    if (!access) return
 
     const payload = exportResponse({ id: access.row.id, title: access.row.title, content: access.row.content }, query.format as ExportFormat)
     reply.header('Content-Disposition', `attachment; filename="${payload.filename}"`)

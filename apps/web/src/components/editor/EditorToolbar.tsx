@@ -11,6 +11,7 @@ import ArtIcon from '../ui/ArtIcon'
 import Popover from '../ui/Popover'
 import { createFocusReturn } from '../../lib/focus'
 import { changeBlockIndent } from '../../lib/editor/tab-in-prose'
+import { appendParagraphAfterTrailingTable } from '../../lib/editor/blocks'
 
 export type ToolbarActions = {
   onLink: () => void
@@ -167,7 +168,7 @@ const COMMANDS = {
   },
   table: {
     label: '表格', icon: Table2,
-    run: (editor) => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+    run: (editor) => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).command(({ tr }) => appendParagraphAfterTrailingTable(tr)).run(),
     isActive: (editor) => !!editor?.isActive('table'),
   },
   divider: { label: '分割线', icon: Minus, run: (editor) => editor?.chain().focus().setHorizontalRule().run() },
@@ -307,7 +308,9 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
   const [colorOpen, setColorOpen] = useState(false)
   const [highlightOpen, setHighlightOpen] = useState(false)
   const [alignOpen, setAlignOpen] = useState(false)
+  const [alignFocusOnOpen, setAlignFocusOnOpen] = useState(true)
   const [insertOpen, setInsertOpen] = useState(false)
+  const [insertFocusOnOpen, setInsertFocusOnOpen] = useState(true)
   const [moreOpen, setMoreOpen] = useState(false)
   const disabled = !editor?.isEditable
   const command = (id: CommandId): Command => COMMANDS[id]
@@ -343,10 +346,15 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
   }, [])
   const supportsFineHover = () =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  const hoverOpenIntent = (timerRef: { current: number | null }, setOpen: (next: boolean) => void) => () => {
+  const hoverOpenIntent = (
+    timerRef: { current: number | null },
+    setOpen: (next: boolean) => void,
+    setFocusOnOpen: (next: boolean) => void,
+  ) => () => {
     if (disabled || !supportsFineHover()) return
     if (timerRef.current !== null) window.clearTimeout(timerRef.current)
     timerRef.current = window.setTimeout(() => {
+      setFocusOnOpen(false)
       setOpen(true)
       timerRef.current = null
     }, 180)
@@ -367,10 +375,13 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
     }, 180)
   }
   /** Toggle a menu, recording focus only on the open edge. */
-  const toggle = (open: boolean, setOpen: (next: boolean) => void) => () => {
+  const toggle = (open: boolean, setOpen: (next: boolean) => void, setFocusOnOpen?: (next: boolean) => void) => () => {
     if (alignTimerRef.current !== null) { window.clearTimeout(alignTimerRef.current); alignTimerRef.current = null }
     if (insertTimerRef.current !== null) { window.clearTimeout(insertTimerRef.current); insertTimerRef.current = null }
-    if (!open) focusReturn.record()
+    if (!open) {
+      setFocusOnOpen?.(true)
+      focusReturn.record()
+    }
     setOpen(!open)
   }
 
@@ -516,11 +527,11 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
         </Popover>
       </div>
 
-      <div className="tb-anchor" onMouseEnter={hoverOpenIntent(alignTimerRef, setAlignOpen)} onMouseLeave={hoverCloseSoon(alignTimerRef, setAlignOpen)}>
-        <button type="button" className="tb-btn" title="对齐" aria-label="对齐方式" aria-haspopup="menu" aria-expanded={alignOpen} onClick={toggle(alignOpen, setAlignOpen)}>
+      <div className="tb-anchor" onMouseEnter={hoverOpenIntent(alignTimerRef, setAlignOpen, setAlignFocusOnOpen)} onMouseLeave={hoverCloseSoon(alignTimerRef, setAlignOpen)}>
+        <button type="button" className="tb-btn" title="对齐" aria-label="对齐方式" aria-haspopup="menu" aria-expanded={alignOpen} onClick={toggle(alignOpen, setAlignOpen, setAlignFocusOnOpen)}>
           {editor?.isActive({ textAlign: 'center' }) ? <AlignCenter size={16} /> : editor?.isActive({ textAlign: 'right' }) ? <AlignRight size={16} /> : editor?.isActive({ textAlign: 'justify' }) ? <AlignJustify size={16} /> : <AlignLeft size={16} />}
         </button>
-        <Popover open={alignOpen} onClose={closeAlign} label="对齐方式" align="left" className="tb-menu tb-align-menu" onMouseEnter={keepHoverOpen(alignTimerRef)} onMouseLeave={hoverCloseSoon(alignTimerRef, setAlignOpen)}>
+        <Popover open={alignOpen} focusOnOpen={alignFocusOnOpen} onClose={() => { setAlignOpen(false); if (alignFocusOnOpen) restoreFocus() }} label="对齐方式" align="left" className="tb-menu tb-align-menu" onMouseEnter={keepHoverOpen(alignTimerRef)} onMouseLeave={hoverCloseSoon(alignTimerRef, setAlignOpen)}>
           {ALIGN_IDS.map((id) => menuRow(id, closeAlign))}
         </Popover>
       </div>
@@ -536,9 +547,9 @@ export default function EditorToolbar({ editor, actions, onInteract }: { editor:
 
     <div className="tb-group tb-group-insert">
       {INSERT_IDS.map(tool)}
-      <div className="tb-anchor" onMouseEnter={hoverOpenIntent(insertTimerRef, setInsertOpen)} onMouseLeave={hoverCloseSoon(insertTimerRef, setInsertOpen)}>
-        <button type="button" className="tb-btn" title="更多插入" aria-label="更多插入" aria-haspopup="menu" aria-expanded={insertOpen} onClick={toggle(insertOpen, setInsertOpen)}><ChevronDown size={15} /></button>
-        <Popover open={insertOpen} onClose={closeInsert} label="插入" align="right" className="tb-menu" onMouseEnter={keepHoverOpen(insertTimerRef)} onMouseLeave={hoverCloseSoon(insertTimerRef, setInsertOpen)}>
+      <div className="tb-anchor" onMouseEnter={hoverOpenIntent(insertTimerRef, setInsertOpen, setInsertFocusOnOpen)} onMouseLeave={hoverCloseSoon(insertTimerRef, setInsertOpen)}>
+        <button type="button" className="tb-btn" title="更多插入" aria-label="更多插入" aria-haspopup="menu" aria-expanded={insertOpen} onClick={toggle(insertOpen, setInsertOpen, setInsertFocusOnOpen)}><ChevronDown size={15} /></button>
+        <Popover open={insertOpen} focusOnOpen={insertFocusOnOpen} onClose={() => { setInsertOpen(false); if (insertFocusOnOpen) restoreFocus() }} label="插入" align="right" className="tb-menu" onMouseEnter={keepHoverOpen(insertTimerRef)} onMouseLeave={hoverCloseSoon(insertTimerRef, setInsertOpen)}>
           {INSERT_MENU_IDS.map((id) => menuRow(id, closeInsert))}
           {NAV_IDS.map((id) => menuRow(id, closeInsert))}
         </Popover>

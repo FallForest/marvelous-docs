@@ -22,6 +22,7 @@ import {
 import { imageEditReplayForRequest } from '../lib/ai/image-edit-replay'
 import { isAiRasterMime } from '../lib/ai/assets'
 import { AiComposerDraftStore, type AiComposerDraftScope } from '../lib/ai/composer-draft'
+import type { AiMemoryUpdateNotice } from '../lib/ai/memory-command'
 import type { DraftStorage } from '../lib/local-drafts'
 
 const FALLBACK_LIMITS = { messages: 24, messageChars: 8_000, totalChars: 24_000 }
@@ -534,6 +535,8 @@ export type AiAssistantController = {
   imagePreview: AiImagePreview | null
   /** Ephemeral message ids confirmed as having updated automatic memory. */
   memoryUpdateMessageIds: string[]
+  /** Ephemeral automatic-memory update details keyed by assistant message id. */
+  memoryUpdates: Record<string, AiMemoryUpdateNotice>
   canRetry: boolean
   send: (text: string, mode?: AiMode, options?: AiSendOptions) => Promise<boolean>
   stop: () => void
@@ -722,6 +725,7 @@ export function useAiAssistant({
   // transcript, a saved chat, a version snapshot, or a retry.
   const [imagePreview, setImagePreview] = useState<AiImagePreview | null>(null)
   const [memoryUpdateMessageIds, setMemoryUpdateMessageIds] = useState<string[]>([])
+  const [memoryUpdates, setMemoryUpdates] = useState<Record<string, AiMemoryUpdateNotice>>({})
   const [canRetry, setCanRetry] = useState(false)
 
   const [chats, setChats] = useState<AiChatSummary[]>([])
@@ -1033,6 +1037,8 @@ export function useAiAssistant({
     writeStudyMode(normalized.studyMode === true)
     writeVersions(normalized.versions)
     replaceMessages(normalized.messages)
+    setMemoryUpdateMessageIds([])
+    setMemoryUpdates({})
     writeViewingVersion(null)
     setSaveState('idle')
     setSaveError('')
@@ -1056,6 +1062,7 @@ export function useAiAssistant({
     setImageGenerating(false)
     clearImagePreview()
     setMemoryUpdateMessageIds([])
+    setMemoryUpdates({})
     setCanRetry(false)
     setChatLoading(false)
     replaceMessages([])
@@ -2076,6 +2083,15 @@ export function useAiAssistant({
         }
         if (event.type === 'memory-update') {
           setMemoryUpdateMessageIds((current) => current.includes(assistantId) ? current : [...current, assistantId])
+          setMemoryUpdates((current) => ({
+            ...current,
+            [assistantId]: {
+              count: event.count,
+              ...(event.scope ? { scope: event.scope } : {}),
+              ...(event.projectId ? { projectId: event.projectId } : {}),
+              items: event.items ?? [],
+            },
+          }))
           return
         }
         if (event.type === 'writing-draft') {
@@ -2954,6 +2970,8 @@ export function useAiAssistant({
     setPhase('idle')
     setImageGenerating(false)
     clearImagePreview()
+    setMemoryUpdateMessageIds([])
+    setMemoryUpdates({})
     setCanRetry(false)
     writeMode(preferredMode)
     // The previous account's or conversation's study mode must not leak into
@@ -3095,6 +3113,7 @@ export function useAiAssistant({
     imageGenerating,
     imagePreview,
     memoryUpdateMessageIds,
+    memoryUpdates,
     canRetry,
     send,
     openVoiceConversation,

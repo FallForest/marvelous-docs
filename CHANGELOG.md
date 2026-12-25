@@ -4,6 +4,36 @@ All notable changes to Marvelous Docs are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.81] - 2026-12-25
+
+Unified Design System (`DESIGN-SYSTEM.md`), responsive UI polish, standardized
+document multi-select, clickable editor links, and AI workspace improvements.
+
+### Added
+
+- **Unified Design System & UI primitives**:
+  - Added `docs/DESIGN-SYSTEM.md` and `apps/web/test/design-system.test.ts` enforcing spacing, typography, control sizing, icon slots, hand-drawn radii, and `<= 160ms` motion budgets.
+  - Added reusable UI primitives (`Button`, `IconButton`, `Badge`, `EmptyState`) and `size` variants on `ArtIcon`.
+- **Hand-drawn AI icons**: generated and packaged `sidebar-collapse`, `speaker-audio`, `regenerate`, `paperclip`, `pin-tack`, `archive-box`, and `branch-fork`.
+- **Unified right workbench & docked AI side panel**: added `工作台` / `评论` / `历史` / `AI` quick-switch in `DocumentPanel.tsx`, `TopBar` right-panel toggle, and `>= 960px` docked AI side panel.
+- **Clickable editor links & floating `LinkPopover`**: added `Ctrl/⌘ + Click` and middle-click navigation (plus direct click in read-only mode), floating `LinkPopover` (Open / Copy / Edit / Unlink), and display-text editing + bare-domain normalization in `LinkDialog`.
+- **AI project memory enhancements**: added `026_ai_memory_enhancements.sql`, `ai-project-saved-memories.ts`, `ai-project-memories.ts`, `memory-auto-sync.ts`, `memory-selection.ts`, and `AiProjectMemoryDialog.tsx`.
+
+### Changed
+
+- **Responsive motion & scrollbars**: tightened motion durations (`instant: 70ms`, `fast: 120ms`, `base: 160ms`), removed ViewTransition/tab-switch flicker and heavy `>=12px` `backdrop-filter` blur, and unified global scrollbars in `styles/base.css`.
+- **Document tree multi-select**: kept folder chevrons expandable during selection, added `Ctrl/⌘` + `Shift` range selection and `Esc` exit, fixed `.tree-select-toggle` sizing, suppressed active-doc highlight while selecting, and redesigned `.batch-bar` with a `全选` toggle.
+- **Container-query toolbar & topbar compaction**: replaced abrupt folding with 5-tier `@container editor-column` (`860/760/610/525/350px`) and 2-tier `@container topbar` (`680/560px`) rules.
+- **AI composer & layout polish**: placed the model selector beside `+` in `AiToolsComposer`, fixed collapsed full-page AI rail width and docked empty-state wrapping, and polished the Insert Image dialog and `OutlinePanel`.
+
+### Fixed
+
+- **Environment AI provider discovery**: `isEnvironmentAiBaseUrl` routes `.env`-configured provider base URLs through operator `fetch` transport so Fake-IP/TUN environments do not falsely fail model listing.
+
+### Verified
+
+- `node scripts/release/bump-version.mjs --check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (web 490/490, cli 75/75, server 263 pass / 1 skip), `pnpm build`, and `pnpm verify:browser`.
+
 ## [0.1.80] - 2026-12-13
 
 Full-stack AI Assistant workspace, ChatGPT-style progressive-disclosure UI redesign,

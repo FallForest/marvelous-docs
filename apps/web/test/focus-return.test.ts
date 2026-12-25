@@ -103,3 +103,23 @@ test('a restored focus does not scroll the page', () => {
   const focus = code('lib/focus.ts')
   assert.match(focus, /focus\(\{ preventScroll: true \}\)/, 'returning focus must not jump the document')
 })
+
+test('regression guards: Popover layout effect, TreeItem cycle order, Sidebar IME, DocumentEditor ref, and motion-spin', () => {
+  const popover = code('components/ui/Popover.tsx')
+  assert.match(popover, /useLayoutEffect\(\(\) => \{\s*if \(!open\) return[\s\S]*?focusReturn\.current\.record\(\)/)
+
+  const treeItem = code('components/tree/TreeItem.tsx')
+  assert.match(treeItem, /isDescendantOf\(source\.id, node\.doc\)/)
+  assert.match(treeItem, /onDragStart[\s\S]*?event\.stopPropagation\(\)/)
+  assert.match(treeItem, /if \(event\.target !== event\.currentTarget\) return/)
+
+  const sidebar = code('components/layout/Sidebar.tsx')
+  assert.match(sidebar, /onCompositionStart=\{\(\) => searchIme\.current\.start\(\)\}/)
+  assert.match(sidebar, /onCompositionEnd=\{\(\) => searchIme\.current\.end\(\)\}/)
+
+  const editor = code('components/editor/DocumentEditor.tsx')
+  assert.match(editor, /insertImageFileRef\.current\(file\)/)
+
+  const pagesCss = code('styles/pages.css')
+  assert.match(pagesCss, /\.ai-provider-chip-btn \.is-spinning\{animation:motion-spin/)
+})

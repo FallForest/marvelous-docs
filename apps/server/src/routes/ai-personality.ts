@@ -1,18 +1,23 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
+import { config } from '../core/config.js'
 import { fail, parse } from '../core/http.js'
 import type { AuthRequest } from '../core/types.js'
 import { resolveAiConversationContext } from '../domain/ai-conversation-context.js'
 import {
+  applyAiMemoryConsolidation,
+  clearAiMemories,
   createAiMemory,
   deleteAiMemory,
   forgetAiMemory,
   loadAiPersonalization,
   rememberAiMemory,
   saveAiPersonalization,
+  updateAiMemory,
+  type AiMemory,
   type AiPersonalizationState,
 } from '../domain/ai-personalization.js'
-import { AI_LIMITS } from '../lib/ai/index.js'
+import { AI_LIMITS, extractConsolidationOps, resolveAiSettings, type AiSettings } from '../lib/ai/index.js'
 import type { RouteDeps } from './deps.js'
 
 /**
@@ -32,6 +37,18 @@ const settingsSchema = z.object({
 
 const memorySchema = z.object({
   text: z.string().trim().min(1).max(AI_LIMITS.memoryChars),
+}).strict()
+
+const memoryUpdateSchema = z.object({
+  text: z.string().trim().min(1).max(AI_LIMITS.memoryChars).optional(),
+  pinned: z.boolean().optional(),
+}).strict().refine(
+  input => input.text !== undefined || input.pinned !== undefined,
+  'Provide text or pinned to update.',
+)
+
+const clearMemoriesQuerySchema = z.object({
+  scope: z.enum(['all', 'automatic']).optional().default('all'),
 }).strict()
 
 const memoryCommandSchema = memorySchema.extend({
@@ -56,33 +73,35 @@ function noStore(reply: FastifyReply): void {
   reply.header('X-Content-Type-Options', 'nosniff')
 }
 
+function memoryJson(memory: AiMemory) {
+  return {
+    id: memory.id,
+    text: memory.text,
+    pinned: Boolean(memory.pinned),
+    createdAt: memory.createdAt.toISOString(),
+    ...(memory.automaticSlot ? {
+      kind: 'automatic' as const,
+      slot: memory.automaticSlot,
+      updatedAt: (memory.automaticObservedAt ?? memory.createdAt).toISOString(),
+    } : {}),
+  }
+}
+
 function stateJson(state: AiPersonalizationState) {
   return {
     instructions: state.instructions,
     memoryEnabled: state.memoryEnabled,
     historyEnabled: state.historyEnabled,
     autoMemoryEnabled: state.autoMemoryEnabled,
-    memories: state.memories.map((memory) => ({
-      id: memory.id,
-      text: memory.text,
-      createdAt: memory.createdAt.toISOString(),
-      ...(memory.automaticSlot ? {
-        kind: 'automatic' as const,
-        updatedAt: (memory.automaticObservedAt ?? memory.createdAt).toISOString(),
-      } : {}),
-    })),
+    memories: state.memories.map(memoryJson),
   }
 }
 
-function memoryJson(memory: { id: string; text: string; createdAt: Date }) {
-  return {
-    id: memory.id,
-    text: memory.text,
-    createdAt: memory.createdAt.toISOString(),
-  }
-}
-
-export function registerAiPersonalityRoutes(app: FastifyInstance, deps: RouteDeps) {
+export function registerAiPersonalityRoutes(
+  app: FastifyInstance,
+  deps: RouteDeps,
+  loadAiSettings: (workspaceId: string) => Promise<AiSettings> = async () => config.ai,
+) {
   app.get(
     '/api/v1/ai/personality',
     { preHandler: [deps.authenticate.preHandler, deps.rateLimit(120, 60_000)] },
@@ -177,6 +196,85 @@ export function registerAiPersonalityRoutes(app: FastifyInstance, deps: RouteDep
       const memory = { ...owner, text: input.text }
       if (input.kind === 'remember') return { outcome: await rememberAiMemory(memory) }
       return { outcome: await forgetAiMemory(memory) ? 'forgotten' : 'not-found' }
+    },
+  )
+
+  app.patch(
+    '/api/v1/ai/personality/memories/:id',
+    {
+      bodyLimit: PERSONALITY_BODY_LIMIT,
+      preHandler: [deps.authenticate.preHandler, deps.rateLimit(60, 60_000)],
+    },
+    async (request, reply) => {
+      noStore(reply)
+      const params = parse(idParamsSchema, request.params)
+      if (!params) return fail(reply, 400, 'INVALID_ID', 'Memory id must be a UUID.')
+      const input = parse(memoryUpdateSchema, request.body)
+      if (!input) {
+        return fail(reply, 400, 'INVALID_INPUT', 'Provide a valid text (1-300 chars) and/or pinned boolean.')
+      }
+      const auth = request as AuthRequest
+      const updated = await updateAiMemory({
+        workspaceId: auth.user.workspaceId,
+        userId: auth.user.sub,
+        memoryId: params.id,
+        text: input.text,
+        pinned: input.pinned,
+      })
+      if (!updated) return fail(reply, 404, 'MEMORY_NOT_FOUND', 'Memory was not found.')
+      return { memory: memoryJson(updated) }
+    },
+  )
+
+  app.delete(
+    '/api/v1/ai/personality/memories',
+    { preHandler: [deps.authenticate.preHandler, deps.rateLimit(30, 60_000)] },
+    async (request, reply) => {
+      noStore(reply)
+      const query = parse(clearMemoriesQuerySchema, request.query)
+      if (!query) return fail(reply, 400, 'INVALID_INPUT', 'scope must be all or automatic.')
+      const auth = request as AuthRequest
+      const deleted = await clearAiMemories({
+        workspaceId: auth.user.workspaceId,
+        userId: auth.user.sub,
+        scope: query.scope ?? 'all',
+      })
+      return { deleted }
+    },
+  )
+
+  app.post(
+    '/api/v1/ai/personality/memories/consolidate',
+    { preHandler: [deps.authenticate.preHandler, deps.rateLimit(12, 60_000)] },
+    async (request, reply) => {
+      noStore(reply)
+      const auth = request as AuthRequest
+      const settings = await loadAiSettings(auth.user.workspaceId)
+      const upstream = resolveAiSettings(settings).chat
+      if (!upstream) return fail(reply, 503, 'AI_UNAVAILABLE', 'AI 助手尚未配置，请联系管理员。')
+
+      const owner = { workspaceId: auth.user.workspaceId, userId: auth.user.sub }
+      const state = await loadAiPersonalization(owner)
+      if (state.memories.length < 2 || !state.memoryRevision) {
+        return { applied: [], memories: state.memories.map(memoryJson) }
+      }
+
+      const ops = await extractConsolidationOps({
+        upstream,
+        existing: state.memories.map((memory) => ({
+          id: memory.id,
+          text: memory.text,
+          pinned: memory.pinned,
+          automatic: Boolean(memory.automaticSlot),
+          slot: memory.automaticSlot ?? null,
+        })),
+        signal: AbortSignal.timeout(Math.min(settings.classifierTimeoutMs, 15_000)),
+      })
+      const applied = ops.length
+        ? await applyAiMemoryConsolidation({ ...owner, memoryRevision: state.memoryRevision, ops })
+        : []
+      const refreshed = applied.length ? await loadAiPersonalization(owner) : state
+      return { applied, memories: refreshed.memories.map(memoryJson) }
     },
   )
 

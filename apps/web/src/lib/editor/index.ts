@@ -1,6 +1,7 @@
 import type { Doc as YDoc } from 'yjs'
 import type { NodeViewRenderer } from '@tiptap/core'
 import { Extension } from '@tiptap/core'
+import { Plugin, PluginKey } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import CharacterCount from '@tiptap/extension-character-count'
@@ -26,10 +27,52 @@ import { CommentMarks } from './comment-marks'
 import { BlockShortcuts } from './block-shortcuts'
 import { Indent, TabInProse } from './tab-in-prose'
 import { uploadPlaceholderPlugin } from './upload-placeholder'
+import { openSafeLink, safeHttpHref } from './link-editing'
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
 import { lowlight } from './highlight'
 import { MathBlock, MathInline } from '@marvelous-docs/document-math'
 
+const clickableLinkKey = new PluginKey('clickableLink')
+
+const ClickableLink = Link.extend({
+  addProseMirrorPlugins() {
+    return [
+      ...(this.parent?.() ?? []),
+      new Plugin({
+        key: clickableLinkKey,
+        props: {
+          handleDOMEvents: {
+            click(view, event) {
+              const anchor = (event.target as HTMLElement | null)?.closest('a[href]')
+              if (!anchor) return false
+              const href = safeHttpHref(anchor.getAttribute('href') || '')
+              if (!href) {
+                event.preventDefault()
+                return true
+              }
+              event.preventDefault()
+              if (!view.editable || event.ctrlKey || event.metaKey) {
+                openSafeLink(href)
+                return true
+              }
+              return false
+            },
+            auxclick(_view, event) {
+              if (event.button !== 1) return false
+              const anchor = (event.target as HTMLElement | null)?.closest('a[href]')
+              if (!anchor) return false
+              const href = safeHttpHref(anchor.getAttribute('href') || '')
+              if (!href) return false
+              event.preventDefault()
+              openSafeLink(href)
+              return true
+            },
+          },
+        },
+      }),
+    ]
+  },
+})
 export type EditorExtensionOptions = {
   ydoc?: YDoc | null
   placeholder?: string
@@ -71,7 +114,7 @@ export function buildEditorExtensions(options: EditorExtensionOptions = {}) {
     BlockShortcuts,
     CommentMarks,
     Underline,
-    Link.configure({ openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } }),
+    ClickableLink.configure({ openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } }),
     TextStyle,
     Color,
     FontFamily,

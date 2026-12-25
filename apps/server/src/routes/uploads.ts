@@ -45,7 +45,6 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   '.gif': 'image/gif',
   '.webp': 'image/webp',
   '.avif': 'image/avif',
-  '.svg': 'image/svg+xml',
   '.pdf': 'application/pdf',
   '.txt': 'text/plain; charset=utf-8',
 }
@@ -114,6 +113,10 @@ export function registerUploadRoutes(app: FastifyInstance, deps: RouteDeps) {
       // Content is immutable per filename (random prefix), so it can be cached.
       reply.header('Cache-Control', 'public, max-age=31536000, immutable')
       reply.header('X-Content-Type-Options', 'nosniff')
+      reply.header('Content-Security-Policy', "default-src 'none'; sandbox")
+      if (type === 'application/octet-stream' || type === 'text/plain; charset=utf-8') {
+        reply.header('Content-Disposition', 'attachment')
+      }
       return reply.type(type).send(data)
     } catch {
       return fail(reply, 404, 'NOT_FOUND', 'File was not found.')

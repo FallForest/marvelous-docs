@@ -1,6 +1,11 @@
 import * as React from 'react'
 import { api } from '../../lib/endpoints'
-import { MAX_AI_MEMORY_CHARS, type AiPersonalizationState, type AiSavedMemory } from '../../lib/ai/memory-command'
+import {
+  formatMemorySlotLabel,
+  MAX_AI_MEMORY_CHARS,
+  type AiPersonalizationState,
+  type AiSavedMemory,
+} from '../../lib/ai/memory-command'
 
 /**
  * AI personalization settings: custom instructions, account memory controls,
@@ -271,7 +276,59 @@ const S: Record<string, React.CSSProperties> = {
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-word',
   },
-  memoryMeta: { margin: '4px 0 0', fontSize: 11, color: 'var(--text-soft)' },
+  memoryMeta: { margin: '4px 0 0', fontSize: 11, color: 'var(--text-soft)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  memoryBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    padding: '1px 6px',
+    borderRadius: 999,
+    border: '1px solid var(--border-strong)',
+    backgroundColor: 'var(--surface)',
+    color: 'var(--text-muted)',
+    fontSize: 11,
+    lineHeight: 1.4,
+  },
+  memoryBadgePinned: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    padding: '1px 6px',
+    borderRadius: 999,
+    border: '1px solid var(--accent-line)',
+    backgroundColor: 'var(--accent-soft)',
+    color: 'var(--accent-strong)',
+    fontSize: 11,
+    fontWeight: 600,
+    lineHeight: 1.4,
+  },
+  memoryToolbar: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  filterRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  filterButton: {
+    padding: '4px 10px',
+    border: '1px solid var(--border-strong)',
+    borderRadius: 999,
+    backgroundColor: 'var(--surface)',
+    color: 'var(--text-secondary)',
+    fontSize: 12,
+    cursor: 'pointer',
+  },
+  filterButtonActive: {
+    padding: '4px 10px',
+    border: '1px solid var(--accent-line)',
+    borderRadius: 999,
+    backgroundColor: 'var(--accent-soft)',
+    color: 'var(--accent-strong)',
+    fontSize: 12,
+    fontWeight: 600,
+    cursor: 'pointer',
+  },
+  memoryActions: { display: 'flex', flexWrap: 'wrap', flexShrink: 0, alignItems: 'center', gap: 6 },
+  editBox: { display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 0 },
   confirmRow: { display: 'flex', flexWrap: 'wrap', flexShrink: 0, alignItems: 'center', gap: 8 },
   confirmText: { fontSize: 12, color: 'var(--danger)' },
 }
@@ -314,7 +371,15 @@ export default function AiPersonalizationPanel({ token, onClose, embedded = fals
   const [adding, setAdding] = React.useState(false)
   const [deletingId, setDeletingId] = React.useState<string | null>(null)
   const [pendingDeleteId, setPendingDeleteId] = React.useState<string | null>(null)
+  const [updatingId, setUpdatingId] = React.useState<string | null>(null)
+  const [editingId, setEditingId] = React.useState<string | null>(null)
+  const [editDraft, setEditDraft] = React.useState('')
   const [memoryDraft, setMemoryDraft] = React.useState('')
+  const [searchQuery, setSearchQuery] = React.useState('')
+  const [filterKind, setFilterKind] = React.useState<'all' | 'pinned' | 'manual' | 'automatic'>('all')
+  const [pendingClearScope, setPendingClearScope] = React.useState<'all' | 'automatic' | null>(null)
+  const [clearing, setClearing] = React.useState(false)
+  const [consolidating, setConsolidating] = React.useState(false)
 
   const applyState = React.useCallback((data: AiPersonalizationState) => {
     const nextInstructions = typeof data.instructions === 'string' ? data.instructions : ''
@@ -367,7 +432,29 @@ export default function AiPersonalizationPanel({ token, onClose, embedded = fals
     autoMemoryEnabled !== savedAutoMemoryEnabled ||
     historyEnabled !== savedHistoryEnabled
   const atMemoryLimit = memories.length >= MEMORY_MAX
-  const busy = saving || adding || deletingId !== null
+  const busy = saving || adding || deletingId !== null || updatingId !== null || clearing || consolidating
+  const automaticCount = memories.filter((memory) => memory.kind === 'automatic').length
+  const pinnedCount = memories.filter((memory) => memory.pinned === true).length
+  const manualCount = memories.length - automaticCount
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+  const visibleMemories = memories.filter((memory) => {
+    if (filterKind === 'pinned' && !memory.pinned) return false
+    if (filterKind === 'manual' && memory.kind === 'automatic') return false
+    if (filterKind === 'automatic' && memory.kind !== 'automatic') return false
+    if (normalizedQuery && !memory.text.toLowerCase().includes(normalizedQuery)) return false
+    return true
+  })
+
+  function sortMemories(list: AiSavedMemory[]): AiSavedMemory[] {
+    return [...list].sort((a, b) => {
+      const aPinned = a.pinned ? 1 : 0
+      const bPinned = b.pinned ? 1 : 0
+      if (aPinned !== bPinned) return bPinned - aPinned
+      const aTime = new Date(a.kind === 'automatic' && a.updatedAt ? a.updatedAt : a.createdAt).getTime()
+      const bTime = new Date(b.kind === 'automatic' && b.updatedAt ? b.updatedAt : b.createdAt).getTime()
+      return (Number.isNaN(bTime) ? 0 : bTime) - (Number.isNaN(aTime) ? 0 : aTime)
+    })
+  }
 
   async function handleSave() {
     if (saving) return
@@ -398,7 +485,7 @@ export default function AiPersonalizationPanel({ token, onClose, embedded = fals
     setNotice(null)
     try {
       const data = await api.addAiPersonalityMemory(token, text)
-      setMemories((previous) => [data.memory, ...previous])
+      setMemories((previous) => sortMemories([data.memory, ...previous]))
       setMemoryDraft('')
       setNotice('已添加一条记忆。')
     } catch (caught) {
@@ -422,6 +509,91 @@ export default function AiPersonalizationPanel({ token, onClose, embedded = fals
       setError(messageOf(caught))
     } finally {
       setDeletingId(null)
+    }
+  }
+
+  async function handleTogglePin(memory: AiSavedMemory) {
+    if (updatingId !== null || deletingId !== null) return
+    setUpdatingId(memory.id)
+    setError(null)
+    setNotice(null)
+    try {
+      const data = await api.updateAiPersonalityMemory(token, memory.id, { pinned: !memory.pinned })
+      setMemories((previous) => sortMemories(previous.map((item) => (item.id === memory.id ? data.memory : item))))
+      setNotice(data.memory.pinned ? '已置顶该条记忆。' : '已取消置顶。')
+    } catch (caught) {
+      setError(messageOf(caught))
+    } finally {
+      setUpdatingId(null)
+    }
+  }
+
+  async function handleSaveEdit(id: string) {
+    const text = editDraft.trim()
+    if (!text || updatingId !== null) return
+    setUpdatingId(id)
+    setError(null)
+    setNotice(null)
+    try {
+      const data = await api.updateAiPersonalityMemory(token, id, { text })
+      setMemories((previous) => sortMemories(previous.map((item) => (item.id === id ? data.memory : item))))
+      setEditingId(null)
+      setEditDraft('')
+      setNotice('已更新该条记忆。')
+    } catch (caught) {
+      setError(messageOf(caught))
+    } finally {
+      setUpdatingId(null)
+    }
+  }
+
+  async function handleClear(scope: 'all' | 'automatic') {
+    if (clearing) return
+    setClearing(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const result = await api.clearAiPersonalityMemories(token, scope)
+      setMemories((previous) => (scope === 'automatic' ? previous.filter((item) => item.kind !== 'automatic') : []))
+      setPendingClearScope(null)
+      setEditingId(null)
+      setPendingDeleteId(null)
+      setNotice(
+        scope === 'automatic'
+          ? `已清空 ${result.deleted} 条自动记忆。`
+          : `已清空 ${result.deleted} 条记忆。`,
+      )
+    } catch (caught) {
+      setError(messageOf(caught))
+    } finally {
+      setClearing(false)
+    }
+  }
+
+  async function handleConsolidate() {
+    if (consolidating || memories.length < 2) return
+    setConsolidating(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const result = await api.consolidateAiPersonalityMemories(token)
+      setMemories(sortMemories(Array.isArray(result.memories) ? result.memories : []))
+      setEditingId(null)
+      setPendingDeleteId(null)
+      if (!result.applied.length) {
+        setNotice('当前记忆已很精简，无需合并或去重。')
+      } else {
+        const updated = result.applied.filter((item) => item.op === 'updated').length
+        const deleted = result.applied.filter((item) => item.op === 'deleted').length
+        const parts: string[] = []
+        if (updated > 0) parts.push(`更新 ${updated} 条`)
+        if (deleted > 0) parts.push(`合并清理 ${deleted} 条`)
+        setNotice(`已自动整理记忆：${parts.join('、') || `变更 ${result.applied.length} 条`}。`)
+      }
+    } catch (caught) {
+      setError(messageOf(caught))
+    } finally {
+      setConsolidating(false)
     }
   }
 
@@ -495,8 +667,14 @@ export default function AiPersonalizationPanel({ token, onClose, embedded = fals
             checked={memoryEnabled}
             disabled={saving}
             onChange={(event) => {
-              setMemoryEnabled(event.target.checked)
-              if (!event.target.checked) setHistoryEnabled(false)
+              const checked = event.target.checked
+              setMemoryEnabled(checked)
+              if (!checked) {
+                setHistoryEnabled(false)
+                setAutoMemoryEnabled(false)
+              } else if (!savedMemoryEnabled) {
+                setAutoMemoryEnabled(true)
+              }
               setNotice(null)
             }}
           />
@@ -514,9 +692,9 @@ export default function AiPersonalizationPanel({ token, onClose, embedded = fals
               setNotice(null)
             }}
           />
-          <span>自动记住长期偏好</span>
+          <span>自动生成与更新记忆</span>
         </label>
-        <p style={S.hint}>在普通对话中自动保存明确的长期偏好。保存后可在下方查看和删除。</p>
+        <p style={S.hint}>在对话中自动提炼长期偏好、个人背景、技术栈与项目决策；当说法更新或变化时会自动修改旧记忆。保存后可在下方查看、置顶、编辑或删除。</p>
         <label style={S.checkboxRow} htmlFor={ids.historyToggle}>
           <input
             id={ids.historyToggle}
@@ -549,7 +727,9 @@ export default function AiPersonalizationPanel({ token, onClose, embedded = fals
         <h3 id={ids.memories} style={S.sectionTitle}>
           已保存的记忆（{memories.length}/{MEMORY_MAX}）
         </h3>
-        <p style={S.hint}>也可以在对话中发送「记住：内容」。用「忘记：」加上该条记忆的原文即可删除。</p>
+        <p style={S.hint}>
+          也可以在对话中发送「记住：内容」；用「忘记：」加上该条记忆的原文即可删除。每次对话会优先注入已置顶的记忆，再按当前话题相关性与最近更新时间补充（最多 10 条）。
+        </p>
         <form
           style={S.addForm}
           onSubmit={(event) => {
@@ -594,53 +774,234 @@ export default function AiPersonalizationPanel({ token, onClose, embedded = fals
         {memories.length === 0 ? (
           <p style={S.empty}>还没有保存的记忆。添加后，AI 才有内容可以参考。</p>
         ) : (
-          <ul style={S.memoryList} aria-label="已保存的记忆列表">
-            {memories.map((memory) => {
-              const confirming = pendingDeleteId === memory.id
-              return (
-                <li key={memory.id} style={S.memoryItem}>
-                  <div style={S.memoryBody}>
-                    <p style={S.memoryText}>{memory.text}</p>
-                    <p style={S.memoryMeta}>
-                      {memory.kind === 'automatic' ? <span style={{ marginRight: 6, color: 'var(--muted)' }}>自动记忆</span> : null}
-                      {formatDate(memory.kind === 'automatic' && memory.updatedAt ? memory.updatedAt : memory.createdAt)}
-                    </p>
-                  </div>
-                  {confirming ? (
-                    <div style={S.confirmRow}>
-                      <span style={S.confirmText}>确认删除？</span>
-                      <button
-                        type="button"
-                        onClick={() => void handleDelete(memory.id)}
-                        disabled={deletingId === memory.id}
-                        style={S.dangerButton}
-                      >
-                        {deletingId === memory.id ? '删除中…' : '确认删除'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPendingDeleteId(null)}
-                        disabled={deletingId === memory.id}
-                        style={S.secondaryButton}
-                      >
-                        取消
-                      </button>
-                    </div>
-                  ) : (
+          <>
+            <div style={S.memoryToolbar}>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="筛选已保存的记忆…"
+                aria-label="筛选已保存的记忆"
+                style={S.textInput}
+              />
+              {pendingClearScope ? (
+                <div style={S.confirmRow}>
+                  <span style={S.confirmText}>
+                    {pendingClearScope === 'automatic' ? '确认清空所有自动记忆？' : '确认清空全部记忆？'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleClear(pendingClearScope)}
+                    disabled={clearing}
+                    style={S.dangerButton}
+                  >
+                    {clearing ? '清空中…' : '确认清空'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingClearScope(null)}
+                    disabled={clearing}
+                    style={S.secondaryButton}
+                  >
+                    取消
+                  </button>
+                </div>
+              ) : (
+                <div style={S.memoryActions}>
+                  {memories.length >= 2 ? (
                     <button
                       type="button"
-                      onClick={() => setPendingDeleteId(memory.id)}
-                      disabled={deletingId !== null}
+                      onClick={() => void handleConsolidate()}
+                      disabled={busy}
                       style={S.secondaryButton}
-                      aria-label={`删除记忆：${memory.text}`}
                     >
-                      删除
+                      {consolidating ? '整理中…' : '自动整理去重'}
                     </button>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+                  ) : null}
+                  {automaticCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setPendingClearScope('automatic')}
+                      disabled={busy}
+                      style={S.secondaryButton}
+                    >
+                      清空自动记忆
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setPendingClearScope('all')}
+                    disabled={busy}
+                    style={S.secondaryButton}
+                  >
+                    清空全部
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div style={S.filterRow} role="group" aria-label="记忆分类筛选">
+              {([
+                ['all', `全部 (${memories.length})`],
+                ['pinned', `已置顶 (${pinnedCount})`],
+                ['manual', `手动 (${manualCount})`],
+                ['automatic', `自动 (${automaticCount})`],
+              ] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={filterKind === key}
+                  onClick={() => setFilterKind(key)}
+                  style={filterKind === key ? S.filterButtonActive : S.filterButton}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {visibleMemories.length === 0 ? (
+              <p style={S.empty}>当前筛选条件下没有匹配的记忆。</p>
+            ) : (
+              <ul style={S.memoryList} aria-label="已保存的记忆列表">
+                {visibleMemories.map((memory) => {
+                  const confirming = pendingDeleteId === memory.id
+                  const editing = editingId === memory.id
+                  const itemBusy = updatingId === memory.id || deletingId === memory.id
+                  return (
+                    <li key={memory.id} style={S.memoryItem}>
+                      {editing ? (
+                        <div style={S.editBox}>
+                          <input
+                            type="text"
+                            value={editDraft}
+                            onChange={(event) => setEditDraft(event.target.value)}
+                            maxLength={MEMORY_LIMIT}
+                            disabled={itemBusy}
+                            aria-label="编辑记忆内容"
+                            style={S.textInput}
+                            onKeyDown={(event) => {
+                              if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+                              if (event.key === 'Enter') {
+                                event.preventDefault()
+                                void handleSaveEdit(memory.id)
+                              } else if (event.key === 'Escape') {
+                                event.preventDefault()
+                                event.stopPropagation()
+                                setEditingId(null)
+                                setEditDraft('')
+                              }
+                            }}
+                          />
+                          <div style={S.memoryToolbar}>
+                            <span style={S.counter}>
+                              {editDraft.length} / {MEMORY_LIMIT} 字符
+                            </span>
+                            <div style={S.memoryActions}>
+                              <button
+                                type="button"
+                                onClick={() => void handleSaveEdit(memory.id)}
+                                disabled={itemBusy || editDraft.trim().length === 0}
+                                style={S.primaryButton}
+                              >
+                                {updatingId === memory.id ? '保存中…' : '保存'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingId(null)
+                                  setEditDraft('')
+                                }}
+                                disabled={itemBusy}
+                                style={S.secondaryButton}
+                              >
+                                取消
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div style={S.memoryBody}>
+                            <p style={S.memoryText}>{memory.text}</p>
+                            <p style={S.memoryMeta}>
+                              {memory.pinned ? <span style={S.memoryBadgePinned}>已置顶</span> : null}
+                              {memory.kind === 'automatic' ? (
+                                <span style={S.memoryBadge}>{formatMemorySlotLabel(memory.slot)}</span>
+                              ) : null}
+                              <span>
+                                {formatDate(
+                                  memory.kind === 'automatic' && memory.updatedAt ? memory.updatedAt : memory.createdAt,
+                                )}
+                              </span>
+                            </p>
+                          </div>
+                          {confirming ? (
+                            <div style={S.confirmRow}>
+                              <span style={S.confirmText}>确认删除？</span>
+                              <button
+                                type="button"
+                                onClick={() => void handleDelete(memory.id)}
+                                disabled={deletingId === memory.id}
+                                style={S.dangerButton}
+                              >
+                                {deletingId === memory.id ? '删除中…' : '确认删除'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPendingDeleteId(null)}
+                                disabled={deletingId === memory.id}
+                                style={S.secondaryButton}
+                              >
+                                取消
+                              </button>
+                            </div>
+                          ) : (
+                            <div style={S.memoryActions}>
+                              <button
+                                type="button"
+                                onClick={() => void handleTogglePin(memory)}
+                                disabled={busy}
+                                style={S.secondaryButton}
+                                aria-pressed={Boolean(memory.pinned)}
+                                aria-label={memory.pinned ? `取消置顶记忆：${memory.text}` : `置顶记忆：${memory.text}`}
+                              >
+                                {memory.pinned ? '取消置顶' : '置顶'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPendingDeleteId(null)
+                                  setEditingId(memory.id)
+                                  setEditDraft(memory.text)
+                                }}
+                                disabled={busy}
+                                style={S.secondaryButton}
+                                aria-label={`编辑记忆：${memory.text}`}
+                              >
+                                编辑
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingId(null)
+                                  setPendingDeleteId(memory.id)
+                                }}
+                                disabled={busy}
+                                style={S.secondaryButton}
+                                aria-label={`删除记忆：${memory.text}`}
+                              >
+                                删除
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </>
         )}
       </section>
     </>

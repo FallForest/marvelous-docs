@@ -510,7 +510,7 @@ export function registerAiProjectSourceRoutes(app: FastifyInstance, deps: RouteD
         await client.query('COMMIT')
         return reply.code(201).send({ source: sourceJson(inserted.rows[0]!) })
       } catch (error) {
-        await client.query('ROLLBACK')
+        await client.query('ROLLBACK').catch(() => {})
         throw error
       } finally {
         client.release()

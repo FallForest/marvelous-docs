@@ -226,7 +226,13 @@ export type AiStreamEvent =
   | { type: 'sources'; sources: AiWebSource[] }
   | { type: 'document-sources'; documents: AiDocumentSource[] }
   /** Presentation-only confirmation that automatic memories changed. */
-  | { type: 'memory-update'; count: number }
+  | {
+      type: 'memory-update'
+      count: number
+      scope?: 'account' | 'project'
+      projectId?: string
+      items?: Array<{ op?: 'added' | 'updated' | 'deleted'; slot?: string; text: string }>
+    }
   /** The following successful assistant text turn belongs in the writing surface. */
   | { type: 'writing-draft' }
   /**

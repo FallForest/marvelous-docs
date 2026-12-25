@@ -29,6 +29,7 @@ export const AI_LIMITS = {
   personalizationInstructionsChars: 4_000,
   memoryChars: 300,
   memories: 50,
+  projectMemories: 30,
   injectedMemories: 10,
   imageBase64Chars: 20 * 1024 * 1024,
   imageResponseBytes: 24 * 1024 * 1024,

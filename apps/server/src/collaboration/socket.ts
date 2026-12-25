@@ -26,6 +26,7 @@ const ACCESS_RECHECK_MS = 60 * 1000
 
 /** How long a recheck may wait for the database before the write is allowed. */
 const ACCESS_RECHECK_TIMEOUT_MS = 2000
+const ACCESS_RECHECK_TIMEOUT: unique symbol = Symbol('access-recheck-timeout')
 
 /**
  * y-websocket endpoint.
@@ -86,10 +87,11 @@ export function attachCollaborationSocket(ws: WebSocket, room: Room, user: Claim
      * endpoint closes affected sockets immediately, so this stays a backstop.
      */
     const access = await Promise.race([
-      getDocumentAccess(user, room.id).catch(() => null),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), ACCESS_RECHECK_TIMEOUT_MS).unref?.()),
+      getDocumentAccess(user, room.id).catch(() => ACCESS_RECHECK_TIMEOUT),
+      new Promise<typeof ACCESS_RECHECK_TIMEOUT>((resolve) =>
+        setTimeout(() => resolve(ACCESS_RECHECK_TIMEOUT), ACCESS_RECHECK_TIMEOUT_MS).unref?.()),
     ])
-    if (access === null) return true
+    if (typeof access === 'symbol') return true
     if (!access || access.role === 'none' || access.role === 'viewer') {
       clientState.canWrite = false
       // 4003 is "gone for good" in our vocabulary: the client stops retrying
@@ -236,6 +238,7 @@ export function registerUpgradeHandler(wsHttpServer: Server, app: FastifyInstanc
 
       const access = await getDocumentAccess(user, documentId)
       if (!access || access.role === 'none') return rejectUpgrade(socket, access ? 403 : 404, access ? 'Forbidden' : 'Not Found')
+      if (access.row.kind !== 'document') return rejectUpgrade(socket, 404, 'Not Found')
 
       const room = await getRoom(documentId)
       wsServer.handleUpgrade(request, socket, head, (ws) => {

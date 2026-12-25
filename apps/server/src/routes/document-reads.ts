@@ -3,9 +3,9 @@ import type { FastifyInstance } from 'fastify'
 import { pool } from '../core/db.js'
 import { fail, parse } from '../core/http.js'
 import { documentJson, documentSummaryJson, DOCUMENT_SUMMARY_COLUMNS, visibleDocumentsCte } from '../domain/access.js'
-import { flushRoom, rooms } from '../collaboration/rooms.js'
 import { recordActivity } from '../domain/access.js'
 import { requireDoc } from '../domain/guards.js'
+import { readLiveDocument } from '../domain/live-document-read.js'
 import { buildTsQuery, searchSql, type SearchRow } from '../lib/search.js'
 import { trashExpiresAt } from '../lib/trash.js'
 import { config } from '../core/config.js'
@@ -157,15 +157,9 @@ export function registerDocumentReadRoutes(app: FastifyInstance, deps: RouteDeps
     if (!params) return fail(reply, 400, 'INVALID_ID', 'Document id must be a UUID.')
     const query = parse(z.object({ visit: z.literal('1').optional() }), request.query)
     if (!query) return fail(reply, 400, 'INVALID_INPUT', 'visit must be 1 when explicitly opening a document.')
-    const access = await requireDoc(auth, reply, params.id)
+    const access = await readLiveDocument(params.id, () => requireDoc(auth, reply, params.id))
     if (!access) return
-
-    // A live room holds the newest content; flush before reading SQL.
-    const room = rooms.get(params.id)
-    if (room) await flushRoom(room)
-
-    const current = await pool.query<DocumentRow>('SELECT * FROM documents WHERE id=$1 AND workspace_id=$2', [params.id, auth.user.workspaceId])
-    if (current.rowCount && query.visit === '1') await recordActivity(params.id, auth.user.sub, 'view', app.log)
-    return current.rowCount ? { document: documentJson(current.rows[0]!) } : fail(reply, 404, 'NOT_FOUND', 'Document was not found.')
+    if (query.visit === '1') await recordActivity(params.id, auth.user.sub, 'view', app.log)
+    return { document: documentJson(access.row) }
   })
 }

@@ -91,9 +91,21 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds])
 
   useEffect(() => {
-    try { localStorage.setItem('mdocs-favorites', JSON.stringify(favoriteIds)) }
-    catch { /* Server favorites still work when local storage is unavailable. */ }
-  }, [favoriteIds])
+    try {
+      if (token) localStorage.setItem('mdocs-favorites', JSON.stringify(favoriteIds))
+      else localStorage.removeItem('mdocs-favorites')
+    } catch { /* Server favorites still work when local storage is unavailable. */ }
+  }, [token, favoriteIds])
+
+  const refreshRecent = useCallback(async (notifyOnError = false) => {
+    if (!token) return
+    try {
+      const { documents: rows } = await api.recent(token)
+      setRecentDocuments(rows || [])
+    } catch (error) {
+      if (notifyOnError) notify('最近访问加载失败：' + (error as Error).message)
+    }
+  }, [token, notify])
 
   const refreshStats = useCallback(async () => {
     if (!token) return
@@ -119,7 +131,17 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
   useEffect(() => {
     if (!token) {
       setBootstrappedToken('')
+      setUser(null)
+      setDocuments([])
       setActive(null)
+      setComments([])
+      setFavoriteIds([])
+      setRecentDocuments([])
+      setTrashDocuments([])
+      setTrashRetentionDays(null)
+      setSearchResults([])
+      setAdminMembers([])
+      setAdminMembersBusy(false)
       return
     }
     let live = true
@@ -130,6 +152,9 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
         setUser(me.user)
         setDocuments(docs.documents || [])
         setFavoriteIds((favorites.documents || []).map((doc) => doc.id))
+        void api.recent(token).then(({ documents: rows }) => {
+          if (live) setRecentDocuments(rows || [])
+        }).catch(() => undefined)
         /*
          * The address bar wins over "whatever sorts first". A reload has to reopen
          * the document that was open, and a link a colleague was sent has to land
@@ -192,12 +217,8 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
    */
   useEffect(() => {
     if (!token || query.homeView !== 'recent') return
-    let live = true
-    api.recent(token)
-      .then(({ documents: rows }) => { if (live) setRecentDocuments(rows || []) })
-      .catch((error) => { if (live) notify('最近访问加载失败：' + error.message) })
-    return () => { live = false }
-  }, [token, query.homeView, notify])
+    void refreshRecent(true)
+  }, [token, query.homeView, refreshRecent])
   useEffect(() => {
     if (!token || query.homeView !== 'trash') return
     let live = true
@@ -253,7 +274,7 @@ export function useWorkspaceData(options: WorkspaceDataOptions) {
     comments, setComments,
     favoriteSet, setFavorites: setFavoriteIds,
     templates,
-    stats, refreshStats, refreshDocuments,
+    stats, refreshStats, refreshDocuments, refreshRecent,
     trashDocuments, setTrashDocuments,
     recentDocuments,
     trashRetentionDays, setTrashRetentionDays,

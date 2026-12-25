@@ -276,6 +276,46 @@ test('model discovery is admin-only, no-store, strict about its draft body, and 
   assert.ok(!missing.body.includes('fake-key'))
 })
 
+test('model discovery uses operator transport for exact environment base URLs', async (t) => {
+  const seen: string[] = []
+  t.mock.method(globalThis, 'fetch', async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input)
+    seen.push(url)
+    const auth = new Headers(init?.headers).get('authorization')
+    if (auth !== 'Bearer env-discovery-key') {
+      return new Response(JSON.stringify({ error: { message: 'bad key' } }), { status: 401 })
+    }
+    return new Response(JSON.stringify({
+      data: [{ id: 'gpt-6.2-sol' }, { id: 'gpt-image-2.6-flare' }],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+  })
+
+  const chatRes = await app.inject({
+    method: 'POST',
+    url: '/api/v1/system/ai-providers/chat/models',
+    headers: as('admin'),
+    payload: { baseUrl: ENV_CHAT_URL + '/', apiKey: 'env-discovery-key' },
+  })
+  assert.equal(chatRes.statusCode, 200, chatRes.body)
+  assert.deepEqual(chatRes.json(), {
+    baseUrl: ENV_CHAT_URL,
+    models: ['gpt-6.2-sol', 'gpt-image-2.6-flare'],
+  })
+
+  const imageRes = await app.inject({
+    method: 'POST',
+    url: '/api/v1/system/ai-providers/image/models',
+    headers: as('admin'),
+    payload: { baseUrl: ENV_CHAT_URL, apiKey: 'env-discovery-key' },
+  })
+  assert.equal(imageRes.statusCode, 200, imageRes.body)
+  assert.deepEqual(imageRes.json(), {
+    baseUrl: ENV_CHAT_URL,
+    models: ['gpt-6.2-sol', 'gpt-image-2.6-flare'],
+  })
+  assert.deepEqual(seen, [ENV_CHAT_URL + '/models', ENV_CHAT_URL + '/models'])
+})
+
 test('invalid kinds, shapes, and non-public URLs are refused before anything is stored', async () => {
   assert.equal((await putProvider('audio', { baseUrl: CHAT_URL, model: CHAT_MODEL, apiKey: CHAT_KEY })).statusCode, 400)
   // A first save always needs a key, even for a valid public address.
